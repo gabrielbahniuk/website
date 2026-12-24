@@ -123,6 +123,8 @@ main:focus { outline: none; }
 
 /* A standalone link, tall enough for a thumb. */
 .action { display: inline-flex; align-items: center; min-block-size: 2.75rem; max-inline-size: 100%; font-weight: 600; overflow-wrap: anywhere; }
+/* Only a phone with an enlarged browser font is this narrow in rem. Links wrap here, so keep a free line for the X-ray tab number. */
+@media (max-width: 19.99rem) { .button, .action { padding-block-start: 0.85rem; } }
 
 /* Unanswered facts read as a proofreader's highlight. */
 .todo {
@@ -360,15 +362,21 @@ main > .hero { padding-block: 0.75rem 0.5rem; }
 .outside { background: var(--band); color: var(--band-ink); overflow: clip; }
 .outside > * { margin-inline: 7vw; }
 .outside h2 { max-inline-size: 12em; margin-block-end: 0.75rem; }
-.loose { display: grid; row-gap: 2.75rem; margin-block: 2.5rem; margin-inline: 5vw; }
-.loose h3 { font-weight: 800; line-height: 1; inline-size: fit-content; }
+.loose {
+  --gym: clamp(min(6rem, 30vw), 16vw, 15rem);
+  --bikes: clamp(min(3rem, 15vw), 8vw, 7rem);
+  display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 2.75rem; margin-block: 2.5rem; margin-inline: 5vw;
+}
+/* The big words never widen a column: with wider text spacing they break instead. */
+.loose > li, .loose > li > * { min-inline-size: 0; }
+.loose h3 { font-weight: 800; line-height: 1; inline-size: fit-content; max-inline-size: 100%; }
 .loose p { max-inline-size: 23em; margin-block-start: 0.75rem; }
 .outside .todo { background: none; padding: 0; text-decoration: underline dotted 1.5px; text-underline-offset: 0.25em; }
 .snowboard h3 { font-size: clamp(min(2.875rem, 14.4vw), 11.4vw, 11rem); letter-spacing: -0.04em; rotate: 7deg; transform-origin: 0 100%; }
 .snowboard p { margin-block-start: 11vw; }
 .bikes { margin-inline-start: 13vw; }
-.bikes h3 { font-size: clamp(min(3rem, 15vw), 8vw, 7rem); font-weight: 500; transform: skewX(-16deg); }
-.gym h3 { font-size: clamp(min(6rem, 30vw), 16vw, 15rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.07em; margin-block-end: 0.24em; }
+.bikes h3 { font-size: var(--bikes); font-weight: 500; transform: skewX(-16deg); }
+.gym h3 { font-size: var(--gym); font-weight: 900; line-height: 0.8; letter-spacing: -0.07em; margin-block-end: 0.24em; }
 .books { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: end; margin-inline-start: 4vw; }
 .books h3 { font-size: clamp(min(3.5rem, 17.5vw), 9.5vw, 9rem); font-weight: 400; writing-mode: vertical-rl; rotate: 180deg; }
 .books p { flex: 1 1 7em; }
@@ -377,7 +385,13 @@ main > .hero { padding-block: 0.75rem 0.5rem; }
 .travel h3 { font-size: clamp(min(2rem, 10vw), 6vw, 5.5rem); font-weight: 600; letter-spacing: 0.36em; margin-inline-end: -0.36em; }
 
 @media (min-width: 48rem) {
-  .loose { grid-template-columns: 1.15fr 1fr 0.95fr; gap: 3.5rem 3vw; }
+  /* 2.533 and 2.807 are the widths of "Gym" and "Bikes" in their own em */
+  .loose {
+    --c1: max(2.533 * var(--gym), (100% - 6vw) * 0.371);
+    --c2: max(2.807 * var(--bikes), (100% - 6vw - var(--c1)) * 0.5128);
+    grid-template-columns: minmax(0, var(--c1)) minmax(0, var(--c2)) minmax(20%, 1fr); gap: 3.5rem 3vw;
+  }
+  .loose > li > div { margin-inline-end: -2.5vw; } /* the words may use some of the gap */
   .snowboard { grid-area: 1 / 1 / auto / span 2; }
   .snowboard p { margin-block-start: calc(1rem + 3.5vw); }
   .books { grid-area: 1 / 3 / span 2; margin: 0; align-self: center; flex-flow: column; align-items: start; }
@@ -514,8 +528,8 @@ body:has(#xray:checked) {
   .button:hover { background: var(--accent); color: var(--accent-ink); }
   .todo { background: none; outline: 1px dashed var(--control); outline-offset: -1px; text-decoration: none; }
   .outside .todo { outline-offset: 2px; }
-  /* Not on project titles or the big email: the line would cross their descenders */
-  .grid > *:not(.spec, .big-mail, :focus-visible), .project > *:not(h4), .loose > li, .steps > li { outline: 1px solid var(--line); }
+  /* Not on headings or the big email: the line would cross their descenders */
+  .grid > *:not(.spec, h1, h2, .big-mail, :focus-visible), .project > *:not(h4), .loose > li, .steps > li { outline: 1px solid var(--line); }
   .steps > li { border-color: transparent; }
 
   /* Big type goes hollow and shows how its contours are drawn */
