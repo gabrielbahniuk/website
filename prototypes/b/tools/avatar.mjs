@@ -68,8 +68,9 @@ for (const [n, pack] of [['halt', true], ['haltn', false]]) { def(n, c => body(c
 /* the plane, with its pilot or without */
 export function plane(c, o = {}) {
   const x = 6, y = 34, T = o.tilt ?? 0, at = (dx) => Math.round((dx - 34) * T); // shear is a bank that keeps every pixel on the grid
-  const s = new Px(CW, CH); if (o.pilot !== false) body(s, { hip: [35, y + 13], head: [1, 0], arms: [], hat: (c, X, Y) => c.r(X, Y + 5, 19, 2, 'B').r(X + 1, Y - 1, 17, 6, 'b').r(X + 3, Y - 2, 13, 1, 'b').r(X + 10, Y, 5, 2, 'c') });
-  for (let j = y + 6; j < CH; j++) for (let i = 0; i < CW; i++) s.d[j * CW + i] = null;
+  // the pilot keeps his head upright while the plane banks around him
+  const s = new Px(CW, CH), who = new Px(CW, CH); if (o.pilot !== false) body(who, { hip: [35, y + 13], head: [1, 0], arms: [], hat: (c, X, Y) => c.r(X, Y + 5, 19, 2, 'B').r(X + 1, Y - 1, 17, 6, 'b').r(X + 3, Y - 2, 13, 1, 'b').r(X + 10, Y, 5, 2, 'c') });
+  for (let i = 0; i < CW; i++) for (let j = 0; j < y + 6 + at(i); j++) { const k = who.get(i, j); if (k) c.set(i, j, k); }
   s.r(x + 3, y - 9, 9, 14, 'r').r(x + 3, y - 9, 9, 2, 'y').r(x, y + 1, 14, 4, 'R');
   for (let i = 0; i < 58; i++) { const t = i < 10 ? 4 - Math.floor(i / 3) : i > 50 ? 1 : 0, b = i < 26 ? 5 - Math.floor(i / 5) : i > 50 ? 1 : 0; s.r(x + 4 + i, y + 4 + t, 1, 14 - t - b, 'y').r(x + 4 + i, y + 9, 1, 2, 'r').r(x + 4 + i, y + 17 - b, 1, 1, 'Y'); }
   s.r(x + 20, y + 3, 24, 2, 'n').r(x + 41, y - 2, 2, 6, 'o').r(x + 43, y, 1, 4, 'i');
