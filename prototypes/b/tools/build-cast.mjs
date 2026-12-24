@@ -17,9 +17,9 @@ const shift = p => { const i = NAMES.indexOf(p); if (i < 0) throw new Error('no 
 export function pose(s, u) {
   const P = s.play; let k = 0; while (k + 1 < P.length && P[k + 1][0] <= u + 1e-6) k++;
   const [u0, x0, p] = P[k], n = P[k + 1], d = Math.max(0, u - u0) + 1e-6, x = n ? x0 + (n[1] - x0) * d / (n[0] - u0) : x0;
-  if (/^(walk|pack)L?$/.test(p)) return [x, p + Math.floor(Math.abs(x - x0) / 5.4) % 6];
+  if (/^(walk|pack|spack|swalk)L?$/.test(p)) return [x, p + Math.floor(Math.abs(x - x0) / 5.4) % 6];
   if (p === 'type') return [x, 'type' + Math.floor(d * 4) % 4];
-  if (p === 'wave') return [x, 'wave' + Math.floor(d * 3) % 3];
+  if (p === 'wave' || p === 'swave') return [x, p + Math.floor(d * 3) % 3];
   return [x, p];
 }
 /* ---------- how the traveller gets from one stop to the next; [share of the leg, dx, dy, frame] ---------- */
@@ -33,7 +33,7 @@ const TRAVEL = {
   },
   tsystems: { step: [[0, 'ride0L'], [.07, 'ride1L'], [.3, 'ride0L'], [.36, 'ride2L'], [.44, 'ride0L'], [.5, 'ride1L'], [.74, 'ride0L'], [.8, 'ride2L'], [.9, 'ride0L']] },
   home: { step: cyc(['bike0', 'bike1', 'bike2', 'bike3'], 40) },
-  scalable: { step: cyc(seq('packL'), 36) },
+  scalable: { step: cyc(seq('spackL'), 36) },
 };
 
 const css = [];

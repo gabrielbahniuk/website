@@ -216,6 +216,6 @@ export const SETS = {
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
   tsystems: { n: 14, draw: tsystems, still: 6, wall: WALL, play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
-  scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [17, 58, 'sit-down'], [17.4, 56, 'haltn'], [17.8, 56, 'packL'], [20, 0, 'packL0']] },
-  contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'pack'], [3, 18, 'wave'], [8, 18, 'wave']] },
+  scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11, 58, 'senior-show'], [12.4, 58, 'senior-sit'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
+  contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'spack'], [3, 18, 'swave'], [8, 18, 'swave']] },
 };
