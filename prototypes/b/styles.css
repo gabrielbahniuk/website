@@ -7,11 +7,12 @@
   /* One art pixel. The painting, the rows and the trail all use it, so they cannot drift apart. */
   --px: .1875rem;
   --row-h: calc(176 * var(--px));
-  --pad: 1rem;
-  --gutter: 5.25rem;
-  --sway: calc(var(--px) * 4 / 58);
-  --trail-x: 2.5rem;
-  --fig: .09375rem;
+  /* Widths stop growing with the text at 320px, so large text never pushes the page sideways. */
+  --pad: min(1rem, 5vw);
+  --gutter: min(5.25rem, 26.25vw);
+  --sway: calc(min(var(--px), .9375vw) * 4 / 58);
+  --trail-x: min(2.5rem, 12.5vw);
+  --fig: min(.09375rem, .46875vw);
   --display: "Jersey 25", "Atkinson Hyperlegible Next", sans-serif;
 }
 @media (min-width: 56rem) {
@@ -23,12 +24,13 @@
 html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; background: var(--gA2); }
 body { margin: 0; font: 400 1.125rem/1.6 "Atkinson Hyperlegible Next", system-ui, sans-serif; color: var(--ink); background: var(--gA2); }
 h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; line-height: 1; text-wrap: balance; }
-h2 { font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
-h3 { font-size: 1.875rem; }
+h2 { font-size: min(clamp(2.5rem, 2rem + 2vw, 3.5rem), 16vw); }
+h3 { font-size: min(1.875rem, 13vw); }
 p { margin: 0; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: .09em; }
 a:hover { text-decoration-thickness: .16em; }
+main, .site-footer { overflow-wrap: anywhere; }
 main:focus { outline: none; }
 :focus-visible { outline: .1875rem solid var(--focus); outline-offset: .1875rem; box-shadow: 0 0 0 .1875rem var(--focus-gap); }
 svg { display: block; }
@@ -50,19 +52,19 @@ svg { display: block; }
 .todo { display: inline; padding: .1em .35em; font-size: .9375rem; color: var(--note); background: var(--note-bg); outline: 1px dashed currentColor; outline-offset: -1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 /* ---------- header ---------- */
-.site-header { position: sticky; z-index: 10; top: 0; display: flex; align-items: center; gap: .25rem 1.5rem; min-height: 4rem; padding: 0 var(--pad); background: var(--surface); border-bottom: 4px solid var(--edge); }
-.home { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; min-width: 2.75rem; margin-right: auto; font: 1.75rem/1 var(--display); color: var(--ink); text-decoration: none; }
-.home img { width: 2rem; height: 2rem; }
+.site-header { position: sticky; z-index: 10; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; min-height: min(4rem, 20vw); padding: 0 var(--pad); background: var(--surface); border-bottom: 4px solid var(--edge); }
+.home { display: flex; align-items: center; gap: .6rem; min-height: min(2.75rem, 13.75vw); min-width: min(2.75rem, 13.75vw); margin-right: auto; font: 1.75rem/1 var(--display); color: var(--ink); text-decoration: none; }
+.home img { width: min(2rem, 10vw); height: auto; aspect-ratio: 1; }
 .site-header nav { display: flex; gap: 1.25rem; }
-.site-header nav a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
-.theme { min-height: 2.75rem; min-width: 7rem; padding: 0 .6rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface-2); border: 2px solid var(--edge); cursor: pointer; }
+.site-header nav a { display: flex; align-items: center; min-height: min(2.75rem, 13.75vw); color: var(--ink); }
+.theme { min-height: min(2.75rem, 13.75vw); min-width: 7rem; padding: 0 .6rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface-2); border: 2px solid var(--edge); cursor: pointer; }
 @media (max-width: 47.99rem) {
   .home span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
   .site-header nav { gap: 1rem; }
-  .site-header nav a { font-size: 1rem; }
+  .site-header nav a, .theme { font-size: min(1rem, 8vw); }
   .site-header { gap: .5rem; }
 }
-@media (max-width: 26rem) { .site-header nav { gap: .8rem; } .theme { min-width: 6.4rem; padding: 0 .3rem; } .site-header nav a:nth-child(2) { display: none; } }
+@media (max-width: 26rem) { .site-header { gap: 0 min(.4rem, 2vw); padding-inline: min(.75rem, 3.75vw); } .site-header nav { gap: min(.6rem, 3vw); } .theme { min-width: min(6.4rem, 40vw); padding: 0 .3rem; } .site-header nav a:nth-child(2) { display: none; } }
 
 /* ---------- painted layers ---------- */
 .layer { position: absolute; left: 50%; top: calc(var(--y, 0) * var(--px)); width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); margin-left: calc(var(--w) * var(--px) / -2); }
@@ -85,7 +87,7 @@ svg { display: block; }
 .drift-c { top: 46%; left: max(76%, 50% + 8rem, 47rem); }
 .stars { clip-path: inset(0 0 0 50%); }
 @media (max-width: 55.99rem) {
-  .sun { top: 1rem; right: 1rem; width: 4.5rem; height: 4.5rem; }
+  .sun { top: 1rem; right: 1rem; width: min(4.5rem, 22.5vw); height: min(4.5rem, 22.5vw); }
   .drift-a, .drift-c { display: none; }
   .drift-b { top: auto; bottom: calc(66 * var(--px)); left: 78%; }
   .stars { display: none; }
@@ -95,13 +97,28 @@ svg { display: block; }
 .ridge-mid { bottom: calc(40 * var(--px)); }
 .ridge-near { bottom: 0; }
 .intro { position: relative; justify-self: start; max-width: 36rem; }
-.intro h1 { font-size: clamp(3.75rem, 2rem + 7.5vw, 7.5rem); line-height: .8; }
+.intro h1 { font-size: min(clamp(3.75rem, 2rem + 7.5vw, 7.5rem), 20vw); line-height: .8; }
 .role { margin-top: 1.25rem; font: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem)/1.05 var(--display); }
 .lead { margin-top: 1rem; font-size: 1.1875rem; }
 .intro .actions { margin-top: 1.5rem; }
 .address { margin-top: .9rem; }
 .address a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 600; }
 .hero-avatar { position: absolute; bottom: calc(55 * var(--px)); left: calc(50% + 58 * var(--px)); translate: -50%; }
+
+/* Phones: name, role, email and buttons first, then the scene; the lead stands on the grass below it. */
+@media (max-width: 39.99rem) {
+  .hero { min-height: calc(100svh - 4rem); padding: 0; grid-template: repeat(4, auto) minmax(calc(94 * var(--px)), 1fr) auto / minmax(0, 1fr); background: var(--gA2); }
+  .sky { position: relative; grid-area: 1 / 1 / 6 / 2; }
+  .intro { display: contents; }
+  .intro > * { position: relative; grid-column: 1; margin-inline: var(--pad); }
+  .intro h1 { grid-row: 1; margin-top: 1.25rem; }
+  .role { grid-row: 2; margin-top: .9rem; }
+  .address { grid-row: 3; margin-top: .25rem; }
+  .intro .actions { grid-row: 4; gap: .9rem; margin-top: .5rem; }
+  .intro .button { padding: .65rem .6rem .75rem; font-size: 1.375rem; }
+  .lead { grid-row: 6; margin-block: .75rem 0; }
+  .hero-avatar { --fig: min(.125rem, .625vw); left: calc(50% + min(34 * var(--px), 32vw)); }
+}
 
 /* ---------- summary ---------- */
 .journey { position: relative; }
@@ -135,17 +152,22 @@ svg { display: block; }
 .scene { background: var(--gA2); }
 .alpsky { position: absolute; inset-inline: 0; top: calc(836 * var(--px)); height: calc(150 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
 .trail { left: var(--trail-x); }
-.trail.small { display: block; }
+.trail.small { --tw: calc(24 * min(var(--px), .9375vw)); display: block; width: var(--tw); margin-left: calc(var(--tw) / -2); }
 .trail:not(.small) { display: none; }
 .walked { display: none; }
 .still { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway)); top: calc(var(--y) * var(--px)); translate: -50% -100%; }
 .flip { scale: -1 1; }
+@media (max-width: 55.99rem) {
+  .plane { --fig: min(.048rem, .24vw); }
+  .snowboard { --fig: min(.0615rem, .3075vw); }
+  .bike { --fig: min(.058rem, .29vw); }
+}
 .stops { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(11, minmax(var(--row-h), auto)); }
 .stop { position: relative; grid-row: var(--row); padding: 3rem var(--pad) 1rem var(--gutter); scroll-margin-top: max(1rem, 50vh - .35 * var(--row-h)); }
 .stop .board { max-width: 30rem; }
 /* The tallest card borrows space from the empty cloud row above, so opening it never stretches the map. */
 @media (max-width: 55.99rem) { #guide { margin-top: -10.5rem; } }
-.board summary { position: relative; display: block; padding: 1rem 3.25rem 1.1rem 1.25rem; cursor: pointer; list-style: none; }
+.board summary { position: relative; display: block; padding: 1rem min(3.25rem, 16.25vw) 1.1rem min(1.25rem, 6.25vw); cursor: pointer; list-style: none; }
 .board summary::-webkit-details-marker { display: none; }
 .board summary span { display: block; margin-top: .35rem; line-height: 1.4; }
 .board summary::before, .board summary::after { content: ""; position: absolute; top: 1.95rem; right: 1.25rem; width: 1.125rem; height: .25rem; background: var(--ink); }
@@ -153,7 +175,7 @@ svg { display: block; }
 .board details[open] summary::after, details.board[open] summary::after { display: none; }
 .board summary:hover h3 { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .15em; }
 .board summary:focus-visible { outline-offset: .5rem; box-shadow: 0 0 0 .5rem var(--focus-gap); }
-.more { padding: 0 1.25rem 1.25rem; }
+.more { padding: 0 min(1.25rem, 6.25vw) 1.25rem; }
 .more p + p { margin-top: .75rem; }
 .more p:has(a) { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.25rem; }
 .more p > a:not(.button) { display: inline-block; padding-block: .5rem; }
@@ -182,7 +204,7 @@ svg { display: block; }
 .detours-head p { margin-top: .5rem; font-size: 1.25rem; }
 .branches { position: relative; display: grid; gap: 3rem; margin-top: 3rem; --dash: repeating-linear-gradient(var(--dash-dir, 180deg), var(--path) 0 .625rem, transparent 0 1.25rem); }
 .branches::before { content: ""; position: absolute; inset-block: -16rem -5rem; left: .5rem; width: .375rem; background: var(--dash); }
-.branches li { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; align-items: center; padding-left: 2.25rem; }
+.branches li { position: relative; display: grid; grid-template-columns: min(5.5rem, 27.5vw) minmax(0, 1fr); gap: min(1rem, 5vw); align-items: center; padding-left: min(2.25rem, 11.25vw); }
 .branches li::before { content: ""; --dash-dir: 90deg; position: absolute; top: calc(50% - .1875rem); left: .875rem; width: 1.875rem; height: .375rem; background: repeating-linear-gradient(90deg, var(--path) 0 .625rem, transparent 0 1.25rem); }
 .branches p { margin-top: .4rem; }
 @media (min-width: 56rem) {
@@ -220,7 +242,7 @@ svg { display: block; }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.75rem; margin-top: .75rem; }
 .links li { min-height: 2.75rem; display: flex; align-items: center; gap: .4rem; }
 .links a { padding-block: .5rem; }
-.farewell { position: relative; display: flex; justify-content: center; align-items: end; gap: .5rem; --fig: .15rem; margin-bottom: 4px; }
+.farewell { position: relative; display: flex; justify-content: center; align-items: end; gap: .5rem; --fig: min(.15rem, .75vw); margin-bottom: 4px; }
 .farewell .fig { position: relative; }
 
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding: 1.25rem max(var(--pad), 50% - 38rem); background: var(--surface); border-top: 4px solid var(--edge); font-size: 1rem; }
@@ -236,7 +258,7 @@ svg { display: block; }
 .slope .mid { top: calc(-22 * var(--px)); }
 .rider { position: absolute; top: calc(96 * var(--px)); right: 8%; rotate: 8deg; }
 .case-top .board { position: relative; max-width: 44rem; padding: 1.5rem 1.25rem; }
-.case-top h1 { margin-top: .5rem; font-size: clamp(3rem, 2rem + 4vw, 5rem); line-height: .85; }
+.case-top h1 { margin-top: .5rem; font-size: min(clamp(3rem, 2rem + 4vw, 5rem), 18vw); line-height: .85; }
 .case-top nav ol { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .6rem; font-size: 1rem; }
 .case-top nav li + li::before { content: "/"; margin-right: .6rem; }
 .case-top nav a { display: inline-block; padding-block: .65rem; }
@@ -256,6 +278,12 @@ svg { display: block; }
 @media (min-width: 56rem) {
   .case-body { grid-template-columns: minmax(0, 1fr) 17rem; gap: 5rem; }
   .mini { order: 2; }
+}
+
+/* Very large text on a phone: the cards take the full width and the trail steps aside. */
+@media (max-width: 15rem) {
+  :root { --gutter: var(--pad); }
+  .scene .trail, .still, .journey .lane { display: none; }
 }
 
 /* ---------- the journey ---------- */
@@ -303,9 +331,6 @@ svg { display: block; }
       .sun { animation: hero-sun linear both; animation-timeline: scroll(); animation-range: 0 60rem; }
     }
     @media (max-width: 55.99rem) {
-      .turn .plane { --fig: .048rem; }
-      .turn .snowboard { --fig: .0615rem; }
-      .turn .bike { --fig: .058rem; }
       .lane { animation: appear linear both; animation-timeline: --track; }
     }
   }
