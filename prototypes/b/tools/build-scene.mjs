@@ -8,8 +8,9 @@ import { W, H, CX, A, B, STOPS, trailX } from './route.mjs';
 
 /* The Alps are painted in their own coordinates; index.html places them BRAZIL_UP / ALPS_UP pixels higher. */
 const ROW = 176, BRAZIL_UP = 36, ALPS_UP = 206;
-/* The picture comes in two parts, see index.html. The second one starts here. */
-const SPLIT = 1064;
+/* The picture comes in two parts, see index.html. The second one starts here; it reaches CAP art pixels higher, so it
+   still covers the screen while the page holds at a stop after the zoom. */
+const SPLIT = 1064, CAP = 112;
 let up = BRAZIL_UP;
 
 /* ---------- pixel canvas ---------- */
@@ -181,7 +182,7 @@ function drawTrail(id, w, scale, shift = 0) {
   let next = 6;
   for (const [x, y, len] of pts) if (len >= next) { next += 9; if (zone(y) !== 'fly') cv.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2, zone(y) === 'snow' ? 'snowD' : 'pathE'); }
   picture(id, cv);
-  picture(`${id}-end`, cv, 0, SPLIT, w, H - SPLIT);
+  picture(`${id}-end`, cv, 0, SPLIT - CAP, w, H - SPLIT + CAP);
 }
 const clearOfTrail = (x, y, m = 16) => Math.abs(x - CX - trailX(y - up)) > m;
 
@@ -331,7 +332,7 @@ function alps() {
   // hand over to the flat colour the page continues with
   for (let x = 0; x < W; x++) for (let y = 1544; y < H + up; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1562 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
   picture('alps', cv);
-  picture('alps-end', cv, 0, SPLIT + ALPS_UP - ALP0, W, H - SPLIT);
+  picture('alps-end', cv, 0, SPLIT - CAP + ALPS_UP - ALP0, W, H - SPLIT + CAP);
 }
 
 /* ---------- 4. hero ---------- */

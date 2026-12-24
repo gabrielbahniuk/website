@@ -142,6 +142,7 @@ svg, img { display: block; }
 .track { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(136 * var(--px)) minmax(calc(616 * var(--px)), auto) minmax(calc(224 * var(--px)), auto) minmax(calc(88 * var(--px)), auto) auto calc(136 * var(--px)) minmax(calc(208 * var(--px)), auto); }
 .scene, .stops, #projects { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
 .scene, .stops { grid-area: 1 / 1 / -1 / 1; }
+.scene-a-in, .scene-b-move, .scene-b-in { display: contents; }
 .scene-a, .scene-b { position: relative; background: var(--gA2); }
 .scene-a { grid-row: 1 / 5; }
 .scene-b { grid-row: 6 / 8; --y0: 1064; background: var(--mB2); }
@@ -263,10 +264,16 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
       --go-x: calc(50cqw - var(--trail-x) - var(--home-k) * var(--sway) - (var(--gcx) - var(--tx)) * var(--fig));
       --go-y: calc(var(--head) / 2 - (var(--home-y) - var(--pin)) * var(--px) + (var(--fy) - var(--gcy)) * var(--fig));
     }
-    .track { grid-template-rows: calc(136 * var(--px)) calc(616 * var(--px)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)); }
-    .scene { position: sticky; top: calc(50svh - var(--at)); align-self: start; height: calc(var(--track-h) * var(--px)); grid-template-rows: calc(1064 * var(--px)) calc(344 * var(--px)); }
-    .scene-a { grid-row: 1; }
-    .scene-b { grid-row: 2; }
+    .track { grid-template-rows: calc(136 * var(--px)) calc(616 * var(--px)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)) var(--hold-s); }
+    /* The picture is in two sticky parts. The first holds through the zoom at home; the second holds its own box while the
+       first leaves, then holds again at Scalable for --keep, its inner picture stuck to the middle line. */
+    .scene { display: contents; }
+    .scene-a, .scene-b { inset: auto; grid-column: 1; background: none; overflow: visible; }
+    .scene-a { grid-row: 1 / 6; }
+    .scene-b { grid-row: 5 / 9; }
+    .scene-a-in { display: block; position: sticky; top: calc(50svh - var(--at)); height: calc(1064 * var(--px)); background: var(--gA2); overflow: clip; }
+    .scene-b-move { display: block; position: sticky; top: calc(50svh + (1064 - var(--pin)) * var(--px)); height: calc(344 * var(--px) + var(--hold-s)); overflow: visible; }
+    .scene-b-in { display: block; position: sticky; top: calc(50svh - 120 * var(--px)); height: calc(344 * var(--px)); background: var(--mB2); overflow: visible; }
 
     /* The stops. */
     /* A link to a stop leads to its middle: the floor on the middle line, the card 16 art pixels below. */
@@ -323,15 +330,16 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     #projects { scroll-margin-top: calc(50svh - var(--at) + 976 * var(--px) - var(--head) - 1rem); }
     .stay { height: calc(88 * var(--px)); position: sticky; top: calc(50svh + 976 * var(--px) - var(--at)); grid-row: 1 / 3; align-self: start; animation: aside linear both; animation-timeline: scroll(root); animation-range: var(--hold-from) var(--hold-to); }
 
-    /* Project names rise on the wall beside the computer, one after the other and never past its edges. They share the whole way
-       the wall is in view, so each stays as long as the page allows. The turns are counted from where the stop settles (its floor on
-       the middle line), so that one name always stands there in full: the last but one, or the second of two. */
+    /* Project names rise on the wall beside the computer, one after the other and never past its edges. They start only once
+       the traveller is seated, and the turns are counted from where the stop settles (its floor on the middle line), so that
+       one name always stands there in full and the last has risen before the wall leaves. A stop with a hold adds its length
+       to the time the wall is in view; its names stay on the wall while the picture holds still. */
     .names { margin: 0; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig)); top: calc(var(--y) * var(--px) + var(--held) + (var(--wall-y) - var(--fy)) * var(--fig)); width: calc(var(--wall-w) * var(--fig)); height: calc(var(--wall-h) * var(--fig)); overflow: clip; pointer-events: none;
-      --count: 1; --settled: max(min(1, var(--count) - 1), var(--count) - 2); --up: calc((var(--fy) - var(--wall-y)) * var(--fig));
-      --before: calc(50svh + var(--up) - var(--wall-h) * var(--fig)); --after: calc(50svh - var(--up) - var(--head));
-      --turn: min(12rem, var(--before) / (var(--settled) + .5), var(--after) / (var(--count) - var(--settled) - .5)); }
+      --count: 1; --up: calc((var(--fy) - var(--wall-y)) * var(--fig));
+      --after: calc(50svh - var(--up) - var(--head) + var(--keep, 0px)); --f: .2;
+      --turn: min(calc(var(--seat) * var(--px) / (var(--focus) + var(--f))), var(--after) / (var(--count) - var(--focus) - var(--f))); }
     .names li { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; font: max(1rem, 12 * var(--fig))/1 var(--display); color: var(--wall-ink);
-      --rise: calc(var(--s0) + var(--y) * var(--px) + var(--held) + (var(--i, 0) - var(--settled) - .5) * var(--turn));
+      --rise: calc(var(--s0) + var(--y) * var(--px) + var(--held) + (var(--i, 0) - var(--focus) - var(--f)) * var(--turn));
       animation: rise linear both; animation-timeline: scroll(root); animation-range: var(--rise) calc(var(--rise) + var(--turn)); }
     .names .code { margin: 0 0 .3em; }
     .names li:nth-child(2) { --i: 1; }
@@ -354,6 +362,12 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .names:has(> :nth-child(10):last-child) { --count: 10; }
     .stop { --wall-ink: #1c2142; }
     #scalable { --wall-ink: #fff3d6; }
+    /* The card moves down as the page scrolls, until the short hold is over, so it stays with the held picture. */
+    #scalable .board { animation: keep linear both; animation-timeline: scroll(root); animation-range: var(--keep-from) calc(var(--keep-from) + var(--keep)); }
+    /* The names are inside the card, so they place themselves against it: above its top edge, on the wall. */
+    #scalable .names { top: calc((var(--wall-y) - var(--fy)) * var(--fig) - 16 * var(--px)); left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 18 * var(--fig)); }
+    @media (min-width: 40rem) { #scalable .names { left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 22 * var(--fig)); } }
+    @media (min-width: 64rem) { #scalable .names { left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 14 * var(--px)); } }
 
     /* Depth, where there is width and power to spare. */
     @media (min-width: 64rem) {
@@ -374,7 +388,8 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 @keyframes last { 0% { opacity: 0; } .01%, 100% { opacity: 1; } }
 @keyframes wake { from { opacity: 0; } to { opacity: 1; } }
 @keyframes aside { 0%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(50%); } 20%, 80% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(50%); } 10%, 90% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
+@keyframes keep { from { transform: none; } to { transform: translateY(var(--keep)); } }
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
 @keyframes call { 50% { transform: translateY(.6rem); } }
 @keyframes slide-l { from { transform: translateX(6rem); } to { transform: translateX(-6rem); } }
