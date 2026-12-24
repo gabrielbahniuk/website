@@ -209,6 +209,25 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.75rem; margin-top: .75rem; }
 .links li { min-height: 2.75rem; display: flex; align-items: center; gap: .4rem; }
 .links a { padding-block: .5rem; }
+/* The mailbox is painted in the last set. This button lies over it, measured from that set's floor, 24 art pixels above this section. */
+.contact { --k: -62; container-type: inline-size; --box-x: calc(var(--trail-x) + var(--k) * var(--sway) + 55 * var(--fig)); --floor: calc(-24 * var(--px)); }
+.mailbox { position: absolute; z-index: 2; left: calc(var(--box-x) - 21 * var(--fig)); top: calc(var(--floor) - 58 * var(--fig)); width: calc(42 * var(--fig)); height: calc(60 * var(--fig)); padding: 0; background: none; border: 0; cursor: pointer; anchor-name: --mailbox; -webkit-tap-highlight-color: transparent; }
+/* The light around it: a warm glow and a stepped frame that says "press me". */
+.mailbox::before, .mailbox::after { content: ""; position: absolute; inset: 0 0 calc(28 * var(--fig)); pointer-events: none; }
+.mailbox::before { inset: calc(-14 * var(--fig)) calc(-14 * var(--fig)) calc(14 * var(--fig)); background: radial-gradient(closest-side, #ffe58a99, #ffc92e44 55%, transparent); }
+.mailbox::after { box-shadow: 0 -3px #ffe58a, 0 3px #ffe58a, -3px 0 #ffe58a, 3px 0 #ffe58a; }
+.mailbox:hover::after, .mailbox:has(+ :popover-open)::after { box-shadow: 0 -5px #ffe58a, 0 5px #ffe58a, -5px 0 #ffe58a, 5px 0 #ffe58a; }
+/* Its little window: opened, closed and put on top by the browser. */
+.mail { border: 0; padding: .5rem; color: var(--ink); overflow: visible; }
+.mail:popover-open { position-anchor: --mailbox; position-area: bottom span-all; justify-self: anchor-center; margin: .75rem 1rem; }
+.mail ul { display: flex; gap: .25rem; }
+.mail a { display: grid; place-content: center; width: 3.5rem; height: 3.5rem; color: var(--ink); }
+.mail a:hover { background: var(--ink); color: var(--surface); }
+.mail svg { display: block; width: 1.9rem; height: 1.9rem; fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .mail { transition: transform .22s steps(5), opacity .22s; transform-origin: 50% 0; }
+  @starting-style { .mail:popover-open { opacity: 0; transform: translateY(-1.5rem) scale(.2); } }
+}
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding: .75rem max(var(--pad), 50% - 38rem); background: var(--surface); border-top: 4px solid var(--edge); font-size: 1rem; }
 .site-footer ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
@@ -224,7 +243,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
   html { scroll-padding-top: 1rem; }
   .site-header { position: static; flex-wrap: wrap; height: auto; min-height: var(--head); padding-block: .25rem; }
   :root { --gutter: var(--pad); --px: .9375vw; }
-  .scene .trail, .path, .hero-avatar, .set .cell { display: none; }
+  .scene .trail, .path, .hero-avatar, .set .cell, .mailbox { display: none; }
   .contact .board { margin-top: 0; }
 }
 
@@ -320,6 +339,13 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .beanie .enior { animation-name: enior; }
     .beanie .s { transform-origin: 16.33% 76.67%; animation-name: only-s; }
     .beanie .sparks { animation-name: sparks; }
+
+    /* On the last stretch of the page the contact card shrinks and flies into the mailbox, which then lights up. */
+    .contact { --sent: calc(100% - 12rem); min-height: 34svh; animation: sent linear both; animation-timeline: scroll(root); animation-range: var(--sent) 100%; }
+    .contact .board:not(.mail) { --mt: clamp(-14 * var(--px), 40svh - 19rem, 8rem); transform-origin: 50% 0; will-change: transform; animation: post linear both; animation-timeline: scroll(root); animation-range: var(--sent) 100%;
+      --to-x: calc(var(--box-x) - 50cqw); --to-y: calc(var(--floor) - 42 * var(--fig) - var(--mt)); }
+    .mailbox::before, .mailbox::after { animation: lit linear both; animation-timeline: scroll(root); animation-range: calc(100% - 3rem) 100%; }
+    @container style(--posted: 1) { .mailbox { animation: nudge 1.2s ease-in-out 4; } }
 
     /* The arrow calls for 4.2 seconds, then rests, and leaves as soon as the page moves. */
     .start { animation: leave linear both; animation-timeline: scroll(root); animation-range: 0px 7.5rem; }
@@ -448,6 +474,15 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 /* The S moves to the middle of the cuff and grows to the size it has on his head. */
 @keyframes only-s { 0%, 36% { transform: none; } 48%, 100% { transform: translate(33.67%, 1%) scale(1.6); } }
 @keyframes sparks { 0%, 4% { opacity: 0; transform: scale(.7); } 12% { opacity: 1; } 24%, 80% { opacity: 0; transform: scale(1.12); } 80.1% { transform: scale(.8); } 86% { opacity: 1; } 97%, 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes post {
+  0%, 12% { transform: none; animation-timing-function: ease-in-out; }
+  72% { opacity: 1; visibility: visible; transform: translate(var(--to-x), calc(var(--to-y) - 26 * var(--fig))) scale(.14) rotate(-6deg); animation-timing-function: ease-in; }
+  86% { opacity: 1; visibility: visible; transform: translate(var(--to-x), var(--to-y)) scale(.05); }
+  90%, 100% { opacity: 0; visibility: hidden; transform: translate(var(--to-x), var(--to-y)) scale(.02); }
+}
+@keyframes sent { 0%, 90% { --posted: 0; } 90.1%, 100% { --posted: 1; } }
+@keyframes lit { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nudge { 50% { transform: scale(1.12); } }
 @keyframes aside { 0%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(50%); } 10%, 90% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
 @keyframes keep { from { transform: none; } to { transform: translateY(var(--keep)); } }
@@ -471,6 +506,6 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 
 /* On paper: the still map, without the controls that need a screen. */
 @media print {
-  .skip, .theme, .start { display: none; }
+  .skip, .theme, .start, .mailbox { display: none; }
   .board, .set { break-inside: avoid; }
 }

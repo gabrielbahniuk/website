@@ -4,7 +4,7 @@ export const CW = 80, CH = 72, GX = 40, GY = 66; // the feet stand at GX, GY
 const O = '#1c2142';
 const C = { h: '#f6d678', H: '#d9ae48', l: '#ffeeb0', f: '#f6cfae', F: '#dca27e', k: '#15151c', w: '#ffffff', g: '#cfe6f2', e: '#2b2b2b', m: '#8e4a35',
   s: '#4d7fb5', S: '#34618f', L: '#74a5d4', p: '#454d86', P: '#2f3565', b: '#8a5533', B: '#5a3522', r: '#e2553f', R: '#a93528', y: '#ffc92e', Y: '#d1900f', c: '#fff4dc', n: '#1c2142', a: '#8f98ad', A: '#5f6880', t: '#2f9c8f', T: '#1f6f6b', o: '#9fe0ea', i: '#eaf6fb',
-  u: '#e3a23b', U: '#ad6b1f', Q: '#f7cd70' };
+  M: '#f07a63', Q: '#f7cd70' };
 const HEAD = {
   side: ['....hhhhhhhhhh......', '..hhhhhhhllllhhh....', '.hhhhhhhhhhhlllhhh..', '.hhhhhhhhhhhhhllhh..', 'hhhhhhhhhhhhhhhhhhh.', 'hhhhhhhhhhhhhhhhhhh.', 'HhhhhhHhhhHhhhHhhhh.', 'HhhhhHffHHffHHffHhh.', 'HhhhHfffffffffffffh.', 'HHhHffkkkkkkfkkkkkk.',
     'HHhkkkkwwggkkkwwggk.', 'HHfffFkwekgkfkwekgk.', '.HfFffkwekgkfkwekgk.', '.HFfffkkkkkkfkkkkkk.', '..FfffffffffFFffff..', '..FffffffffffffffF..', '..FfffffffmmmmmffF..', '...Fffffffffmmfff...', '....FFffffffffff....', '......FFFFFFFF......'],
@@ -110,7 +110,7 @@ for (let i = 0; i < 4; i++) def('bike' + i, c => {
   const q = new Px(CW, CH); bike(q, i * Math.PI / 12 * 2); c.put(q);
   body(c, { hip, lean: 6, th: 13, pack: true, legs: [lg(-1), lg(1)], arms: [[[6, 5], [14, 7]], [[7, 6], [15, 8]]], head: [1, 0], hat: (c, X, Y) => c.r(X, Y + 3, 19, 3, 't').r(X + 1, Y, 17, 3, 't').r(X + 3, Y - 2, 13, 2, 't').r(X, Y + 5, 20, 1, 'T').r(X + 5, Y, 2, 4, 'T').r(X + 11, Y, 2, 4, 'T') });
 });
-/* the promotion: a golden beanie with SENIOR stitched across it. Only the S is left when it lands on his head. */
+/* the promotion: a red beanie with SENIOR stitched across it. Only the S is left when it lands on his head. */
 const FONT = {
   S: ['.####.', '######', '##..##', '##....', '#####.', '.#####', '....##', '##..##', '######', '.####.'],
   E: ['######', '######', '##....', '##....', '#####.', '#####.', '##....', '##....', '######', '######'],
@@ -125,10 +125,10 @@ function lettering(c, x, y, word, k) {
 }
 /** On his head: the cuff is as wide as the head and eight pixels high. The S is drawn mirrored where the pose is mirrored afterwards. */
 const beanie = mirrored => (c, X, Y) => {
-  c.disc(X + 10, Y - 9, 3.2, 'c').r(X + 8, Y - 7, 4, 1, 'y');
-  [[-6, 5], [-5, 3], [-4, 2], [-3, 1], [-2, 1], [-1, 1]].forEach(([y, d]) => { for (let x = d; x < 20 - d; x++) c.set(X + x, Y + y, x % 4 === 1 ? 'U' : x > 11 && x < 17 ? 'Q' : 'u'); });
-  c.r(X, Y, 20, 8, 'u').r(X, Y, 20, 1, 'Q').r(X + 16, Y, 3, 7, 'Q').r(X, Y + 1, 2, 6, 'U').r(X, Y + 7, 20, 1, 'U');
-  ['.#####', '##....', '.####.', '....##', '#####.'].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 7 + (mirrored ? 5 - i : i), Y + 1 + j, 'n')));
+  c.disc(X + 10, Y - 9, 3.2, 'c').r(X + 8, Y - 7, 4, 1, '#ecd9ae');
+  [[-6, 5], [-5, 3], [-4, 2], [-3, 1], [-2, 1], [-1, 1]].forEach(([y, d]) => { for (let x = d; x < 20 - d; x++) c.set(X + x, Y + y, x % 4 === 1 ? 'R' : x > 11 && x < 17 ? 'M' : 'r'); });
+  c.r(X, Y, 20, 8, 'r').r(X, Y, 20, 1, 'M').r(X + 16, Y, 3, 7, 'M').r(X, Y + 1, 2, 6, 'R').r(X, Y + 7, 20, 1, 'R');
+  ['.#####', '##....', '.####.', '....##', '#####.'].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 7 + (mirrored ? 5 - i : i), Y + 1 + j, 'c')));
 };
 const wear = (to, from, mirror) => {
   hatOn = beanie(mirror); const c = cell(drawn[from]); hatOn = null;
@@ -148,15 +148,15 @@ export const BEANIE = {
       const half = Math.round(43 * Math.sqrt(1 - ((52 - y) / 34) ** 2)) + 1;
       for (let x = -half; x < half; x++) { // ribs, narrower towards the edges
         const a = Math.asin(x / half) / (Math.PI / 2), rib = ((a + 1) * 9) % 1;
-        c.set(49 + x, y, rib < .22 ? 'U' : a > .2 && a < .62 && rib < .75 ? 'Q' : (Math.floor(rib * 6) + y) % 4 === 0 ? '#d08f2f' : 'u');
+        c.set(49 + x, y, rib < .22 ? 'R' : a > .2 && a < .62 && rib < .75 ? 'M' : (Math.floor(rib * 6) + y) % 4 === 0 ? '#c9452f' : 'r');
       }
     }
     c.disc(49, 13, 12, 'c'); for (let k = 0; k < 40; k++) { const t = k * 2.4, r = 2 + k % 9 * 1.1; c.r(49 + Math.cos(t) * r, 13 + Math.sin(t) * r, 2, 1, k % 3 ? '#ecd9ae' : '#ffffff'); }
-    c.r(1, 51, 96, 38, 'u').r(1, 51, 96, 3, 'Q').r(1, 54, 5, 32, 'U').r(80, 54, 12, 32, 'Q').r(1, 85, 96, 4, 'U');
-    for (let x = 6; x < 92; x += 4) c.r(x, 55, 1, 29, x >= 80 ? 'u' : '#d08f2f');
+    c.r(1, 51, 96, 38, 'r').r(1, 51, 96, 3, 'M').r(1, 54, 5, 32, 'R').r(80, 54, 12, 32, 'M').r(1, 85, 96, 4, 'R');
+    for (let x = 6; x < 92; x += 4) c.r(x, 55, 1, 29, x >= 80 ? 'r' : '#c9452f');
   }, true),
-  'beanie-s': big(c => lettering(c, 10, 59, 'S', 'n')),
-  'beanie-enior': big(c => lettering(c, 24, 59, 'ENIOR', 'n')),
+  'beanie-s': big(c => lettering(c, 10, 59, 'S', 'c')),
+  'beanie-enior': big(c => lettering(c, 24, 59, 'ENIOR', 'c')),
   sparks: big(c => {
     for (const [x, y, r] of [[8, 22, 4], [90, 16, 5], [22, 6, 3], [76, 4, 2], [4, 44, 2], [94, 40, 3], [14, 34, 1], [84, 28, 1]])
       c.r(x - r, y, 2 * r + 1, 1, 'y').r(x, y - r, 1, 2 * r + 1, 'y').r(x - (r >> 1), y - (r >> 1), 2 * (r >> 1) + 1, 2 * (r >> 1) + 1, 'Q').r(x, y, 1, 1, 'w');
