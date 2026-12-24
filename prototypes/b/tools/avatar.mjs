@@ -61,8 +61,8 @@ const wv = (a, b, y) => c => body(c, { view: 'front', hip: [GX, H0 - y], legs: [
 def('wave0', wv(9, -11, 0)); def('wave1', wv(13, -9, 1)); def('wave2', wv(6, -12, 0));
 /* hop on or off */
 def('hop', c => body(c, { hip: [GX, H0 - 8], lean: 2, pack: true, legs: [[[7, 4], [6, 13]], [[-1, 6], [-5, 14]]], arms: [[[6, 1], [11, -4]], [[-6, 2], [-10, -2]]] }));
-/* halt: heels in, dust */
-for (const [n, pack] of [['halt', true], ['haltn', false]]) { def(n, c => body(c, { hip: [GX, H0 + 1], lean: -2, pack, legs: [[[3, 7], [8, 15]], [[1, 8], [2, 15]]], arms: [[[1, 7], [4, 11]], [[-3, 7], [-3, 11]]] }), c => { for (const [x, y, r] of [[56, 63, 3], [61, 61, 2], [52, 64, 2]]) c.disc(x, y, r, '#f0e2c4'); }); }
+/* halt: heels in */
+for (const [n, pack] of [['halt', true], ['haltn', false]]) { def(n, c => body(c, { hip: [GX, H0 + 1], lean: -2, pack, legs: [[[3, 7], [8, 15]], [[1, 8], [2, 15]]], arms: [[[1, 7], [4, 11]], [[-3, 7], [-3, 11]]] })); }
 
 /* the plane, with its pilot or without */
 export function plane(c, o = {}) {

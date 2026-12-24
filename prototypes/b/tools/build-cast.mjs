@@ -1,4 +1,4 @@
-// The traveller and the six sets. Writes ../art/avatar.png, ../art/set-*.png and ../art/route.css.
+// The traveller and the six sets. Writes ../art/avatar.png, ../art/set-*.png, ../art/room-*.png and ../art/route.css.
 // Run: node tools/build-cast.mjs. The page ships the output, not this script.
 // A traveller for every stretch, one shown at a time: in a stop they are part of the picture and only their frames change; between
 // two stops a .leg carries them along the trail. Each has one animation per property, so all of it runs on the compositor.
@@ -48,6 +48,7 @@ STOPS.forEach(s => {
   // frames are evenly spread, except where the page holds: some before the zoom, the rest after it
   const at = u => !set.before ? u / set.n : u <= set.before ? HOME.in / T * u / set.before : 1 - HOME.out / T * (set.n - u) / (set.n - set.before);
   out(`set-${s.id}.png`, strip(set));
+  out(`room-${s.id}.png`, room(set));
   const still = pose(set, set.still + .01), [c, r] = cell(still[1]);
   css.push(`.set-${s.id}{--y:${s.y};--k:${s.x};--n:${set.n};--f:${set.still};--c:${c};--r:${r};--dx:${num(still[0])};--begin:${mark(s, 0)};--end:${mark(s, 1)};--act:act-${s.id};--pose:pose-${s.id}}`);
   if (set.logo) css.push(`.set-${s.id} .logo{--lx:${set.logo.x};--ly:${set.logo.y};--wake:calc(${num(y(set.logo.at))}*var(--px)${held})}`);
@@ -61,6 +62,8 @@ STOPS.forEach(s => {
     frames(`film-${s.id}`, Array.from({ length: set.n }, (_, f) => [f < set.before ? at(f) : at(f + 1e-6), `translateY(calc(${-f}*var(--sh)*var(--fig)))`]));
   } else frames(`pose-${s.id}`, steps);
 });
+/** The set's resting frame, without what is transparent in any other frame. It lies under the film. */
+function room(set) { const d = set.draw(set.still); for (let f = 0; f < set.n; f++) set.draw(f).d.forEach((c, i) => { if (!c) d.d[i] = c; }); return d.png(); }
 function strip(set) { let all; for (let f = 0; f < set.n; f++) { const d = set.draw(f); all ??= new d.constructor(SW, SH * set.n); all.put(d, 0, f * SH); } return all.png(); }
 
 /* ---------- the way from one stop to the next: from floor to floor along the trail, seen from the middle line ---------- */
@@ -77,9 +80,10 @@ const first = STOPS[0], lane = `calc(${first.x}*var(--sway))`;
 css.push(`.leg-hero{--begin:calc(-1*var(--s0));--end:${mark(first, 0)};--go:go-hero;--pose:step-hero}`);
 frames('go-hero', [[0, `translate(${lane},calc(var(--head) + var(--hero-h) - var(--feet-up)*var(--px) - 50svh)) scale(2)`], [1, `translate(${lane},calc(${first.a}*var(--px))) scale(1)`]]);
 frames('step-hero', [[0, shift('stand')], ...Array.from({ length: 24 }, (_, i) => [.012 + i / 24.5, shift('front' + i % 4)])]);
-// the monitor: the view goes in and out, the projects pass
+// the monitor: the view goes in and out, the projects pass. The easing makes the size change by about the same share at every step.
+// It is written out because Chrome ignores var() in a keyframe's timing function.
 const Z = HOME.zoom / HOLD, small = 'translate(calc(-1*var(--go-x)),calc(-1*var(--go-y))) scale(calc(1/var(--zoom)))';
-css.push(`@keyframes zoom{0%{transform:${small};animation-timing-function:var(--ease)}${pct(Z)},${pct(1 - Z)}{transform:none;animation-timing-function:var(--ease-out)}100%{transform:${small}}}`);
+css.push(`@keyframes zoom{0%{transform:${small};animation-timing-function:cubic-bezier(.3,.12,.68,.35)}${pct(Z)},${pct(1 - Z)}{transform:none;animation-timing-function:cubic-bezier(.32,.65,.7,.88)}100%{transform:${small}}}`);
 const rest = i => (HOME.zoom + i * (HOME.rest + HOME.move)) / HOLD, up = i => `translateY(calc(${-i}*var(--open-h)))`;
 frames('projects', [0, 1, 2].flatMap(i => [[rest(i), up(i)], [rest(i) + HOME.rest / HOLD, up(i)]]));
 
