@@ -137,7 +137,6 @@ svg { display: block; }
 @media (min-width: 56rem) {
   .approach { display: block; }
   .summary .meadow { overflow-y: visible; }
-  .summary { scroll-margin-top: calc(-1 * (56 * var(--px) - 7rem)); }
   .summary { padding-right: calc(50% - 34 * var(--px)); padding-block: 0 5rem; }
 }
 
@@ -170,7 +169,7 @@ svg { display: block; }
 .board summary { position: relative; display: block; padding: 1rem min(3.25rem, 16.25vw) 1.1rem min(1.25rem, 6.25vw); cursor: pointer; list-style: none; }
 .board summary::-webkit-details-marker { display: none; }
 .board summary span { display: block; margin-top: .35rem; line-height: 1.4; }
-.board summary::before, .board summary::after { content: ""; position: absolute; top: 1.95rem; right: 1.25rem; width: 1.125rem; height: .25rem; background: var(--ink); }
+.board summary::before, .board summary::after { content: ""; position: absolute; top: calc(1.0125rem + min(1.875rem, 13vw) / 2); right: min(1.25rem, 6.25vw); width: min(1.125rem, 5.625vw); height: min(.25rem, 1.25vw); background: var(--ink); }
 .board summary::after { rotate: 90deg; }
 .board details[open] summary::after, details.board[open] summary::after { display: none; }
 .board summary:hover h3 { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .15em; }
@@ -282,7 +281,7 @@ svg { display: block; }
 
 /* Very large text on a phone: the cards take the full width and the trail steps aside. */
 @media (max-width: 15rem) {
-  :root { --gutter: var(--pad); }
+  :root { --gutter: var(--pad); --px: .9375vw; }
   .scene .trail, .still, .journey .lane { display: none; }
 }
 
@@ -322,7 +321,7 @@ svg { display: block; }
     @media (min-width: 56rem) {
       .hero-avatar { display: none; }
       .journey { margin-top: calc(-56 * var(--px)); }
-      .summary { background: none; padding-top: calc(56 * var(--px)); }
+      .summary { background: none; padding-top: calc(56 * var(--px)); scroll-margin-top: calc(-1 * (56 * var(--px) - 7rem)); }
       .meadow { top: calc(56 * var(--px)); background: var(--gA2); }
       .scene .far { animation: sink-far linear both; animation-timeline: view(); }
       .scene .mid { animation: sink-mid linear both; animation-timeline: view(); }
