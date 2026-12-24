@@ -138,6 +138,8 @@ const seniorFrame = (to, from) => { const c = new Px(CW, CH); c.put(frames[from]
 seniorFrame('senior-sit', 'type0'); seniorFrame('senior-down', 'sit-down'); seniorFrame('senior-haltn', 'haltn');
 for (let i = 0; i < 6; i++) { seniorFrame('spackL' + i, 'packL' + i); seniorFrame('spack' + i, 'pack' + i); }
 for (let i = 0; i < 3; i++) seniorFrame('swave' + i, 'wave' + i);
+// crouching at, and resting by, the chest: same poses in the new shirt
+seniorFrame('scrouch', 'crouch'); seniorFrame('shalt', 'halt');
 
 export const NAMES = Object.keys(frames), FRAMES = frames, PAL = C, INK = O;
 /** All poses, one below the other, like the frames of a film. */

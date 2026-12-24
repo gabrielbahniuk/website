@@ -1,4 +1,4 @@
-// The traveller and the six sets. Writes ../art/avatar.png, ../art/set-*.png and ../art/route.css.
+// The traveller and the seven sets. Writes ../art/avatar.png, ../art/set-*.png and ../art/route.css.
 // Run: node tools/build-cast.mjs. The page ships the output, not this script.
 // A traveller for every stretch, one shown at a time: in a stop they are part of the picture and only their frames change; between
 // two stops a .leg carries them along the trail. Moving and showing run on the compositor; frames and poses are picked in a box of one frame.
@@ -34,6 +34,7 @@ const TRAVEL = {
   tsystems: { step: [[0, 'ride0L'], [.07, 'ride1L'], [.3, 'ride0L'], [.36, 'ride2L'], [.44, 'ride0L'], [.5, 'ride1L'], [.74, 'ride0L'], [.8, 'ride2L'], [.9, 'ride0L']] },
   home: { step: cyc(['bike0', 'bike1', 'bike2', 'bike3'], 40) },
   scalable: { step: cyc(seq('spackL'), 36) },
+  chest: { step: cyc(seq('spackL'), 36) },
 };
 
 const css = [];
@@ -68,7 +69,7 @@ STOPS.forEach(s => {
   if (set.wall) {
     css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? 'var(--hold)' : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h};${wallVars}}`);
     if (s.id === 'brazil') css.push('@media (min-width:64rem){#brazil{--focus:3}}');
-  }
+  } else if (s.id === 'chest') css.push(`#${s.id}{--y:${s.y};--k:${s.x}}`); // the stop's floating skills read its floor from the card
   // the pull along the room's floor; a held stop waits at its floor between q0 and q1
   const actKeys = set.play.map(([u, x]) => [uAt(u), `translateX(calc(${num(x)}*var(--fig)))`]);
   if (heldStop) {
