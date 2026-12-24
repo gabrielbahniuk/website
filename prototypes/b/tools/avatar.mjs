@@ -3,7 +3,8 @@ import { Px } from './pixels.mjs';
 export const CW = 80, CH = 72, GX = 40, GY = 66; // the feet stand at GX, GY
 const O = '#1c2142';
 const C = { h: '#f6d678', H: '#d9ae48', l: '#ffeeb0', f: '#f6cfae', F: '#dca27e', k: '#15151c', w: '#ffffff', g: '#cfe6f2', e: '#2b2b2b', m: '#8e4a35',
-  s: '#4d7fb5', S: '#34618f', L: '#74a5d4', p: '#454d86', P: '#2f3565', b: '#8a5533', B: '#5a3522', r: '#e2553f', R: '#a93528', y: '#ffc92e', Y: '#d1900f', c: '#fff4dc', n: '#1c2142', a: '#8f98ad', A: '#5f6880', t: '#2f9c8f', T: '#1f6f6b', o: '#9fe0ea', i: '#eaf6fb' };
+  s: '#4d7fb5', S: '#34618f', L: '#74a5d4', p: '#454d86', P: '#2f3565', b: '#8a5533', B: '#5a3522', r: '#e2553f', R: '#a93528', y: '#ffc92e', Y: '#d1900f', c: '#fff4dc', n: '#1c2142', a: '#8f98ad', A: '#5f6880', t: '#2f9c8f', T: '#1f6f6b', o: '#9fe0ea', i: '#eaf6fb',
+  u: '#e3a23b', U: '#ad6b1f', Q: '#f7cd70' };
 const HEAD = {
   side: ['....hhhhhhhhhh......', '..hhhhhhhllllhhh....', '.hhhhhhhhhhhlllhhh..', '.hhhhhhhhhhhhhllhh..', 'hhhhhhhhhhhhhhhhhhh.', 'hhhhhhhhhhhhhhhhhhh.', 'HhhhhhHhhhHhhhHhhhh.', 'HhhhhHffHHffHHffHhh.', 'HhhhHfffffffffffffh.', 'HHhHffkkkkkkfkkkkkk.',
     'HHhkkkkwwggkkkwwggk.', 'HHfffFkwekgkfkwekgk.', '.HfFffkwekgkfkwekgk.', '.HFfffkkkkkkfkkkkkk.', '..FfffffffffFFffff..', '..FffffffffffffffF..', '..FfffffffmmmmmffF..', '...Fffffffffmmfff...', '....FFffffffffff....', '......FFFFFFFF......'],
@@ -107,6 +108,37 @@ for (let i = 0; i < 4; i++) def('bike' + i, c => {
   const q = new Px(CW, CH); bike(q, i * Math.PI / 12 * 2); c.put(q);
   body(c, { hip, lean: 6, th: 13, pack: true, legs: [lg(-1), lg(1)], arms: [[[6, 5], [14, 7]], [[7, 6], [15, 8]]], head: [1, 0], hat: (c, X, Y) => c.r(X, Y + 3, 19, 3, 't').r(X + 1, Y, 17, 3, 't').r(X + 3, Y - 2, 13, 2, 't').r(X, Y + 5, 20, 1, 'T').r(X + 5, Y, 2, 4, 'T').r(X + 11, Y, 2, 4, 'T') });
 });
+/* the promotion: holding up the new shirt with SENIOR across it, then wearing it */
+const FONT = {
+  S: ['######', '######', '##....', '##....', '######', '######', '....##', '....##', '######', '######'],
+  E: ['######', '######', '##....', '##....', '#####.', '#####.', '##....', '##....', '######', '######'],
+  N: ['##...##', '##...##', '###..##', '###..##', '##.#.##', '##.#.##', '##..###', '##..###', '##...##', '##...##'],
+  I: ['####', '####', '.##.', '.##.', '.##.', '.##.', '.##.', '.##.', '####', '####'],
+  O: ['######', '######', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '######', '######'],
+  R: ['######', '######', '##..##', '##..##', '######', '######', '##.##.', '##.##.', '##..##', '##..##'],
+};
+function lettering(c, x, y, word, k) {
+  for (const ch of word) {
+    const g = FONT[ch]; if (!g) continue;
+    g.forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(x + i, y + j, k)));
+    x += g[0].length + 1;
+  }
+}
+def('senior-show', c => {
+  body(c, { hip: [GX, H0], lean: 1, legs: LEGS, arms: [] });
+  // the held-up shirt, in its new colour
+  c.r(6, 39, 10, 11, 'u').r(6, 47, 10, 3, 'U').r(64, 39, 10, 11, 'u').r(64, 47, 10, 3, 'U');
+  c.r(14, 36, 52, 27, 'u').r(14, 36, 52, 2, 'Q').r(14, 36, 3, 27, 'U').r(62, 36, 4, 27, 'U').r(14, 60, 52, 3, 'U');
+  c.r(34, 36, 12, 3, 'n').r(37, 36, 6, 2, 'f');
+  lettering(c, 20, 45, 'SENIOR', 'n');
+  c.r(4, 34, 6, 6, 'f').r(4, 38, 6, 2, 'F').r(70, 34, 6, 6, 'f').r(70, 38, 6, 2, 'F');
+});
+const NEW_SHIRT = { [C.s]: C.u, [C.S]: C.U, [C.L]: C.Q };
+const seniorFrame = (to, from) => { const c = new Px(CW, CH); c.put(frames[from], 0, 0); c.d = c.d.map(k => NEW_SHIRT[k] ?? k); frames[to] = c; };
+seniorFrame('senior-sit', 'type0'); seniorFrame('senior-down', 'sit-down'); seniorFrame('senior-haltn', 'haltn');
+for (let i = 0; i < 6; i++) { seniorFrame('spackL' + i, 'packL' + i); seniorFrame('spack' + i, 'pack' + i); }
+for (let i = 0; i < 3; i++) seniorFrame('swave' + i, 'wave' + i);
+
 export const NAMES = Object.keys(frames), FRAMES = frames, PAL = C, INK = O;
 /** All poses, one below the other, like the frames of a film. */
 export function sheet() { const s = new Px(CW, NAMES.length * CH); NAMES.forEach((n, i) => s.put(frames[n], 0, i * CH)); return s; }
