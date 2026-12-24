@@ -6,8 +6,8 @@ import { plane, bike, prop, INK as O, PAL as C } from './avatar.mjs';
 export const SW = 216, SH = 124, TX = 30, FY = 104;
 /** The glass of the computer at home. The project panels take its place when the view zooms in. */
 export const GLASS = { x: 112, y: 44, w: 36, h: 32 };
-/** Where the project names rise, on a plain piece of wall beside the computer. */
-export const WALL = { x: 146, y: 17, w: 64, h: 36 };
+/** Where the project names rise, on a plain piece of wall beside the computer. The house in Brazil is smaller. */
+export const WALL = { x: 146, y: 17, w: 64, h: 36 }, WALL_BR = { x: 100, y: 20, w: 72, h: 25 };
 /** An outlined object on its own layer, so overlapping things keep their contours. */
 const ob = (c, f, dx = 0, dy = 0) => { const q = new Px(SW, SH); f(q); q.outline(O); return c.put(q, dx, dy); };
 const noise = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -62,9 +62,6 @@ function brazil(i) {
   ob(c, q => q.r(54, 26, 40, 34, '#2f9c8f')); c.r(57, 29, 34, 28, '#8fd8ea').disc(80, 38, 5, '#ffc92e');
   for (let x = 57; x < 91; x++) { const h = 10 + Math.round(Math.sin(x / 5) * 4); c.r(x, 57 - h, 1, h, '#459646'); const g = 5 + Math.round(Math.sin(x / 7 + 2) * 2); c.r(x, 57 - g, 1, g, '#6fb548'); }
   c.r(73, 29, 2, 28, '#2f9c8f').r(57, 43, 34, 1, '#2f9c8f'); ob(c, q => q.r(51, 60, 46, 3, '#1f6f6b'));
-  // a picture of a wave, and a shelf of disks
-  ob(c, q => q.r(106, 26, 20, 16, '#fff4dc')); c.r(108, 28, 16, 12, '#74a5d4').line([[108, 37], [113, 32], [117, 31], [119, 34], [116, 35]], '#ffffff', 1).r(108, 38, 16, 2, '#34618f');
-  ob(c, q => q.r(136, 40, 34, 3, '#b9743f')); books(c, 139, 40, [[4, 12, C.r, C.c], [4, 14, C.t, C.y], [5, 10, C.y, C.r], [4, 13, C.S, C.c], [4, 9, C.c, C.r]]);
   desk(c, 97, 76, '#b9743f', '#7c4526', false);
   // the CRT: deep case, bulging glass
   ob(c, q => q.r(150, 57, 14, 26, '#d9cfb4').r(161, 57, 3, 26, '#f1e8cf').r(152, 60, 9, 2, '#8d8468').r(152, 64, 9, 2, '#8d8468').r(153, 77, 3, 2, i > 1 ? '#8fce5c' : '#5f5a45'));
@@ -215,10 +212,10 @@ function contact(i) {
 }
 
 export const SETS = {
-  brazil: { n: 12, draw: brazil, still: 7, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
+  brazil: { n: 12, draw: brazil, still: 7, wall: WALL_BR, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
-  tsystems: { n: 14, draw: tsystems, still: 6, names: [3, 11], play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  tsystems: { n: 14, draw: tsystems, still: 6, wall: WALL, play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
-  scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, names: [3.3, 18.5], play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [17, 58, 'sit-down'], [17.4, 56, 'haltn'], [17.8, 56, 'packL'], [20, 0, 'packL0']] },
+  scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [17, 58, 'sit-down'], [17.4, 56, 'haltn'], [17.8, 56, 'packL'], [20, 0, 'packL0']] },
   contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'pack'], [3, 18, 'wave'], [8, 18, 'wave']] },
 };

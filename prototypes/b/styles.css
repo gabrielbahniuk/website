@@ -1,4 +1,4 @@
-/* Order: fonts, base, header, painted layers, hero, route (a finished still page), contact, case page,
+/* Order: fonts, base, header, painted layers, hero, route (a finished still page), contact,
    then the scroll-driven journey as progressive enhancement. */
 @font-face { font-family: "Jersey 25"; src: url(fonts/jersey-25.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-hyperlegible-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -46,15 +46,6 @@ svg, img { display: block; }
 .skip:focus { translate: 0; }
 
 .board { background: var(--surface); box-shadow: 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge); }
-.button {
-  display: inline-block; padding: .55rem 1.25rem .65rem; font: 1.625rem/1.1 var(--display); text-decoration: none;
-  color: var(--cta-ink); background: var(--cta);
-  box-shadow: inset 0 -4px var(--cta-low), 0 -4px var(--cta-edge), 0 4px var(--cta-edge), -4px 0 var(--cta-edge), 4px 0 var(--cta-edge);
-}
-.button:hover { text-decoration: underline; text-decoration-thickness: .08em; }
-.button:active { translate: 0 2px; }
-.button:focus-visible { outline-offset: .5rem; }
-.todo { display: inline; padding: .1em .35em; font-size: .9375rem; color: var(--note); background: var(--note-bg); outline: 1px dashed currentColor; outline-offset: -1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 /* ---------- header ---------- */
 .site-header { position: sticky; z-index: 10; top: 0; display: flex; align-items: center; gap: 1.5rem; height: var(--head); padding: 0 var(--pad); background: var(--surface); border-bottom: 4px solid var(--edge); }
@@ -80,7 +71,7 @@ svg, img { display: block; }
 /* ---------- painted layers ---------- */
 .layer { position: absolute; left: 50%; top: calc((var(--y, 0) - var(--y0, 0)) * var(--px)); width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); margin-left: calc(var(--w) * var(--px) / -2);
   object-fit: cover; object-position: 0 var(--night); image-rendering: pixelated; }
-.sky, .scene-a, .scene-b, .meadow, .slope { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.sky, .scene-a, .scene-b, .meadow { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 /* The traveller, one pose at a time; the zero point is between the feet. */
 .cell { position: absolute; left: calc(var(--gx) * var(--fig) * -1); top: calc(var(--gy) * var(--fig) * -1); transform-origin: calc(var(--gx) * var(--fig)) calc(var(--gy) * var(--fig)); width: calc(var(--cw) * var(--fig)); height: calc(var(--ch) * var(--fig)); overflow: clip; }
 /* Films and poses are strips, one frame below the other. The box is as large as one frame and object-position picks it, so the browser
@@ -178,10 +169,9 @@ svg, img { display: block; }
 .stop .board { max-width: 30rem; padding: 1rem min(1.25rem, 6.25vw) 1.1rem; }
 .stop p { margin-top: .35rem; line-height: 1.4; }
 .names { margin-top: .6rem; font: 1.375rem/1.2 var(--display); }
-.names .todo { font-family: var(--text); }
-.stop summary { width: fit-content; min-height: 2.75rem; padding-top: .7rem; font-weight: 600; cursor: pointer; }
-.stop summary:hover { text-decoration: underline; }
-.stop details a { display: inline-block; padding-block: .5rem; }
+.names .code { width: 1.7em; height: .7em; margin-right: .4em; fill: currentColor; shape-rendering: crispEdges; }
+.skills { display: flex; flex-wrap: wrap; gap: .3rem .4rem; margin-top: .6rem; }
+.skills li { padding: .05rem .4rem; font-size: .9375rem; line-height: 1.4; border: 1px solid; }
 /* Without the journey the monitor's wrappers step aside: the room stands on the trail and the projects are a list. */
 .zoom, .stage, .room, .glass { display: contents; }
 /* The projects: one link each, all of it clickable. */
@@ -218,45 +208,6 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding: .75rem max(var(--pad), 50% - 38rem); background: var(--surface); border-top: 4px solid var(--edge); font-size: 1rem; }
 .site-footer ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
-
-/* ---------- case page ---------- */
-.case-page { background: var(--snowB); }
-.case-top { position: relative; padding: calc(64 * var(--px)) max(var(--pad), 50% - 32rem) 0; }
-.slope { bottom: 6rem; background: var(--snowB); }
-.slope .alpsky { top: 0; }
-.slope .far { top: calc(-46 * var(--px)); }
-.slope .mid { top: calc(-22 * var(--px)); }
-.rider { position: absolute; top: calc(150 * var(--px)); right: max(12%, 50% - 30rem); }
-.rider .sheet { object-position: var(--rider); }
-@media (max-width: 63.99rem) { .rider { top: calc(58 * var(--px)); right: 16%; } }
-.case-top .board { position: relative; max-width: 44rem; padding: 1.5rem 1.25rem; }
-@media (min-width: 40rem) { .case-top .board { padding: 2.25rem; } }
-.case-top h1 { margin-top: .5rem; font-size: min(clamp(3rem, 2rem + 4vw, 5rem), 18vw); line-height: .85; }
-.case-top nav ol { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .6rem; font-size: 1rem; }
-.case-top nav li { display: flex; align-items: baseline; }
-.case-top nav li + li::before { content: "/"; flex: none; margin-right: .6rem; }
-.case-top nav a { display: inline-block; padding-block: .65rem; }
-.facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem 1.5rem; margin: 1.5rem 0 0; }
-.facts dt { font: 1.375rem/1.1 var(--display); }
-.facts dd { margin: .15rem 0 0; }
-@media (min-width: 40rem) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.case-body { color: var(--on-snow); display: grid; gap: 3rem; padding: 4rem max(var(--pad), 50% - 32rem) 5rem; }
-.case-text { display: grid; gap: 2.5rem; max-width: 42rem; }
-.case-text section p { margin-top: .75rem; }
-.case-text h2 { font-size: 2.25rem; }
-.case-body p a { color: var(--on-snow); }
-.mini h2 { font-size: 1.75rem; }
-.mini ol { margin-top: 1rem; }
-.mini li { position: relative; padding-left: 2rem; }
-.mini li::before { content: ""; position: absolute; left: .25rem; top: 1rem; width: .75rem; height: .75rem; background: var(--snow); box-shadow: 0 0 0 3px var(--on-snow); z-index: 1; }
-.mini li:not(:last-child)::after { content: ""; position: absolute; left: .5rem; top: 1.5rem; height: 100%; border-left: 4px dotted var(--on-snow); }
-.mini li:has([aria-current])::before { background: var(--cta); scale: 1.35; }
-.mini a { display: block; padding-block: .55rem; line-height: 1.35; color: var(--on-snow); }
-.mini a[aria-current] { font-weight: 700; }
-@media (min-width: 64rem) {
-  .case-body { grid-template-columns: minmax(0, 1fr) 17rem; gap: 5rem; }
-  .mini { order: 2; }
-}
 
 /* Slightly enlarged text on a phone: keep the header on one line. */
 @media (max-width: 17rem) {
@@ -369,16 +320,37 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     #projects { scroll-margin-top: calc(50svh - var(--at) + 976 * var(--px) - var(--head) - 1rem); }
     .stay { height: calc(88 * var(--px)); position: sticky; top: calc(50svh + 976 * var(--px) - var(--at)); grid-row: 1 / 3; align-self: start; animation: aside linear both; animation-timeline: scroll(root); animation-range: var(--hold-from) var(--hold-to); }
 
-    /* Project names rise on the wall behind the desk, one after the other and never past its edges, while the traveller types. */
-    .names { margin: 0; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig)); top: calc(var(--y) * var(--px) + var(--held) + (var(--wall-y) - var(--fy)) * var(--fig)); width: calc(var(--wall-w) * var(--fig)); height: calc(var(--wall-h) * var(--fig)); overflow: clip; pointer-events: none; }
-    .names li { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: max(1rem, 12 * var(--fig))/1 var(--display); color: var(--wall-ink);
-      --turn: calc(var(--each) / var(--count, 1)); --rise: calc(var(--s0) + (var(--from) + var(--turn) * var(--i, 0)) * var(--px) + var(--held));
-      animation: rise linear both; animation-timeline: scroll(root); animation-range: var(--rise) calc(var(--rise) + var(--turn) * var(--px)); }
+    /* Project names rise on the wall beside the computer, one after the other and never past its edges. They share the whole way
+       the wall is in view, so each stays as long as the page allows. The turns are counted from where the stop settles (its floor on
+       the middle line), so that one name always stands there in full: the last but one, or the second of two. */
+    .names { margin: 0; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig)); top: calc(var(--y) * var(--px) + var(--held) + (var(--wall-y) - var(--fy)) * var(--fig)); width: calc(var(--wall-w) * var(--fig)); height: calc(var(--wall-h) * var(--fig)); overflow: clip; pointer-events: none;
+      --count: 1; --settled: max(min(1, var(--count) - 1), var(--count) - 2); --up: calc((var(--fy) - var(--wall-y)) * var(--fig));
+      --before: calc(50svh + var(--up) - var(--wall-h) * var(--fig)); --after: calc(50svh - var(--up) - var(--head));
+      --turn: min(12rem, var(--before) / (var(--settled) + .5), var(--after) / (var(--count) - var(--settled) - .5)); }
+    .names li { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; font: max(1rem, 12 * var(--fig))/1 var(--display); color: var(--wall-ink);
+      --rise: calc(var(--s0) + var(--y) * var(--px) + var(--held) + (var(--i, 0) - var(--settled) - .5) * var(--turn));
+      animation: rise linear both; animation-timeline: scroll(root); animation-range: var(--rise) calc(var(--rise) + var(--turn)); }
+    .names .code { margin: 0 0 .3em; }
     .names li:nth-child(2) { --i: 1; }
     .names li:nth-child(3) { --i: 2; }
-    .names .todo { padding: 0; font: inherit; color: inherit; background: none; outline: 0; }
-    #tsystems { --wall-ink: #1c2142; }
-    #scalable { --wall-ink: #fff3d6; --count: 3; }
+    .names li:nth-child(4) { --i: 3; }
+    .names li:nth-child(5) { --i: 4; }
+    .names li:nth-child(6) { --i: 5; }
+    .names li:nth-child(7) { --i: 6; }
+    .names li:nth-child(8) { --i: 7; }
+    .names li:nth-child(9) { --i: 8; }
+    .names li:nth-child(10) { --i: 9; }
+    .names:has(> :nth-child(2):last-child) { --count: 2; }
+    .names:has(> :nth-child(3):last-child) { --count: 3; }
+    .names:has(> :nth-child(4):last-child) { --count: 4; }
+    .names:has(> :nth-child(5):last-child) { --count: 5; }
+    .names:has(> :nth-child(6):last-child) { --count: 6; }
+    .names:has(> :nth-child(7):last-child) { --count: 7; }
+    .names:has(> :nth-child(8):last-child) { --count: 8; }
+    .names:has(> :nth-child(9):last-child) { --count: 9; }
+    .names:has(> :nth-child(10):last-child) { --count: 10; }
+    .stop { --wall-ink: #1c2142; }
+    #scalable { --wall-ink: #fff3d6; }
 
     /* Depth, where there is width and power to spare. */
     @media (min-width: 64rem) {

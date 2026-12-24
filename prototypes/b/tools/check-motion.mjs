@@ -106,10 +106,10 @@ const stepsIn = (play, u) => { let k = 0; while (k + 1 < play.length && play[k +
 const dimmed = ([r, g, b]) => [r, g, b].map((v, i) => .8 * (.9 * v + .1 * (.213 * r + .715 * g + .072 * b))); // --set-dim
 /** Spots in a set with one plain colour all around, frame by frame: colour or nothing. */
 const spots = Object.fromEntries(STOPS.map(({ id }) => {
-  const set = SETS[id], grid = [], films = Array.from({ length: set.n }, (_, f) => set.draw(f).d);
+  const set = SETS[id], wall = set.wall ?? (set.names && WALL), grid = [], films = Array.from({ length: set.n }, (_, f) => set.draw(f).d);
   for (let y = 6; y < FY - 3; y += 4) for (let x = 4; x < SW - 3; x += 5) {
     if (id === 'home' && x > GLASS.x - 5 && x < GLASS.x + GLASS.w + 5 && y > GLASS.y - 5 && y < GLASS.y + GLASS.h + 5) continue;
-    if (set.names && x > WALL.x - 3 && x < WALL.x + WALL.w + 3 && y > WALL.y - 3 && y < WALL.y + WALL.h + 3) continue;
+    if (wall && x > wall.x - 3 && x < wall.x + wall.w + 3 && y > wall.y - 3 && y < wall.y + wall.h + 3) continue;
     if (set.logo && Math.abs(x - set.logo.x - 7) < 11 && Math.abs(y - set.logo.y - 7) < 11) continue;
     const colours = films.map(d => { const c = d[y * SW + x]; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (d[(y + j) * SW + x + i] !== c) return null; return c; });
     if (colours.some(Boolean)) grid.push({ x, y, colours });

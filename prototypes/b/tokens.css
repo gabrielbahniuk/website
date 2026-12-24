@@ -6,8 +6,7 @@
   --alpsky1: #ffd9a0; --alpsky2: #cfe6e6; --alpsky3: #9fd3e6;
   --ink: #1c2142; --surface: #fffdf5; --surface-2: #f3ecd6;
   --edge: #1c2142; --link: #1f4fa3; --focus: #1c2142; --focus-gap: #fffdf5;
-  --cta: #ffc92e; --cta-ink: #1c2142; --cta-edge: #1c2142; --cta-low: #d99a12;
-  --note: #6a4a00; --note-bg: #fff1c2;
+  --cta: #ffc92e; --cta-ink: #1c2142;
 
   --gA1: #8ccb5a; --gA2: #6fb548; --gA3: #549a3c;
   --gB1: #5fae52; --gB2: #459646; --gB3: #337c3e;
@@ -28,7 +27,7 @@
   --bark: #8a5a3a; --barkD: #63402c; --cast: #3a7d3c;
   --roof: #c8573a; --roofD: #9c3f2d; --slate: #5b6684; --slateD: #434c69;
   --wall: #fff3d9; --wallD: #e4cfa6; --timber: #6b4530; --door: #7a4a2f; --win: #6fa9c4;
-  --flagB: #ffc92e; --sun: #ffe169; --sunL: #fff3b0; --sunH: #ffd23f; --star: transparent; --fig-n: #1c2142; --on-snow: #14183a; --set-dim: none;
+  --flagB: #ffc92e; --sun: #ffe169; --sunL: #fff3b0; --sunH: #ffd23f; --star: transparent; --fig-n: #1c2142; --set-dim: none;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,8 +37,7 @@
   --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
   --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;
   --edge: #f3efe0; --link: #9cc6ff; --focus: #ffd95c; --focus-gap: #10143a;
-  --cta: #ffc92e; --cta-ink: #1c2142; --cta-edge: #fff3c9; --cta-low: #b67d0c;
-  --note: #ffdf8c; --note-bg: #2d2c4d;
+  --cta: #ffc92e; --cta-ink: #1c2142;
 
   --gA1: #2f6a62; --gA2: #245552; --gA3: #1b4347;
   --gB1: #235650; --gB2: #1b4547; --gB3: #15363e;
@@ -60,7 +58,7 @@
   --bark: #5b4150; --barkD: #3f2e40; --cast: #143a40;
   --roof: #7d3f58; --roofD: #5a2d49; --slate: #3a4270; --slateD: #2a3059;
   --wall: #8f88a6; --wallD: #6b6689; --timber: #35273f; --door: #3a2940; --win: #ffd95c;
-  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --on-snow: #14183a; --set-dim: brightness(.8) saturate(.9);
+  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --set-dim: brightness(.8) saturate(.9);
 }
 }
 :root[data-theme="dark"] {
@@ -69,8 +67,7 @@
   --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
   --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;
   --edge: #f3efe0; --link: #9cc6ff; --focus: #ffd95c; --focus-gap: #10143a;
-  --cta: #ffc92e; --cta-ink: #1c2142; --cta-edge: #fff3c9; --cta-low: #b67d0c;
-  --note: #ffdf8c; --note-bg: #2d2c4d;
+  --cta: #ffc92e; --cta-ink: #1c2142;
 
   --gA1: #2f6a62; --gA2: #245552; --gA3: #1b4347;
   --gB1: #235650; --gB2: #1b4547; --gB3: #15363e;
@@ -91,5 +88,5 @@
   --bark: #5b4150; --barkD: #3f2e40; --cast: #143a40;
   --roof: #7d3f58; --roofD: #5a2d49; --slate: #3a4270; --slateD: #2a3059;
   --wall: #8f88a6; --wallD: #6b6689; --timber: #35273f; --door: #3a2940; --win: #ffd95c;
-  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --on-snow: #14183a; --set-dim: brightness(.8) saturate(.9);
+  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --set-dim: brightness(.8) saturate(.9);
 }

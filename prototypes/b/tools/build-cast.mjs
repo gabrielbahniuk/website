@@ -4,7 +4,7 @@
 // two stops a .leg carries them along the trail. Moving and showing run on the compositor; frames and poses are picked in a box of one frame.
 import { writeFileSync } from 'node:fs';
 import { H, PIN, HOME, HOLD, STOPS, trailX } from './route.mjs';
-import { SW, SH, TX, FY, GLASS, WALL, SETS } from './sets.mjs';
+import { SW, SH, TX, FY, GLASS, SETS } from './sets.mjs';
 import { CW, CH, GX, GY, NAMES, sheet } from './avatar.mjs';
 
 const out = (f, d) => writeFileSync(new URL('../art/' + f, import.meta.url), d);
@@ -52,7 +52,7 @@ STOPS.forEach(s => {
   const still = pose(set, set.still + .01);
   css.push(`.set-${s.id}{--y:${s.y};--k:${s.x};--n:${set.n};--film:${frame(set.still, set.n)};--still:${shift(still[1])};--dx:${num(still[0])};--begin:${mark(s, 0)};--end:${mark(s, 1)};--act:act-${s.id};--pose:pose-${s.id}}`);
   if (set.logo) css.push(`.set-${s.id} .logo{--lx:${set.logo.x};--ly:${set.logo.y};--wake:calc(${num(y(set.logo.at))}*var(--px)${held})}`);
-  if (set.names) css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? 'var(--hold)' : '0px'};--from:${num(y(set.names[0]))};--each:${num(y(set.names[1]) - y(set.names[0]))}}`);
+  if (set.wall) css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? 'var(--hold)' : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h}}`);
   frames(`act-${s.id}`, set.play.map(([u, x]) => [at(u), `translateX(calc(${num(x)}*var(--fig)))`]));
   const steps = []; let was;
   for (let u = 0; u < set.n - 1e-6; u += 1 / 12) { const f = pose(set, u)[1]; if (f !== was) steps.push([at(u), shift(was = f)]); }
@@ -89,9 +89,9 @@ out('avatar.png', sheet().png());
 const home = STOPS.find(s => s.id === 'home');
 out('route.css', `/* Written by tools/build-cast.mjs from tools/route.mjs, sets.mjs and avatar.mjs. Do not edit by hand. */
 /* --track-h: length of the track; --pin, --hold: where and for how long it holds. --sw, --sh, --tx, --fy: a set and where its trail and floor are.
-   --cw to --gy: one pose of the traveller, --rider: the one on the case page. --x1: the lane of the first stop. --home-y, --home-k: the stop with the zoom.
-   --glass-*: the computer's glass in that set. --wall-*: the wall where names rise. --begin, --end: a stretch of the way, on the middle line. */
-:root{--track-h:${H};--pin:${PIN};--hold:${HOLD}svh;--sw:${SW};--sh:${SH};--tx:${TX};--fy:${FY};--cw:${CW};--ch:${CH};--gx:${GX};--gy:${GY};--rider:${shift('ride0')};--x1:${STOPS[0].x};--home-y:${home.y};--home-k:${home.x};--glass-x:${GLASS.x};--glass-y:${GLASS.y};--glass-w:${GLASS.w};--glass-h:${GLASS.h};--wall-x:${WALL.x};--wall-y:${WALL.y};--wall-w:${WALL.w};--wall-h:${WALL.h}}
+   --cw to --gy: one pose of the traveller, --x1: the lane of the first stop. --home-y, --home-k: the stop with the zoom.
+   --glass-*: the computer's glass in that set. --wall-*: the wall where a stop's names rise. --begin, --end: a stretch of the way, on the middle line. */
+:root{--track-h:${H};--pin:${PIN};--hold:${HOLD}svh;--sw:${SW};--sh:${SH};--tx:${TX};--fy:${FY};--cw:${CW};--ch:${CH};--gx:${GX};--gy:${GY};--x1:${STOPS[0].x};--home-y:${home.y};--home-k:${home.x};--glass-x:${GLASS.x};--glass-y:${GLASS.y};--glass-w:${GLASS.w};--glass-h:${GLASS.h}}
 ${css.join('\n')}
 `);
 console.log(NAMES.length, 'poses,', css.length, 'rules');
