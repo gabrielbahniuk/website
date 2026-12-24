@@ -1,0 +1,118 @@
+// The traveller: one body, posed by joints, drawn into 80 x 72 cells. Light comes from the top right.
+import { Px } from './pixels.mjs';
+export const CW = 80, CH = 72, GX = 40, GY = 66; // the feet stand at GX, GY
+const O = '#1c2142';
+const C = { h: '#f6d678', H: '#d9ae48', l: '#ffeeb0', f: '#f6cfae', F: '#dca27e', k: '#15151c', w: '#ffffff', g: '#cfe6f2', e: '#2b2b2b', m: '#8e4a35',
+  s: '#4d7fb5', S: '#34618f', L: '#74a5d4', p: '#454d86', P: '#2f3565', b: '#8a5533', B: '#5a3522', r: '#e2553f', R: '#a93528', y: '#ffc92e', Y: '#d1900f', c: '#fff4dc', n: '#1c2142', a: '#8f98ad', A: '#5f6880', t: '#2f9c8f', T: '#1f6f6b', o: '#9fe0ea', i: '#eaf6fb' };
+const HEAD = {
+  side: ['....hhhhhhhhhh......', '..hhhhhhhllllhhh....', '.hhhhhhhhhhhlllhhh..', '.hhhhhhhhhhhhhllhh..', 'hhhhhhhhhhhhhhhhhhh.', 'hhhhhhhhhhhhhhhhhhh.', 'HhhhhhHhhhHhhhHhhhh.', 'HhhhhHffHHffHHffHhh.', 'HhhhHfffffffffffffh.', 'HHhHffkkkkkkfkkkkkk.',
+    'HHhkkkkwwggkkkwwggk.', 'HHfffFkwekgkfkwekgk.', '.HfFffkwekgkfkwekgk.', '.HFfffkkkkkkfkkkkkk.', '..FfffffffffFFffff..', '..FffffffffffffffF..', '..FfffffffmmmmmffF..', '...Fffffffffmmfff...', '....FFffffffffff....', '......FFFFFFFF......'],
+  front: ['.....hhhhhhhhhh.....', '...hhhhhhhllllhhh...', '..hhhhhhhhhhlllhhh..', '.hhhhhhhhhhhhhllhhh.', '.hhhhhhhhhhhhhhhhhh.', 'hhhhhhhhhhhhhhhhhhhh', 'hhhhhHhhhHhhhhHhhhhh', 'HhhHffHhHffHhHffHhhh', 'HhHfffffffffffffffhh', 'HHfkkkkkkfffkkkkkkfh',
+    'HHfkwwggkkkkkwwggkfH', '.FfkwekgkfffkwekgkF.', '.FfkwekgkfFfkwekgkF.', '..fkkkkkkfFfkkkkkkf.', '..fffffffFFFfffffff.', '..Ffffffffffffffff..', '..Ffffffmmmmmfffff..', '...Ffffffmmmffffff..', '....FFfffffffffF....', '......FFFFFFFF......'],
+};
+function limb(c, pts, col, t, tip) { c.line(pts, col, t); if (tip) tip(...pts.at(-1)); }
+function shoe(c, x, y, dir, front) { c.r(dir > 0 ? x : x - 3, y, 7, 3, front ? 'b' : 'B'); c.r(dir > 0 ? x : x - 3, y + 2, 7, 1, front ? 'B' : 'n'); }
+/** hip: centre of the hips. Legs and arms are [joint, end] pairs relative to hip and shoulder. */
+export function body(c, o) {
+  const [hx, hy] = o.hip, lean = o.lean ?? 0, th = o.th ?? 14, sx = hx + lean, sy = hy - th, front = o.view === 'front';
+  const leg = ([[kx, ky], [fx, fy]], col, f) => limb(c, [[hx + (front ? (f ? 1 : -6) : -2), hy - 1], [hx + kx - (front && !f ? 3 : 2) , hy + ky], [hx + fx - (front && !f ? 3 : 2), hy + fy - 4]], col, 5, (x, y) => front ? c.r(x - (f ? 0 : 1), y + 3, 6, 4, 'b').r(x - (f ? 0 : 1), y + 6, 6, 1, 'B') : shoe(c, x, y + 4, o.dir ?? 1, f));
+  const arm = ([[ex, ey], [ax, ay]], col, x0) => { limb(c, [[x0 - 2, sy + 2], [x0 + ex - 2, sy + ey]], col, 4); limb(c, [[x0 + ex - 2, sy + ey], [x0 + ax - 2, sy + ay]], col, 4); c.r(x0 + ax - 2, sy + ay, 4, 4, 'f').r(x0 + ax - 2, sy + ay + 3, 4, 1, 'F'); };
+  if (o.arms?.[0] && !o.backArmLast) arm(o.arms[0], front ? 'S' : 'S', front ? sx - 8 : sx + 2);
+  if (o.pack && !front) { c.r(sx - 13, sy + 2, 8, 13, 'r').r(sx - 14, sy + 4, 1, 9, 'R').r(sx - 13, sy + 13, 8, 2, 'R').r(sx - 14, sy + 8, 6, 5, 'R').r(sx - 11, sy + 9, 2, 1, 'y').r(sx - 12, sy, 7, 2, 'y'); }
+  if (o.legs) { leg(o.legs[0], front ? 'p' : 'P', false); leg(o.legs[1], 'p', true); }
+  for (let j = 0; j < th; j++) { const x = Math.round(hx + lean * (1 - j / th)); c.r(x - 6, sy + j, 12, 1, 's').r(x + 4, sy + j, 2, 1, 'L').r(x - 6, sy + j, 2, 1, 'S'); }
+  c.r(hx - 6, hy - 2, 12, 2, 'S').r(sx - 2, sy, 5, 2, 'F');
+  if (o.pack && !front) c.line([[sx - 4, sy], [sx - 2, sy + 9]], 'r', 2);
+  const hd = o.head ?? [0, 0]; const m = HEAD[o.face ?? (front ? 'front' : 'side')]; const X = sx - 10 + hd[0], Yh = sy - 19 + hd[1];
+  const headLast = () => { c.map(X, Yh, m, Object.fromEntries(Object.keys(C).map(k => [k, k]))); o.hat?.(c, X, Yh); };
+  if (!o.armsOver) { if (o.arms?.[1]) arm(o.arms[1], 'S', front ? sx + 7 : sx - 1); headLast(); }
+  else { headLast(); if (o.arms?.[1]) arm(o.arms[1], 'S', front ? sx + 7 : sx - 1); if (o.backArmLast) arm(o.arms[0], 'S', front ? sx - 7 : sx + 2); }
+  return c;
+}
+const frames = {}, cell = f => { const c = new Px(CW, CH); f(c); c.outline(O); c.d = c.d.map(k => k && k[0] !== '#' ? C[k] : k); return c; };
+const def = (n, f, extra) => { const c = cell(f); extra?.(c); frames[n] = c; };
+const flip = (n, m) => { frames[m] = new Px(CW, CH).put(frames[n], 0, 0, true); };
+const H0 = GY - 16;
+
+/* on foot, towards us */
+const STAND = [[[-1, 7], [-1, 13]], [[1, 7], [1, 13]]];
+const fw = (l, r, sw, bob) => c => body(c, { view: 'front', hip: [GX, H0 - bob], legs: [[[-3, 7], [-3, l + bob]], [[3, 7], [3, r + bob]]], arms: [[[-2, 7], [-1 + (sw > 0 ? 2 : 0), 11 - sw]], [[2, 7], [1 - (sw < 0 ? 2 : 0), 11 + sw]]] });
+def('stand', fw(16, 16, 0, 0));
+def('front0', fw(17, 12, 3, 0)); def('front1', fw(16, 14, 1, 1)); def('front2', fw(12, 17, -3, 0)); def('front3', fw(14, 16, -1, 1));
+/* on foot, sideways: six frames, with the backpack or without */
+for (const pack of [false, true]) for (let i = 0; i < 6; i++) {
+  const f = i * Math.PI / 3 + .3, bob = Math.round(Math.abs(Math.sin(f)) * 2), k = q => { const x = 8 * Math.cos(q), up = Math.max(0, -Math.sin(q)) * 5; return [[x * .45 + 2 + up * .5, 8 - up * .4], [x, 16 + bob - up]]; }, sw = Math.cos(f) * 7;
+  def((pack ? 'pack' : 'walk') + i, c => body(c, { hip: [GX, H0 - bob], lean: 1, pack, head: [1, 0], legs: [k(f + Math.PI), k(f)], arms: [[[sw * .4, 7], [sw + 2, 11 - Math.abs(sw) * .25]], [[-sw * .4 - 1, 7], [-sw + 1, 11 - Math.abs(sw) * .25]]] }));
+  flip((pack ? 'pack' : 'walk') + i, (pack ? 'packL' : 'walkL') + i);
+}
+/* at a desk. The seat is 15 above the floor, the desk top 24. */
+const SIT = [[[10, 1], [12, 15]], [[11, 0], [9, 16]]];
+const sit = (o) => c => body(c, { hip: [GX - 2, H0 + 1], legs: SIT, lean: 2, armsOver: true, ...o });
+def('sit-down', c => body(c, { hip: [GX - 4, H0 - 3], lean: 8, th: 13, legs: [[[11, 3], [12, 19]], [[10, 2], [8, 19]]], arms: [[[3, 7], [8, 9]], [[1, 7], [5, 11]]], head: [2, 1], armsOver: true }));
+def('type0', sit({ arms: [[[5, 7], [16, 4]], [[4, 8], [13, 7]]] }));
+def('type1', sit({ arms: [[[5, 7], [17, 6]], [[4, 8], [14, 3]]], head: [0, 1] }));
+def('type2', sit({ arms: [[[5, 7], [19, 5]], [[4, 8], [15, 6]]], head: [1, 0] }));
+def('type3', sit({ arms: [[[5, 7], [15, 6]], [[4, 8], [17, 5]]], head: [0, 0] }));
+def('look', sit({ arms: [[[5, 7], [16, 6]], [[3, 8], [9, 9]]], face: 'front', head: [2, 0] }));
+/* standing gestures */
+const LEGS = [[[2, 8], [3, 16]], [[-1, 8], [-3, 16]]];
+const st = (o) => c => body(c, { hip: [GX, H0], legs: LEGS, ...o });
+def('point0', st({ pack: true, arms: [[[5, 4], [12, 1]], [[0, 7], [1, 11]]] }));
+def('point1', st({ pack: true, lean: 1, arms: [[[6, 1], [13, -5]], [[-1, 7], [2, 11]]], head: [1, -1] }));
+def('water0', st({ pack: true, arms: [[[4, 7], [10, 8]], [[4, 8], [10, 10]]] }), c => can(c, 53, 45, 0));
+def('water1', st({ pack: true, lean: 3, arms: [[[5, 5], [12, 4]], [[5, 7], [12, 7]]], head: [1, 1] }), c => can(c, 56, 41, 1));
+def('crouch', c => body(c, { hip: [GX, H0 + 5], lean: 5, pack: true, legs: [[[8, 1], [4, 11]], [[7, 1], [-2, 11]]], arms: [[[6, 5], [13, 4]], [[4, 7], [8, 9]]], head: [2, 1] }));
+const wv = (a, b, y) => c => body(c, { view: 'front', hip: [GX, H0 - y], legs: [[[-3, 7], [-3, 16 + y]], [[3, 7], [3, 16 + y]]], arms: [[[-2, 7], [-1, 11]], [[7, 0], [a, b]]], armsOver: true });
+def('wave0', wv(9, -11, 0)); def('wave1', wv(13, -9, 1)); def('wave2', wv(6, -12, 0));
+/* hop on or off */
+def('hop', c => body(c, { hip: [GX, H0 - 8], lean: 2, pack: true, legs: [[[7, 4], [6, 13]], [[-1, 6], [-5, 14]]], arms: [[[6, 1], [11, -4]], [[-6, 2], [-10, -2]]] }));
+/* halt: heels in, dust */
+for (const [n, pack] of [['halt', true], ['haltn', false]]) { def(n, c => body(c, { hip: [GX, H0 + 1], lean: -2, pack, legs: [[[3, 7], [8, 15]], [[1, 8], [2, 15]]], arms: [[[1, 7], [4, 11]], [[-3, 7], [-3, 11]]] }), c => { for (const [x, y, r] of [[56, 63, 3], [61, 61, 2], [52, 64, 2]]) c.disc(x, y, r, '#f0e2c4'); }); }
+function can(c, x, y, tip) { const g = '#2f9c8f', d = '#1f6f6b'; const q = new Px(CW, CH); q.r(x, y, 9, 8, g).r(x, y + 6, 9, 2, d).line([[x - 1, y - 2], [x + 4, y - 4], [x + 8, y - 1]], d, 1).line([[x + 9, y + 4 + tip], [x + 14, y - 1 + tip * 5]], g, 2).r(x + 13, y - 2 + tip * 5, 4, 2, d); q.outline(O); c.put(q); if (tip) for (const [a, b] of [[17, 6], [16, 9], [18, 11], [17, 14], [19, 16], [17, 19], [18, 22]]) c.r(x + a, y + b, 1, 2, '#8fdcee'); }
+
+/* the plane, with its pilot or without */
+export function plane(c, o = {}) {
+  const x = 6, y = 34, T = o.tilt ?? 0, at = (dx) => Math.round((dx - 34) * T); // shear is a bank that keeps every pixel on the grid
+  const s = new Px(CW, CH); if (o.pilot !== false) body(s, { hip: [35, y + 13], head: [1, 0], arms: [], hat: (c, X, Y) => c.r(X, Y + 5, 19, 2, 'B').r(X + 1, Y - 1, 17, 6, 'b').r(X + 3, Y - 2, 13, 1, 'b').r(X + 10, Y, 5, 2, 'c') });
+  for (let j = y + 6; j < CH; j++) for (let i = 0; i < CW; i++) s.d[j * CW + i] = null;
+  s.r(x + 3, y - 9, 9, 14, 'r').r(x + 3, y - 9, 9, 2, 'y').r(x, y + 1, 14, 4, 'R');
+  for (let i = 0; i < 58; i++) { const t = i < 10 ? 4 - Math.floor(i / 3) : i > 50 ? 1 : 0, b = i < 26 ? 5 - Math.floor(i / 5) : i > 50 ? 1 : 0; s.r(x + 4 + i, y + 4 + t, 1, 14 - t - b, 'y').r(x + 4 + i, y + 9, 1, 2, 'r').r(x + 4 + i, y + 17 - b, 1, 1, 'Y'); }
+  s.r(x + 20, y + 3, 24, 2, 'n').r(x + 41, y - 2, 2, 6, 'o').r(x + 43, y, 1, 4, 'i');
+  s.r(x + 62, y + 5, 4, 11, 'r').r(x + 62, y + 14, 4, 2, 'R').r(x + 66, y + 9, 2, 3, 'a');
+  s.r(x + 18, y + 12, 30, 4, 'r').r(x + 18, y + 15, 30, 1, 'R').r(x + 20, y + 13, 6, 1, 'c');
+  if (!o.up) s.line([[x + 46, y + 17], [x + 44, y + 24]], 'A', 2).line([[x + 44, y + 17], [x + 48, y + 24]], 'A', 2).disc(x + 47, y + 28, 4, 'n').disc(x + 47, y + 28, 1.6, 'a').r(x + 11, y + 16, 2, 9, 'A').disc(x + 12, y + 28, 3, 'n');
+  if (o.prop) s.r(x + 68, y + 1, 2, 19, 'i'); else s.r(x + 68, y + 6, 2, 10, 'c');
+  for (let i = 0; i < CW; i++) for (let j = 0; j < CH; j++) { const k = s.get(i, j); if (k) c.set(i, j + at(i), k); }
+}
+def('plane0', c => plane(c, { prop: 0 })); def('plane1', c => plane(c, { prop: 1 }));
+def('fly0', c => plane(c, { prop: 1, up: 1 })); def('fly1', c => plane(c, { prop: 0, up: 1 }));
+def('climb', c => plane(c, { prop: 1, up: 1, tilt: -.22 })); def('dive', c => plane(c, { prop: 1, up: 1, tilt: .2 }));
+for (const n of ['fly0', 'fly1', 'dive', 'climb']) flip(n, n + 'L');
+def('turn', c => { body(c, { view: 'front', hip: [GX, 47], arms: [], hat: (c, X, Y) => c.r(X, Y + 5, 20, 2, 'B').r(X + 1, Y - 1, 18, 6, 'b').r(X + 3, Y - 2, 14, 1, 'b') }); c.r(29, 36, 22, 20, null); c.disc(40, 44, 10, 'y').disc(40, 46, 8, 'r').disc(40, 46, 2.4, 'a').r(4, 47, 25, 4, 'r').r(51, 47, 25, 4, 'r').r(4, 50, 25, 1, 'R').r(51, 50, 25, 1, 'R').r(31, 34, 18, 2, 'n').line([[33, 38], [46, 52]], 'c', 2); });
+/* the snowboard: heading left down the slope */
+function board(c, o) {
+  const [hx, hy] = o.hip; const q = o.tilt; const yb = x => Math.round((x - 40) * q);
+  body(c, { ...o, pack: true, hat: (c, X, Y) => c.r(X, Y + 3, 19, 4, 'r').r(X + 1, Y, 17, 3, 'r').r(X + 3, Y - 2, 13, 2, 'r').r(X, Y + 6, 19, 2, 'R').r(X + 6, Y - 5, 5, 3, 'c') });
+  for (let x = 17; x < 63; x++) { const lift = x < 20 || x > 59 ? 1 : 0; c.r(x, 64 + yb(x) - lift * 2, 1, 3, x % 12 < 4 ? 'r' : 'y').r(x, 66 + yb(x) - lift * 2, 1, 1, 'Y'); }
+}
+const spray = (pts) => c => { for (const [x, y, r] of pts) c.disc(x, y, r, '#eaf6fb'); for (const [x, y, r] of pts) c.disc(x - .6, y + 1, Math.max(.8, r - 1.4), '#b9d6ea'); };
+const ride = (n, o, sp) => { def(n, c => board(c, o), sp && spray(sp)); flip(n, n + 'L'); };
+ride('ride0', { hip: [39, 52], lean: 3, legs: [[[8, 3], [9, 12]], [[-7, 3], [-8, 12]]], arms: [[[6, 4], [13, 5]], [[-7, 3], [-13, 1]]], tilt: 0 }, [[14, 62, 2.5]]);
+ride('ride1', { hip: [38, 54], lean: 7, legs: [[[10, 2], [10, 13]], [[-6, 1], [-8, 8]]], arms: [[[7, 4], [14, 7]], [[-7, 1], [-12, -5]]], tilt: .14 }, [[17, 58, 3], [14.5, 53, 1.8], [14.5, 61, 1.8], [20, 62, 2]]);
+ride('ride2', { hip: [40, 53], lean: -2, legs: [[[8, 1], [8, 9]], [[-8, 2], [-9, 14]]], arms: [[[8, 1], [13, -4]], [[-6, 5], [-13, 7]]], tilt: -.1 }, [[13, 65, 2], [18, 63, 1.6]]);
+/* the bike */
+export function bike(c, ph = 0) {
+  const w = (x) => { c.disc(x, 57, 9.4, 'n', 7); c.disc(x, 57, 7, 'a', 6.2); for (let s = 0; s < 3; s++) { const a = ph + s * Math.PI / 3; c.line([[x - .5 - Math.cos(a) * 6, 56.5 - Math.sin(a) * 6], [x - .5 + Math.cos(a) * 6, 56.5 + Math.sin(a) * 6]], 'a', 1); } c.r(x - 1, 56, 2, 2, 'y'); };
+  w(22); w(58);
+  c.line([[21, 56], [31, 45]], 't', 2).line([[31, 45], [38, 57]], 't', 2).line([[21, 56], [38, 57]], 't', 2).line([[38, 57], [51, 43]], 't', 2).line([[30, 44], [51, 43]], 't', 2).line([[51, 39], [57, 56]], 'T', 2);
+  c.line([[50, 38], [55, 37]], 'n', 2).r(27, 41, 8, 3, 'n').r(30, 43, 2, 3, 'A');
+  c.disc(39, 57.5, 3, 'A');
+}
+for (let i = 0; i < 4; i++) def('bike' + i, c => {
+  const a = i * Math.PI / 2 + .4, P = [Math.cos(a) * 5, Math.sin(a) * 5], hip = [32, 42], foot = s => [39 + P[0] * s - 32, 57 + P[1] * s - 42 + 2], lg = s => { const f = foot(s); return [[8 + f[0] * .15, 4 + f[1] * .12], f]; };
+  const q = new Px(CW, CH); bike(q, i * Math.PI / 12 * 2); c.put(q);
+  body(c, { hip, lean: 6, th: 13, pack: true, legs: [lg(-1), lg(1)], arms: [[[6, 5], [14, 7]], [[7, 6], [15, 8]]], head: [1, 0], hat: (c, X, Y) => c.r(X, Y + 3, 19, 3, 't').r(X + 1, Y, 17, 3, 't').r(X + 3, Y - 2, 13, 2, 't').r(X, Y + 5, 20, 1, 'T').r(X + 5, Y, 2, 4, 'T').r(X + 11, Y, 2, 4, 'T') });
+});
+export const NAMES = Object.keys(frames), COLS = 8, ROWS = Math.ceil(NAMES.length / COLS), FRAMES = frames, PAL = C, INK = O;
+export function sheet() { const s = new Px(COLS * CW, ROWS * CH); NAMES.forEach((n, i) => s.put(frames[n], (i % COLS) * CW, Math.floor(i / COLS) * CH)); return s; }
+export function prop(f, w = CW, h = CH) { const c = new Px(w, h); f(c); c.outline(O); c.d = c.d.map(k => k && k[0] !== '#' ? C[k] : k); return c; }

@@ -2,8 +2,11 @@
 // Dev-only: the pages ship the SVG, not this script. Run: node tools/build-scene.mjs
 // Every fill is a CSS custom property, so one drawing serves the day and night themes.
 import { writeFileSync } from 'node:fs';
+import { W, H, CX, A, B, STOPS, trailX } from './route.mjs';
 
-const W = 640, ROW = 176, ROWS = 11, H = ROW * ROWS, CX = W / 2;
+/* The Alps are painted in their own coordinates; index.html places them BRAZIL_UP / ALPS_UP pixels higher. */
+const ROW = 176, BRAZIL_UP = 36, ALPS_UP = 206;
+let up = BRAZIL_UP;
 
 /* ---------- pixel canvas ---------- */
 let seed = 7;
@@ -172,47 +175,29 @@ const cloud = (cv, x, y, s, soft = false) => {
 };
 
 /* ---------- the trail ---------- */
-/* y is in rows, k is the sideways offset in art pixels. The same stops and the same
-   cubic-bezier(.5,0,.5,1) drive the avatar keyframes in styles.css (@keyframes trail-x). */
-const K = 58;
-const STOPS = [[0, 58], [0.35, 58], [1.35, -58], [2.35, 58], [3.35, -58], [5.35, 58], [6.35, -58], [7.35, 58], [8.35, -58], [9.35, 58], [10.35, -58], [11, -58]];
-function trailAt(yRow, scale = 1) {
-  let i = STOPS.findIndex(([y], n) => yRow >= y && yRow <= STOPS[n + 1]?.[0]); if (i < 0) i = STOPS.length - 2;
-  const [y0, x0] = STOPS[i], [y1, x1] = STOPS[i + 1], q = (yRow - y0) / (y1 - y0);
-  let lo = 0, hi = 1; // solve the bezier's x (= our y) for its parameter
-  for (let n = 0; n < 24; n++) { const t = (lo + hi) / 2; (1.5 * t * (1 - t) ** 2 + 1.5 * t * t * (1 - t) + t ** 3 < q) ? (lo = t) : (hi = t); }
-  const e = 3 * lo * lo * (1 - lo) + lo ** 3;
-  return (x0 + (x1 - x0) * e) * scale;
-}
+/* Same source as the avatar's keyframes: tools/route.mjs. */
+const ROCK = STOPS.find(s => s.id === 'guide').y, GATE = STOPS.find(s => s.id === 'crossing').y, TREELINE = 1158;
 function trailPoints(scale, cx) {
   const pts = []; let len = 0, last = null;
-  for (let y = 0; y <= H; y += 0.25) {
-    const x = cx + trailAt(y / ROW, scale);
+  for (let y = 0; y <= H - 88; y += 0.25) {
+    const x = cx + trailX(y) * scale;
     if (last) len += Math.hypot(x - last[0], y - last[1]);
     pts.push([x, y, len]); last = [x, y];
   }
   return pts;
 }
-const FLY = [2.86, 5.3], SNOW = [5.3, 7.75];
-function drawTrail(id, w, scale, walked) {
-  const cv = new Canvas(w, H), pts = trailPoints(scale, w / 2);
+function drawTrail(id, w, scale, shift = 0) {
+  const cv = new Canvas(w, H), pts = trailPoints(scale, w / 2 + shift);
   const disc = (x, y, r, c) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) cv.set(Math.round(x) + i, Math.round(y) + j, c); };
-  const zone = y => { const r = y / ROW; return r > FLY[0] && r < FLY[1] ? 'fly' : r >= SNOW[0] && r < SNOW[1] ? 'snow' : 'earth'; };
-  if (!walked) {
-    for (const [x, y] of pts) if (zone(y) === 'earth') disc(x, y, 4, 'pathE');
-    for (const [x, y] of pts) { const z = zone(y); if (z === 'earth') disc(x, y, 3, 'path'); else if (z === 'snow') disc(x, y, 3, 'snowS'); }
-    for (const [x, y] of pts) if (zone(y) === 'snow') disc(x, y, 1, 'snow');
-  }
+  const zone = y => y > GATE && y < ROCK ? 'fly' : y >= ROCK && y < TREELINE ? 'snow' : 'earth';
+  for (const [x, y] of pts) if (zone(y) === 'earth') disc(x, y, 4, 'pathE');
+  for (const [x, y] of pts) { const z = zone(y); if (z === 'earth') disc(x, y, 3, 'path'); else if (z === 'snow') disc(x, y, 3, 'snowS'); }
+  for (const [x, y] of pts) if (zone(y) === 'snow') disc(x, y, 1, 'snow');
   let next = 6;
-  for (const [x, y, len] of pts) if (len >= next) {
-    next += 9;
-    const X = Math.round(x) - 1, Y = Math.round(y) - 1;
-    if (walked) { cv.rect(X - 1, Y - 1, 4, 4, 'outline'); cv.rect(X, Y, 2, 2, 'gold'); }
-    else cv.rect(X, Y, 2, 2, zone(y) === 'fly' ? 'cloud' : zone(y) === 'snow' ? 'snowD' : 'pathE');
-  }
+  for (const [x, y, len] of pts) if (len >= next) { next += 9; if (zone(y) !== 'fly') cv.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2, zone(y) === 'snow' ? 'snowD' : 'pathE'); }
   return toSymbol(id, cv);
 }
-const clearOfTrail = (x, y, m = 16) => { const t = CX + trailAt(Math.min(ROWS, Math.max(0, y / ROW))); return Math.abs(x - t) > m; };
+const clearOfTrail = (x, y, m = 16) => Math.abs(x - CX - trailX(y - up)) > m;
 
 /* ---------- 1. Brazil: a sea of hills, red earth, ipê trees, coast ---------- */
 const G = [
@@ -227,9 +212,9 @@ const scatter = (n, y0, y1, fn, m = 16) => {
 function brazil() {
   const h = 552, cv = new Canvas(W, h);
   cv.rect(0, 0, W, h, 'gA2');
-  const bands = [[34, 13, 74, 1], [84, 16, 58, 2], [140, 15, 82, 0], [196, 18, 60, 1], [256, 14, 74, 2], [312, 17, 66, 0], [368, 13, 80, 1], [418, 10, 64, 0]];
+  const bands = [[50, 11, 74, 1], [84, 16, 58, 2], [140, 15, 82, 0], [196, 18, 60, 1], [256, 14, 74, 2], [312, 17, 66, 0], [368, 13, 80, 1], [418, 10, 64, 0]];
   scatter(46, 2, 30, (x, y) => tuft(cv, x, y, 'gA3'), 8);
-  scatter(10, 10, 38, (x, y, i) => tree(cv, x, y, rint(6, 9), i % 3 ? LEAF : IPE));
+  // the first BRAZIL_UP rows are hidden under the hero, so no tree may reach into them
   bands.forEach(([y, amp, len, g], bi) => {
     const next = bands[bi + 1]?.[0] ?? 470, top = ridge(cv, (f => x => y + f(x))(wave(bi, amp, len)), h, G[g], 74);
     if (bi % 3 === 1) { // planted rows that follow the hill
@@ -241,7 +226,7 @@ function brazil() {
       for (let j = 0; j < 20; j++) for (let i = -34; i < 34; i++) if ((i * i) / 1150 + ((j - 10) ** 2) / 100 < 0.75 + bayer(i + 64, j) * 0.4) cv.set(ex + i, top[ex] + 10 + j, j < 4 ? 'path' : 'clay');
     }
     scatter(34, y + 6, next + 8, (x, yy) => yy > top[x] + 5 && tuft(cv, x, yy, G[g].shade), 8);
-    scatter(bi < 6 ? 17 : 8, y + 4, next + 12, (x, yy, i) => { if (yy > top[x] + 2) tree(cv, x, yy, rint(5, 11), i % 5 === 0 ? IPE : i % 11 === 3 ? PINK : LEAF); });
+    scatter(bi < 6 ? 17 : 8, y + 4, next + 12, (x, yy, i) => { if (yy > top[x] + 2 && yy > BRAZIL_UP + 28) tree(cv, x, yy, rint(5, 11), i % 5 === 0 ? IPE : i % 11 === 3 ? PINK : LEAF); });
   });
   // a farmhouse on the second hill
   house(cv, 250, 128, 18, 10, { timber: false }); house(cv, 272, 131, 14, 8, { timber: false });
@@ -317,9 +302,10 @@ function alpsBack() {
   return [toSymbol('alps-far', far), toSymbol('alps-mid', mid)];
 }
 function alps() {
-  const Y = y => y - ALP0, h = H - ALP0, cv = new Canvas(W, h);
-  // summit where the plane lands (trail is at CX + K here)
-  const sx = CX + K, sy = Y(5.35 * ROW);
+  up = ALPS_UP;
+  const Y = y => y - ALP0, h = H + ALPS_UP - ALP0, cv = new Canvas(W, h);
+  // summit where the plane lands
+  const sx = CX + B + 60, sy = Y(ROCK + ALPS_UP);
   const peak = jag(5, 13);
   snowyRidge(cv, x => { const d = Math.abs(x - sx); return (d < 12 ? sy - 1 : sy - 1 + (d - 12) * 0.52 + peak(x) * Math.min(1, d / 40)) - 38 * Math.exp(-(((x - 110) / 46) ** 2)); }, h, sy + 34, jag(16, 8));
   // snowfields
@@ -331,11 +317,11 @@ function alps() {
   // a mountain hut
   house(cv, 206, Y(1118), 24, 11, { wall: 'bark', roof: 'slate', timber: false }); cv.rect(204, Y(1118) - 13, 28, 2, 'snow');
   // slope poles
-  for (let r = 5.6; r < 7.6; r += 0.25) { const x = Math.round(CX + trailAt(r)), y = Y(r * ROW), s = Math.round(r * 4) % 2 ? 1 : -1; cv.rect(x + s * 14, y - 9, 1, 10, s > 0 ? 'roof' : 'flagB'); cv.rect(x + s * 14 + 1, y - 9, 4, 3, s > 0 ? 'roof' : 'flagB'); }
+  for (let r = 5.6; r < 7.6; r += 0.25) { const x = Math.round(CX + trailX(r * ROW - up)), y = Y(r * ROW), s = Math.round(r * 4) % 2 ? 1 : -1; cv.rect(x + s * 14, y - 9, 1, 10, s > 0 ? 'roof' : 'flagB'); cv.rect(x + s * 14 + 1, y - 9, 4, 3, s > 0 ? 'roof' : 'flagB'); }
   scatter(26, 1050, 1160, (x, y) => (Math.abs(x - CX) > 100 || rnd() > 0.6) && pine(cv, x, Y(y), rint(13, 22), 0.85), 24);
   // the snow gives way to the forest
   const treeline = wave(2, 12, 58);
-  for (let x = 0; x < W; x++) for (let y = Math.round(1236 + treeline(x)); y < H; y++) { const d = (y - 1236 - treeline(x)) / 62; cv.set(x, Y(y), d > 0.25 + bayer(x, y) * 0.35 + Math.sin(x / 9) * 0.12 ? 'mB2' : 'snow'); }
+  for (let x = 0; x < W; x++) for (let y = Math.round(1236 + treeline(x)); y < H + up; y++) { const d = (y - 1236 - treeline(x)) / 62; cv.set(x, Y(y), d > 0.25 + bayer(x, y) * 0.35 + Math.sin(x / 9) * 0.12 ? 'mB2' : 'snow'); }
   scatter(60, 1168, 1262, (x, y) => pine(cv, x, Y(y), rint(16, 27), 0.6), 20);
   scatter(105, 1262, 1400, (x, y) => pine(cv, x, Y(y), rint(17, 32), y < 1300 ? 0.3 : 0), 21);
   // meadows
@@ -347,10 +333,10 @@ function alps() {
     if (i < 3) scatter(13, y + 6, y + 60, (x, yy, n) => Math.abs(x - CX) > 40 && Y(yy) > top[x] + 2 && (n % 2 ? pine(cv, x, Y(yy), rint(16, 26)) : tree(cv, x, Y(yy), rint(6, 9), LEAF)), 24);
     if (i === 3) { // lake
       for (let yy = 0; yy < 74; yy++) for (let x = 0; x < W; x++) {
-        const e = ((x - 206) / 148) ** 2 + ((yy - 37) / 33) ** 2 + Math.sin(x / 17) * 0.05;
-        if (e < 1.06 && x < CX + trailAt((1604 + yy) / ROW) - 18) cv.set(x, Y(1604) + yy, e > 0.97 ? 'mB3' : e > 0.9 ? 'foam' : yy > 38 + bayer(x, yy) * 5 ? 'sea3' : 'sea2');
+        const e = ((x - 134) / 96) ** 2 + ((yy - 37) / 33) ** 2 + Math.sin(x / 17) * 0.05;
+        if (e < 1.06 && x < CX + trailX(1604 + yy - up) - 18) cv.set(x, Y(1604) + yy, e > 0.97 ? 'mB3' : e > 0.9 ? 'foam' : yy > 38 + bayer(x, yy) * 5 ? 'sea3' : 'sea2');
       }
-      for (let n = 0; n < 46; n++) { const x = rint(80, 330), yy = rint(12, 62), px = cv.get(x, Y(1604) + yy); if (px === 'sea2' || px === 'sea3') cv.rect(x, Y(1604) + yy, rint(4, 12), 1, 'sea1'); }
+      for (let n = 0; n < 46; n++) { const x = rint(44, 214), yy = rint(12, 62), px = cv.get(x, Y(1604) + yy); if (px === 'sea2' || px === 'sea3') cv.rect(x, Y(1604) + yy, rint(4, 12), 1, 'sea1'); }
       scatter(20, 1588, 1606, (x, yy) => pine(cv, x, Y(yy), rint(14, 24)), 24);
     }
   });
@@ -358,7 +344,7 @@ function alps() {
   cow(330, 1478, 0); cow(350, 1492, 1); cow(302, 1500, 0); cow(196, 1560, 1); cow(400, 1556, 0); cow(424, 1546, 1);
   // town
   const town = [
-    ['h', 118, 1800, 20, 19, {}], ['h', 154, 1796, 18, 28, { roof: 'slate' }], ['c', 330, 1806], ['h', 300, 1804, 22, 19, {}], ['h', 384, 1802, 20, 28, {}], ['h', 414, 1806, 24, 19, { roof: 'slate' }], ['h', 462, 1800, 20, 28, {}], ['h', 498, 1806, 24, 19, {}],
+    ['h', 118, 1800, 20, 19, {}], ['c', 158, 1806], ['h', 300, 1804, 22, 19, {}], ['h', 384, 1802, 20, 28, {}], ['h', 414, 1806, 24, 19, { roof: 'slate' }], ['h', 462, 1800, 20, 28, {}], ['h', 498, 1806, 24, 19, {}],
     ['h', 88, 1842, 24, 28, {}], ['h', 130, 1846, 22, 19, { roof: 'slate' }], ['h', 172, 1840, 22, 28, {}], ['h', 322, 1850, 24, 28, { roof: 'slate' }], ['h', 360, 1846, 22, 19, {}], ['h', 398, 1852, 26, 28, {}], ['h', 442, 1846, 22, 28, { roof: 'slate' }], ['h', 484, 1852, 26, 19, {}], ['h', 528, 1846, 22, 28, {}],
     ['h', 108, 1890, 26, 19, {}], ['h', 152, 1892, 24, 28, { roof: 'slate' }], ['h', 196, 1888, 24, 19, {}], ['h', 300, 1896, 26, 28, {}], ['h', 344, 1892, 24, 28, {}], ['h', 384, 1898, 26, 19, { roof: 'slate' }], ['h', 428, 1894, 24, 28, {}], ['h', 470, 1898, 26, 28, {}], ['h', 516, 1892, 24, 19, { roof: 'slate' }],
   ];
@@ -366,7 +352,7 @@ function alps() {
   scatter(18, 1812, 1920, (x, y) => (x < 90 || x > 545) && tree(cv, x, Y(y), rint(6, 9), LEAF), 22);
   scatter(16, 1902, 1926, (x, y) => tree(cv, x, Y(y), rint(4, 5), LEAF), 20);
   // hand over to the flat colour the page continues with
-  for (let x = 0; x < W; x++) for (let y = 1896; y < H; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1914 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
+  for (let x = 0; x < W; x++) for (let y = 1896; y < H + up; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1914 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
   return toSymbol('alps', cv);
 }
 
@@ -376,8 +362,8 @@ function hero() {
   mk('hero-far', 90, cv => { const f = wave(1, 16, 44); ridge(cv, x => 34 + f(x), 90, { lit: 'h1L', body: 'h1', shade: 'h1L' }, 70); });
   mk('hero-mid', 90, cv => { const f = wave(4, 15, 54); ridge(cv, x => 32 + f(x), 90, { lit: 'h2L', body: 'h2', shade: 'h2L' }, 60); });
   mk('hero-near', 96, cv => {
-    // flat step where the avatar waits: CX + 58 (the trail's first x), level with y = 40
-    const f = wave(6, 13, 60), stand = CX + K;
+    // flat step where the avatar waits: CX + B (the trail's first x), level with y = 40
+    const f = wave(6, 13, 60), stand = CX + B;
     const crest = x => { const w = Math.exp(-(((x - stand) / 46) ** 4)); return (34 + f(x)) * (1 - w) + 40 * w; };
     const top = ridge(cv, crest, 96, { lit: 'gA1', body: 'gA2', shade: 'gA2' }, 60);
     for (let i = 0; i < 90; i++) { const x = rint(0, W - 3), y = rint(20, 94); if (y > top[x] + 7) tuft(cv, x, y, 'gA3'); }
@@ -385,7 +371,7 @@ function hero() {
   });
   mk('meadow', 180, cv => {
     const spots = []; for (let i = 0; i < 150; i++) tuft(cv, rint(0, W - 3), rint(0, 176), rnd() > 0.5 ? 'gA3' : 'gA1');
-    for (let g = 0; g < 900 && spots.length < 34; g++) { const x = rint(6, W - 6), y = rint(24, 176); if (Math.abs(x - (CX + K)) > 22 && spots.every(([a, b]) => Math.abs(a - x) > 18 || Math.abs(b - y) > 12)) spots.push([x, y]); }
+    for (let g = 0; g < 900 && spots.length < 34; g++) { const x = rint(6, W - 6), y = rint(24, 176); if (Math.abs(x - (CX + B)) > 22 && spots.every(([a, b]) => Math.abs(a - x) > 18 || Math.abs(b - y) > 12)) spots.push([x, y]); }
     spots.sort((a, b) => a[1] - b[1]).forEach(([x, y], i) => tree(cv, x, y, rint(5, 10), i % 6 === 0 ? IPE : i % 13 === 4 ? PINK : LEAF));
   });
   mk('sun', 48, cv => { for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 23.5, y - 23.5); if (d < 17) cv.set(x, y, x + y < 40 && d < 14 ? 'sunL' : 'sun'); else if (d < 22 && (x + y) % 2) cv.set(x, y, 'sunH'); } });
@@ -395,8 +381,7 @@ function hero() {
 }
 const crop = (s, id, x, y, w, h) => s.replace(new RegExp(`id="${id}" viewBox="[^"]*"`), `id="${id}" viewBox="${x} ${y} ${w} ${h}"`);
 
-let art = [...hero(), brazil(), ocean(), ...clouds(), ...alpsBack(), alps(), drawTrail('trail', 140, 1, false), drawTrail('trail-walked', 140, 1, true), drawTrail('trail-s', 24, 4 / K, false), drawTrail('trail-s-walked', 24, 4 / K, true)].join('\n');
+let art = [...hero(), brazil(), ocean(), ...clouds(), ...alpsBack(), alps(), drawTrail('trail', 140, 1), drawTrail('trail-s', 24, 8 / 3 / (B - A))].join('\n');
 art = crop(crop(crop(art, 'sun', 0, 0, 48, 48), 'cloud-a', 8, 6, 64, 30), 'cloud-b', 6, 0, 88, 36);
 writeFileSync(new URL('../art/scene.svg', import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">\n${art}\n</svg>\n`);
 for (const l of art.split('\n')) console.log(l.match(/id="([^"]+)/)[1], (l.length / 1024).toFixed(1) + 'K');
-console.log('keyframes:', STOPS.map(([y, k]) => `${+(y / ROWS * 100).toFixed(3)}%:${k}`).join(' '));
