@@ -1,0 +1,379 @@
+@font-face {
+  font-family: Caprasimo;
+  src: url("assets/caprasimo.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Onest;
+  src: url("assets/onest.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+/* Registered so it moves in whole frames, even when a wave is interrupted. */
+@property --frame {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* One row per link: every app gets the same share of the screen. */
+main {
+  display: grid;
+  grid-auto-rows: minmax(180px, 1fr);
+  min-height: 100dvh;
+}
+
+h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+a {
+  position: relative;
+  container-type: size;
+  overflow: clip;
+  background: var(--color);
+  color: var(--ink);
+  text-decoration: none;
+
+  &:is(:hover, :focus-visible) {
+    background: var(--color-active);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 4px solid;
+    }
+  }
+}
+
+.market-list {
+  --color: #0b7a73;
+  --color-active: #08706a;
+  --ink: #fff;
+}
+
+.germany-quest {
+  --color: #ffc62e;
+  --color-active: #ffd04f;
+  --ink: #2b1712;
+}
+
+h2 {
+  position: absolute;
+  z-index: 1;
+  top: clamp(18px, 6cqh, 48px);
+  left: 5.5cqi;
+  font: 400 min(11cqi, 24cqh) / 1.1 Caprasimo, Georgia, serif;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.art {
+  position: absolute;
+  inset: auto 0 0;
+  margin-inline: auto;
+}
+
+/* MarketList: the app's own list. 1em is the drawing unit. */
+.list {
+  isolation: isolate;
+  width: 19em;
+  height: 18em;
+  padding: 0.7em 1.5em;
+  border-radius: 1.7em 1.7em 0 0;
+  color: #14201b;
+  font: 600 min(72cqh / 18, 82cqi / 19) / 1 Onest, system-ui, sans-serif;
+
+  /* The sheet is its own layer so the ripples can pass behind it. */
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: #f4f5f0;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    height: 3.7em;
+
+    &:nth-child(1) {
+      --category: #4c8c43;
+      --delay: 100ms;
+    }
+
+    &:nth-child(2) {
+      --category: #3b7bbf;
+      --delay: 450ms;
+    }
+
+    &:nth-child(3) {
+      --category: #b56b36;
+      --delay: 800ms;
+    }
+
+    &:not(:last-child) {
+      border-bottom: max(1px, 0.06em) solid #e1e5dd;
+    }
+
+    &::after {
+      content: "";
+      width: 0.65em;
+      height: 0.65em;
+      margin-left: auto;
+      border-radius: 50%;
+      background: var(--category);
+    }
+  }
+
+  span {
+    font-size: 1.25em;
+    letter-spacing: -0.012em;
+    text-decoration: line-through 0.08em transparent;
+  }
+
+  svg {
+    border-radius: 50%;
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  li svg {
+    width: 1.7em;
+    height: 1.7em;
+    padding: 0.15em;
+    border: 0.13em solid #b8c2bb;
+    stroke-width: 3.4;
+  }
+
+  li path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .mic {
+    position: absolute;
+    inset: auto 0 1.15em;
+    width: 4.3em;
+    height: 4.3em;
+    margin-inline: auto;
+    padding: 1.2em;
+    background: #0b7a73;
+    stroke-width: 1.9;
+  }
+}
+
+/* The voice: circles leave the microphone and cross the whole band. */
+.ripples {
+  position: absolute;
+  z-index: -2;
+  bottom: 3.3em;
+  left: 50%;
+
+  i {
+    position: absolute;
+    width: 230cqmax;
+    height: 230cqmax;
+    margin: -115cqmax;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.055);
+    animation: ripple 15s linear infinite paused;
+
+    &:nth-child(2) {
+      animation-delay: -3s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: -6s;
+    }
+
+    &:nth-child(4) {
+      animation-delay: -9s;
+    }
+
+    &:nth-child(5) {
+      animation-delay: -12s;
+    }
+  }
+}
+
+/* Germany-Quest: the town drifts by behind the traveler.
+   --pixel is one pixel of the artwork, always whole so it stays crisp. */
+.roofs {
+  --pixel: max(1px, round(down, min(100cqh / 88, 100cqi / 110), 1px));
+  --tile: calc(160 * var(--pixel));
+
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + var(--tile));
+  height: calc(44 * var(--pixel));
+  background-size: var(--tile) 100%;
+  animation: drift 90s linear infinite paused;
+
+  &.far {
+    background-image: url("assets/roofs-far.svg");
+  }
+
+  &.near {
+    background-image: url("assets/roofs-near.svg");
+    animation-duration: 45s;
+  }
+}
+
+/* 8 frames of 80x80, side by side; the last row is empty. */
+.traveler {
+  --pixel: round(down, min(96cqi / 80, 72cqh / 80), 1px);
+
+  width: calc(80 * var(--pixel));
+  height: calc(79 * var(--pixel));
+  background: url("assets/traveler.png") calc(var(--frame) * 100% / 7) 0 / 800% auto;
+  image-rendering: pixelated;
+}
+
+@container (min-aspect-ratio: 5/4) {
+  .art {
+    right: 3cqi;
+    margin-right: 0;
+  }
+}
+
+@container (min-aspect-ratio: 3/2) {
+  h2 {
+    top: 50%;
+    font-size: 6.8cqi;
+    translate: 0 -54%;
+  }
+
+  .list {
+    font-size: min(88cqh / 18, 38cqi / 19);
+  }
+
+  .traveler {
+    --pixel: round(down, min(36cqi / 80, 94cqh / 80), 1px);
+  }
+}
+
+@container (min-aspect-ratio: 5/2) {
+  h2 {
+    font-size: min(7.6cqi, 42cqh);
+  }
+
+  .art {
+    right: 5cqi;
+  }
+}
+
+/* Active: the items get checked off, the traveler waves. */
+a:is(:hover, :focus-visible) {
+  span {
+    color: #5f6b65;
+    text-decoration-color: currentcolor;
+  }
+
+  li svg {
+    border-color: #14201b;
+    background: #14201b;
+  }
+
+  li path {
+    stroke-dashoffset: 0;
+  }
+
+  .traveler {
+    --frame: 7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition: background-color 700ms;
+  }
+
+  /* On load, each app's art rises into its band. */
+  .art {
+    animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .germany-quest .art {
+    animation-delay: 120ms;
+  }
+
+  li :is(span, svg, path) {
+    transition: 450ms ease-out;
+    transition-property: color, text-decoration-color, background-color, border-color, stroke-dashoffset;
+  }
+
+  .traveler {
+    transition: --frame 1.2s linear;
+  }
+
+  a:is(:hover, :focus-visible) {
+    li :is(span, svg, path) {
+      transition-delay: var(--delay);
+    }
+
+    .ripples i,
+    .roofs {
+      animation-play-state: running;
+    }
+  }
+
+  /* Touch screens have no hover, so the background moves on its own. */
+  @media (hover: none) {
+    .ripples i,
+    .roofs {
+      animation-play-state: running;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes ripple {
+  from {
+    scale: 0.02;
+  }
+
+  70% {
+    opacity: 0.8;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: calc(-1 * var(--tile));
+  }
+}
