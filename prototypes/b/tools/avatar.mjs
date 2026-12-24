@@ -13,6 +13,7 @@ const HEAD = {
 };
 function limb(c, pts, col, t, tip) { c.line(pts, col, t); if (tip) tip(...pts.at(-1)); }
 function shoe(c, x, y, dir, front) { c.r(dir > 0 ? x : x - 3, y, 7, 3, front ? 'b' : 'B'); c.r(dir > 0 ? x : x - 3, y + 2, 7, 1, front ? 'B' : 'n'); }
+let hatOn = null; // what he wears wherever a pose brings no hat of its own
 /** hip: centre of the hips. Legs and arms are [joint, end] pairs relative to hip and shoulder. */
 export function body(c, o) {
   const [hx, hy] = o.hip, lean = o.lean ?? 0, th = o.th ?? 14, sx = hx + lean, sy = hy - th, front = o.view === 'front';
@@ -25,13 +26,13 @@ export function body(c, o) {
   c.r(hx - 6, hy - 2, 12, 2, 'S').r(sx - 2, sy, 5, 2, 'F');
   if (o.pack && !front) c.line([[sx - 4, sy], [sx - 2, sy + 9]], 'r', 2);
   const hd = o.head ?? [0, 0]; const m = HEAD[o.face ?? (front ? 'front' : 'side')]; const X = sx - 10 + hd[0], Yh = sy - 19 + hd[1];
-  const headLast = () => { c.map(X, Yh, m, Object.fromEntries(Object.keys(C).map(k => [k, k]))); o.hat?.(c, X, Yh); };
+  const headLast = () => { c.map(X, Yh, m, Object.fromEntries(Object.keys(C).map(k => [k, k]))); (o.hat ?? hatOn)?.(c, X, Yh); };
   if (!o.armsOver) { if (o.arms?.[1]) arm(o.arms[1], 'S', front ? sx + 7 : sx - 1); headLast(); }
   else { headLast(); if (o.arms?.[1]) arm(o.arms[1], 'S', front ? sx + 7 : sx - 1); if (o.backArmLast) arm(o.arms[0], 'S', front ? sx - 7 : sx + 2); }
   return c;
 }
-const frames = {}, cell = f => { const c = new Px(CW, CH); f(c); c.outline(O); c.d = c.d.map(k => k && k[0] !== '#' ? C[k] : k); return c; };
-const def = (n, f, extra) => { const c = cell(f); extra?.(c); frames[n] = c; };
+const frames = {}, drawn = {}, cell = f => { const c = new Px(CW, CH); f(c); c.outline(O); c.d = c.d.map(k => k && k[0] !== '#' ? C[k] : k); return c; };
+const def = (n, f, extra) => { const c = cell(f); extra?.(c); frames[n] = c; drawn[n] = f; };
 const flip = (n, m) => { frames[m] = new Px(CW, CH).put(frames[n], 0, 0, true); };
 const H0 = GY - 16;
 
@@ -109,38 +110,58 @@ for (let i = 0; i < 4; i++) def('bike' + i, c => {
   const q = new Px(CW, CH); bike(q, i * Math.PI / 12 * 2); c.put(q);
   body(c, { hip, lean: 6, th: 13, pack: true, legs: [lg(-1), lg(1)], arms: [[[6, 5], [14, 7]], [[7, 6], [15, 8]]], head: [1, 0], hat: (c, X, Y) => c.r(X, Y + 3, 19, 3, 't').r(X + 1, Y, 17, 3, 't').r(X + 3, Y - 2, 13, 2, 't').r(X, Y + 5, 20, 1, 'T').r(X + 5, Y, 2, 4, 'T').r(X + 11, Y, 2, 4, 'T') });
 });
-/* the promotion: holding up the new shirt with SENIOR across it, then wearing it */
+/* the promotion: a golden beanie with SENIOR stitched across it. Only the S is left when it lands on his head. */
 const FONT = {
-  S: ['######', '######', '##....', '##....', '######', '######', '....##', '....##', '######', '######'],
+  S: ['.####.', '######', '##..##', '##....', '#####.', '.#####', '....##', '##..##', '######', '.####.'],
   E: ['######', '######', '##....', '##....', '#####.', '#####.', '##....', '##....', '######', '######'],
   N: ['##...##', '##...##', '###..##', '###..##', '##.#.##', '##.#.##', '##..###', '##..###', '##...##', '##...##'],
   I: ['####', '####', '.##.', '.##.', '.##.', '.##.', '.##.', '.##.', '####', '####'],
   O: ['######', '######', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '######', '######'],
   R: ['######', '######', '##..##', '##..##', '######', '######', '##.##.', '##.##.', '##..##', '##..##'],
 };
+/** The word in letters of 2 x 2 pixels. */
 function lettering(c, x, y, word, k) {
-  for (const ch of word) {
-    const g = FONT[ch]; if (!g) continue;
-    g.forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(x + i, y + j, k)));
-    x += g[0].length + 1;
-  }
+  for (const ch of word) { FONT[ch].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.r(x + i * 2, y + j * 2, 2, 2, k))); x += FONT[ch][0].length * 2 + 2; }
 }
-def('senior-show', c => {
-  body(c, { hip: [GX, H0], lean: 1, legs: LEGS, arms: [] });
-  // the held-up shirt, in its new colour
-  c.r(6, 39, 10, 11, 'u').r(6, 47, 10, 3, 'U').r(64, 39, 10, 11, 'u').r(64, 47, 10, 3, 'U');
-  c.r(14, 36, 52, 27, 'u').r(14, 36, 52, 2, 'Q').r(14, 36, 3, 27, 'U').r(62, 36, 4, 27, 'U').r(14, 60, 52, 3, 'U');
-  c.r(34, 36, 12, 3, 'n').r(37, 36, 6, 2, 'f');
-  lettering(c, 20, 45, 'SENIOR', 'n');
-  c.r(4, 34, 6, 6, 'f').r(4, 38, 6, 2, 'F').r(70, 34, 6, 6, 'f').r(70, 38, 6, 2, 'F');
-});
-const NEW_SHIRT = { [C.s]: C.u, [C.S]: C.U, [C.L]: C.Q };
-const seniorFrame = (to, from) => { const c = new Px(CW, CH); c.put(frames[from], 0, 0); c.d = c.d.map(k => NEW_SHIRT[k] ?? k); frames[to] = c; };
-seniorFrame('senior-sit', 'type0'); seniorFrame('senior-down', 'sit-down'); seniorFrame('senior-haltn', 'haltn');
-for (let i = 0; i < 6; i++) { seniorFrame('spackL' + i, 'packL' + i); seniorFrame('spack' + i, 'pack' + i); }
-for (let i = 0; i < 3; i++) seniorFrame('swave' + i, 'wave' + i);
-// crouching at, and resting by, the chest: same poses in the new shirt
-seniorFrame('scrouch', 'crouch'); seniorFrame('shalt', 'halt');
+/** On his head: the cuff is as wide as the head and eight pixels high. The S is drawn mirrored where the pose is mirrored afterwards. */
+const beanie = mirrored => (c, X, Y) => {
+  c.disc(X + 10, Y - 9, 3.2, 'c').r(X + 8, Y - 7, 4, 1, 'y');
+  [[-6, 5], [-5, 3], [-4, 2], [-3, 1], [-2, 1], [-1, 1]].forEach(([y, d]) => { for (let x = d; x < 20 - d; x++) c.set(X + x, Y + y, x % 4 === 1 ? 'U' : x > 11 && x < 17 ? 'Q' : 'u'); });
+  c.r(X, Y, 20, 8, 'u').r(X, Y, 20, 1, 'Q').r(X + 16, Y, 3, 7, 'Q').r(X, Y + 1, 2, 6, 'U').r(X, Y + 7, 20, 1, 'U');
+  ['.#####', '##....', '.####.', '....##', '#####.'].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 7 + (mirrored ? 5 - i : i), Y + 1 + j, 'n')));
+};
+const wear = (to, from, mirror) => {
+  hatOn = beanie(mirror); const c = cell(drawn[from]); hatOn = null;
+  frames[to] = mirror ? new Px(CW, CH).put(c, 0, 0, true) : c;
+};
+for (let i = 0; i < 4; i++) wear('stype' + i, 'type' + i);
+wear('senior-down', 'sit-down'); wear('senior-haltn', 'haltn');
+for (let i = 0; i < 6; i++) { wear('spackL' + i, 'pack' + i, true); wear('spack' + i, 'pack' + i); }
+for (let i = 0; i < 3; i++) wear('swave' + i, 'wave' + i);
+wear('scrouch', 'crouch'); wear('shalt', 'halt');
+/* The same beanie, large, in three pictures on one canvas: the knit, the S and the other letters. And the sparks around it. */
+export const BW = 98, BH = 90;
+const big = (f, line) => { const c = new Px(BW, BH); f(c); if (line) c.outline(O); c.d = c.d.map(k => k && k[0] !== '#' ? C[k] : k); return c; };
+export const BEANIE = {
+  beanie: big(c => {
+    for (let y = 20; y < 52; y++) {
+      const half = Math.round(43 * Math.sqrt(1 - ((52 - y) / 34) ** 2)) + 1;
+      for (let x = -half; x < half; x++) { // ribs, narrower towards the edges
+        const a = Math.asin(x / half) / (Math.PI / 2), rib = ((a + 1) * 9) % 1;
+        c.set(49 + x, y, rib < .22 ? 'U' : a > .2 && a < .62 && rib < .75 ? 'Q' : (Math.floor(rib * 6) + y) % 4 === 0 ? '#d08f2f' : 'u');
+      }
+    }
+    c.disc(49, 13, 12, 'c'); for (let k = 0; k < 40; k++) { const t = k * 2.4, r = 2 + k % 9 * 1.1; c.r(49 + Math.cos(t) * r, 13 + Math.sin(t) * r, 2, 1, k % 3 ? '#ecd9ae' : '#ffffff'); }
+    c.r(1, 51, 96, 38, 'u').r(1, 51, 96, 3, 'Q').r(1, 54, 5, 32, 'U').r(80, 54, 12, 32, 'Q').r(1, 85, 96, 4, 'U');
+    for (let x = 6; x < 92; x += 4) c.r(x, 55, 1, 29, x >= 80 ? 'u' : '#d08f2f');
+  }, true),
+  'beanie-s': big(c => lettering(c, 10, 59, 'S', 'n')),
+  'beanie-enior': big(c => lettering(c, 24, 59, 'ENIOR', 'n')),
+  sparks: big(c => {
+    for (const [x, y, r] of [[8, 22, 4], [90, 16, 5], [22, 6, 3], [76, 4, 2], [4, 44, 2], [94, 40, 3], [14, 34, 1], [84, 28, 1]])
+      c.r(x - r, y, 2 * r + 1, 1, 'y').r(x, y - r, 1, 2 * r + 1, 'y').r(x - (r >> 1), y - (r >> 1), 2 * (r >> 1) + 1, 2 * (r >> 1) + 1, 'Q').r(x, y, 1, 1, 'w');
+  }),
+};
 
 export const NAMES = Object.keys(frames), FRAMES = frames, PAL = C, INK = O;
 /** All poses, one below the other, like the frames of a film. */

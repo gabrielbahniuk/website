@@ -5,12 +5,13 @@ export const A = -62, B = -10; // the two trail lanes, relative to the middle; e
 // y: floor of the set. a, b: a stop lasts from a above to b below its floor, measured at the viewport's middle line.
 // Between two stops the traveller is on the way. At home the stop is measured in svh instead, around PIN.
 // hold: extra scroll distance, in art pixels, when the picture stops with its floor on the middle line, so its names have time.
+// names: how much of the hold is theirs; the rest belongs to the beanie.
 export const STOPS = [
   { id: 'brazil', y: 120, x: B, a: 72, b: 60 },
   { id: 'crossing', y: 416, x: A, a: 88, b: 60 },
   { id: 'tsystems', y: 736, x: B, a: 88, b: 60 },
   { id: 'home', y: 960, x: A },
-  { id: 'scalable', y: 1184, x: B, a: 88, b: 60, hold: 96 },
+  { id: 'scalable', y: 1184, x: B, a: 88, b: 60, hold: 330, names: 140 },
   { id: 'chest', y: 1416, x: B, a: 120, b: 48 },
   { id: 'contact', y: 1672, x: A, a: 60, b: H - 1672 },
 ];

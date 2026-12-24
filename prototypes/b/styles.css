@@ -278,9 +278,9 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     /* The stops. */
     /* A link to a stop leads to its middle: the floor on the middle line, the card 16 art pixels below. */
     #brazil, #tsystems, #scalable, #chest { scroll-margin-top: calc(50svh + 16 * var(--px) - var(--head) - 1rem); }
-    /* The skills card waits a row further down, under the chest; the short hold after Scalable shifts its row, so the
+    /* The skills card waits a row further down, under the chest; the hold at Scalable shifts its row, so the
        card moves down by the same amount while its floor settles on the middle line. */
-    #chest { margin-top: calc(120 * var(--px)); }
+    #chest { margin-top: calc(24 * var(--px) + var(--hold-s)); }
     /* Half a pixel of overlap, so there is no scroll position between two turns. */
     .set, .leg { --range: calc(var(--s0) + var(--begin) - .5px) calc(var(--s0) + var(--end)); }
     .film, .set .cell, .leg .cell, .cell .sheet { animation-timeline: scroll(root); animation-range: var(--range); animation-fill-mode: both; }
@@ -306,6 +306,20 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .leg { position: absolute; left: var(--trail-x); top: var(--begin); height: calc(var(--end) - var(--begin)); }
     .walker { position: sticky; top: 50svh; height: 0; }
     .leg .cell { animation-name: var(--go), turn; animation-timing-function: linear, step-end; }
+
+    /* The promotion, while the picture at Scalable holds still. The beanie is laid out at its large size, its lower edge on the seated
+       head, and scaled down to fit it. --go-x, --go-y: from the head to the middle of the view. Once it sits, the traveller's own
+       frames wear it, and this one leaves with the end of the hold. */
+    .promo { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + var(--land-x) * var(--fig)); top: var(--from); height: var(--len);
+      --bw: min(88cqw, 30rem, 62svh); --bh: calc(var(--bw) * 90 / 98); --fit: tan(atan2(20.4 * var(--fig), var(--bw)));
+      --go-x: calc(50cqw - var(--trail-x) - var(--k) * var(--sway) - var(--land-x) * var(--fig)); --go-y: calc(var(--land-y) * var(--fig) + var(--bh) / 2 + var(--head) / 2); }
+    .beanie { position: absolute; left: calc(var(--bw) / -2); top: calc(var(--land-y) * var(--fig) * -1 - var(--bh)); width: var(--bw); height: var(--bh); transform-origin: 50% 100%; }
+    .beanie img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+    .beanie, .beanie img { will-change: transform; animation: beanie linear both; animation-timeline: scroll(root); animation-range: calc(var(--s0) + var(--from)) calc(var(--s0) + var(--from) + var(--len)); }
+    .beanie img { animation-name: ready; }
+    .beanie .enior { animation-name: enior; }
+    .beanie .s { transform-origin: 16.33% 76.67%; animation-name: only-s; }
+    .beanie .sparks { animation-name: sparks; }
 
     /* The arrow calls for 4.2 seconds, then rests, and leaves as soon as the page moves. */
     .start { animation: leave linear both; animation-timeline: scroll(root); animation-range: 0px 7.5rem; }
@@ -366,7 +380,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .names:has(> :nth-child(10):last-child) { --count: 10; }
     .stop { --wall-ink: #1c2142; }
     #scalable { --wall-ink: #fff3d6; }
-    /* The card moves down as the page scrolls, until the short hold is over, so it stays with the held picture. */
+    /* The card moves down as the page scrolls, until the hold is over, so it stays with the held picture. */
     #scalable .board { animation: keep linear both; animation-timeline: scroll(root); animation-range: var(--keep-from) calc(var(--keep-from) + var(--keep)); }
     /* The names are inside the card, so they place themselves against it: above its top edge, on the wall. */
     #scalable .names { top: calc((var(--wall-y) - var(--fy)) * var(--fig) - 16 * var(--px)); left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 18 * var(--fig)); }
@@ -378,8 +392,8 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
        for print, reduced motion and browsers without a scroll timeline. */
     #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
     #chest .skills { position: absolute; left: 0; right: 0; bottom: calc((var(--track-h) - var(--y)) * var(--px) + 50 * var(--fig) + 8px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: fit-content; max-width: min(calc(100% - 2 * var(--pad)), 48rem); margin: 0 auto; padding: 0; pointer-events: none; }
-    #chest .skills li { --i: 0; --pop: calc(26 * var(--px)); --step: calc(3.3 * var(--px));
-      --from: calc(var(--settle) - var(--pop) - (14 - var(--i)) * var(--step));
+    #chest .skills li { --i: 0; --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
+      --from: calc(var(--settle) - var(--pop) - (15 - var(--i)) * var(--step));
       padding: .08em .42em; font-size: max(.875rem, 14px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
       animation: skill-pop linear both; animation-timeline: scroll(root); animation-range: var(--from) calc(var(--from) + var(--pop)); }
     #chest .skills li:nth-child(2) { --i: 1; }
@@ -396,6 +410,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     #chest .skills li:nth-child(13) { --i: 12; }
     #chest .skills li:nth-child(14) { --i: 13; }
     #chest .skills li:nth-child(15) { --i: 14; }
+    #chest .skills li:nth-child(16) { --i: 15; }
 
     /* Depth, where there is width and power to spare. */
     @media (min-width: 64rem) {
@@ -416,6 +431,23 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 @keyframes turn { 0%, 100% { opacity: 0; } .01% { opacity: 1; } }
 @keyframes last { 0% { opacity: 0; } .01%, 100% { opacity: 1; } }
 @keyframes wake { from { opacity: 0; } to { opacity: 1; } }
+/* It pops up, rests to be read, shrinks to a point above his head, drops, bounces once and sits. */
+@keyframes beanie {
+  0% { opacity: 0; transform: translate(var(--go-x), var(--go-y)) scale(.3) rotate(-8deg); }
+  6% { opacity: 1; }
+  9% { transform: translate(var(--go-x), var(--go-y)) scale(1.06) rotate(2deg); }
+  12%, 50% { transform: translate(var(--go-x), var(--go-y)) scale(1) rotate(0deg); animation-timing-function: ease-in-out; }
+  70% { transform: translate(0px, calc(-46 * var(--fig))) scale(calc(var(--fit) * 1.5)) rotate(-16deg); animation-timing-function: ease-in; }
+  82% { transform: translate(0px, 0px) scale(var(--fit)) rotate(5deg); animation-timing-function: ease-out; }
+  86% { transform: translate(0px, calc(-7 * var(--fig))) scale(var(--fit)) rotate(-4deg); animation-timing-function: ease-in; }
+  90%, 100% { transform: translate(0px, 0px) scale(var(--fit)) rotate(0deg); }
+  99.9% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes enior { 0%, 30% { opacity: 1; transform: none; } 40%, 100% { opacity: 0; transform: translateX(6%); } }
+/* The S moves to the middle of the cuff and grows to the size it has on his head. */
+@keyframes only-s { 0%, 36% { transform: none; } 48%, 100% { transform: translate(33.67%, 1%) scale(1.6); } }
+@keyframes sparks { 0%, 4% { opacity: 0; transform: scale(.7); } 12% { opacity: 1; } 24%, 80% { opacity: 0; transform: scale(1.12); } 80.1% { transform: scale(.8); } 86% { opacity: 1; } 97%, 100% { opacity: 0; transform: scale(1.7); } }
 @keyframes aside { 0%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(50%); } 10%, 90% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
 @keyframes keep { from { transform: none; } to { transform: translateY(var(--keep)); } }

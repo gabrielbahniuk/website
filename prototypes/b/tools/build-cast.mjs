@@ -5,7 +5,7 @@
 import { writeFileSync } from 'node:fs';
 import { H, PIN, HOME, HOLD, STOPS, trailX } from './route.mjs';
 import { SW, SH, TX, FY, GLASS, SETS } from './sets.mjs';
-import { CW, CH, GX, GY, NAMES, sheet } from './avatar.mjs';
+import { CW, CH, GX, GY, NAMES, BEANIE, sheet } from './avatar.mjs';
 
 const out = (f, d) => writeFileSync(new URL('../art/' + f, import.meta.url), d);
 const num = v => +v.toFixed(3), pct = p => num(p * 100) + '%';
@@ -18,7 +18,7 @@ export function pose(s, u) {
   const P = s.play; let k = 0; while (k + 1 < P.length && P[k + 1][0] <= u + 1e-6) k++;
   const [u0, x0, p] = P[k], n = P[k + 1], d = Math.max(0, u - u0) + 1e-6, x = n ? x0 + (n[1] - x0) * d / (n[0] - u0) : x0;
   if (/^(walk|pack|spack|swalk)L?$/.test(p)) return [x, p + Math.floor(Math.abs(x - x0) / 5.4) % 6];
-  if (p === 'type') return [x, 'type' + Math.floor(d * 4) % 4];
+  if (p === 'type' || p === 'stype') return [x, p + Math.floor(d * 4) % 4];
   if (p === 'wave' || p === 'swave') return [x, p + Math.floor(d * 3) % 3];
   return [x, p];
 }
@@ -36,6 +36,8 @@ const TRAVEL = {
   scalable: { step: cyc(seq('spackL'), 36) },
   chest: { step: cyc(seq('spackL'), 36) },
 };
+
+const LANDED = .92; // share of the beanie's turn after which the traveller himself wears it; see @keyframes beanie
 
 const css = [];
 const HELD = STOPS.find(s => s.id === 'scalable'), SC = HELD.y, HOLD_S = HELD.hold;
@@ -85,9 +87,9 @@ STOPS.forEach(s => {
     const a = HOME.in / T, b = 1 - HOME.out / T, before = steps.filter(k => k[0] < a), after = steps.filter(k => k[0] >= b - 1e-9);
     frames(`pose-${s.id}`, [...before, ...Array.from({ length: 48 }, (_, i) => [a + (b - a) * i / 48, shift('type' + i % 4)]), ...after], 'object-position');
     frames(`film-${s.id}`, Array.from({ length: set.n }, (_, f) => [f < set.before ? at(f) : at(f + 1e-6), frame(f, set.n)]), 'object-position');
-  } else if (heldStop) { // the pose waits, and so does the film, at the middle frame of the stop
-    const mid = shift(pose(set, uMid)[1]);
-    frames(`pose-${s.id}`, [...steps, [q0, mid], [q1, mid]].sort((a, b) => a[0] - b[0]), 'object-position');
+  } else if (heldStop) { // the film waits at the middle frame of the stop; he types on, and wears the beanie once it has settled
+    const typing = Array.from({ length: 56 }, (_, i) => i / 56), on = (s.names + LANDED * (heldStop - s.names)) / heldStop;
+    frames(`pose-${s.id}`, [...steps, ...typing.map((t, i) => [q0 + (q1 - q0) * t, shift(t < on ? 'type' + i % 4 : 'stype' + i % 2 * 3)]), [q0 + (q1 - q0) * on, shift('stype0')], [q1, shift('stype0')]].sort((a, b) => a[0] - b[0]), 'object-position');
     frames(`film-${s.id}`, Array.from({ length: set.n }, (_, f) => [f ? uAt(f) : 0, frame(f, set.n)]), 'object-position');
     css.push(`.set-${s.id} .film{animation-name:film-${s.id};animation-timing-function:step-end}`);
   } else frames(`pose-${s.id}`, steps, 'object-position');
@@ -116,6 +118,9 @@ const rest = i => (HOME.zoom + i * (HOME.rest + HOME.move)) / HOLD, up = i => `t
 frames('projects', [0, 1, 2].flatMap(i => [[rest(i), up(i)], [rest(i) + HOME.rest / HOLD, up(i)]]));
 
 out('avatar.png', sheet().png());
+for (const [n, c] of Object.entries(BEANIE)) out(n + '.png', c.png());
+// the beanie's turn: the rest of the hold. It lands where the seated head is, 58 art pixels into the set and 40 above its floor.
+css.push(`.promo{--from:calc(${SC + HELD.names}*var(--px) + var(--hold));--len:calc(${HOLD_S - HELD.names}*var(--px));--k:${HELD.x};--land-x:58;--land-y:40}`, `#scalable .names{--after:calc(${HELD.names}*var(--px))}`);
 const home = STOPS.find(s => s.id === 'home');
 out('route.css', `/* Written by tools/build-cast.mjs from tools/route.mjs, sets.mjs and avatar.mjs. Do not edit by hand. */
 /* --track-h: length of the track; --pin, --hold: where and for how long it holds; --hold-s: the shorter hold at Scalable, in art pixels.
