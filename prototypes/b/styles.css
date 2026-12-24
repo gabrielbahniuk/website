@@ -274,19 +274,21 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     /* Half a pixel of overlap, so there is no scroll position between two turns. */
     .set, .leg { --range: calc(var(--s0) + var(--begin) - .5px) calc(var(--s0) + var(--end)); }
     .film, .set .cell, .leg .cell, .cell .sheet { animation-timeline: scroll(root); animation-range: var(--range); animation-fill-mode: both; }
-    .film { animation-name: film; animation-timing-function: steps(var(--n), jump-none); }
-    .set-home .film { animation-name: film-home; animation-timing-function: step-end; }
+    .film { animation-name: film, ready; animation-timing-function: steps(var(--n), jump-none), linear; }
+    .set-home .film { animation-name: film-home, ready; animation-timing-function: step-end, linear; }
     /* A swipe on a phone shows new screenfuls faster than they can be painted, and what is not painted yet is missing: that is a flash.
        So every picture is a layer of its own that holds nothing else. Chrome keeps such a layer at the art's own size, a few thousand pixels,
        and the compositor enlarges it. It does so only if the picture covers whole screen pixels, so films and poses are laid out at
-       8 CSS pixels per art pixel (whole at any density) and scaled from there. */
+       2 CSS pixels per art pixel (whole at the usual densities) and scaled from there. Not more: the further a picture is scaled down,
+       the later Chrome starts to paint it. And it paints well ahead only what is moving, so each picture moves a hundredth of a pixel. */
+    .layer { animation: ready linear both; animation-timeline: scroll(root); }
     .layer, .film, .cell .sheet { will-change: transform; }
-    .film, .cell .sheet { width: calc(var(--aw) * 8px); height: calc(var(--ah) * 8px); transform-origin: 0 0; transform: scale(tan(atan2(var(--fig), 8px))); }
+    .film, .cell .sheet { width: calc(var(--aw) * 2px); height: calc(var(--ah) * 2px); transform-origin: 0 0; transform: scale(tan(atan2(var(--fig), 2px))); }
     .film { --aw: var(--sw); --ah: var(--sh); }
     .sheet { --aw: var(--cw); --ah: var(--ch); }
     .set .cell { --dx: 0; animation-name: var(--act), turn; animation-timing-function: linear, step-end; }
     .set-contact .cell { animation-name: var(--act), last; }
-    .cell .sheet { animation-name: var(--pose); animation-timing-function: step-end; }
+    .cell .sheet { animation-name: var(--pose), ready; animation-timing-function: step-end, linear; }
     .logo { animation: wake steps(1) both; animation-timeline: scroll(root); animation-range: calc(var(--s0) + var(--wake)) calc(var(--s0) + var(--wake) + 1px); }
 
     /* The ways between them: a figure on the middle line. art/route.css walks it from floor to floor along the trail. */
@@ -368,6 +370,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     }
   }
 }
+@keyframes ready { to { translate: .01px; } }
 @keyframes film { from { object-position: 0 0; } to { object-position: 0 100%; } }
 /* One traveller at a time: seen from just after the start of a stretch to its end. */
 @keyframes turn { 0%, 100% { opacity: 0; } .01% { opacity: 1; } }
