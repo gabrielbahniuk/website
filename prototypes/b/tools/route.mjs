@@ -2,17 +2,21 @@
 // build-cast.mjs writes the avatar's keyframes from it, so the painted path and the walking figure cannot drift apart.
 export const W = 640, H = 1408, CX = W / 2;
 export const A = -62, B = -10; // the two trail lanes, relative to the middle; every set stands to the right of its lane
-// y: floor of the set. a, b: how far above and below the viewport's middle line the figure stays put while the page moves on.
+// y: floor of the set. a, b: a stop lasts from a above to b below its floor, measured at the viewport's middle line.
+// Between two stops the traveller is on the way. At home the stop is measured in svh instead, around PIN.
 export const STOPS = [
-  { id: 'brazil', y: 120, x: B, a: 72, b: 48 },
-  { id: 'crossing', y: 416, x: A, a: 72, b: 48 },
-  { id: 'tsystems', y: 736, x: B, a: 72, b: 48 },
-  { id: 'home', y: 960, x: A, a: 72, b: 48 },
+  { id: 'brazil', y: 120, x: B, a: 72, b: 60 },
+  { id: 'crossing', y: 416, x: A, a: 88, b: 60 },
+  { id: 'tsystems', y: 736, x: B, a: 88, b: 60 },
+  { id: 'home', y: 960, x: A },
   { id: 'scalable', y: 1184, x: B, a: 88, b: 60 },
-  { id: 'contact', y: 1384, x: A, a: 72, b: H - 1384 },
+  { id: 'contact', y: 1384, x: A, a: 60, b: H - 1384 },
 ];
-// The page holds here while the view zooms into the computer at home: the middle line is PIN art pixels down the track.
+// The page holds while the view zooms into the computer at home: the middle line is then PIN art pixels down the track.
 export const PIN = 940;
+// The stop at home, in svh, so its shares never change: come in, zoom, rest on each project and move to the next, zoom, leave.
+export const HOME = { in: 18, zoom: 50, rest: 28, move: 44, out: 18 };
+export const HOLD = 2 * HOME.zoom + 3 * HOME.rest + 2 * HOME.move;
 // Bends between stops: the path keeps to its lane beside a card, and is back in lane before the next set begins.
 export const LEGS = STOPS.slice(0, -1).map((s, i) => {
   const n = STOPS[i + 1];

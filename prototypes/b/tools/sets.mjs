@@ -108,7 +108,7 @@ const keyboard = (c, x) => { ob(c, q => q.r(x, 81, 14, 2, '#c3ccdd')); for (let 
 function tsystems(i) {
   const c = new Px(SW, SH);
   // the plane that brought him leaves over the roof
-  if (i < 4) { const p = prop(q => plane(q, { pilot: false, prop: i % 2, up: i > 1, tilt: i > 1 ? -.2 : 0 }), 80, 72); c.put(p, TX + [0, 34, 82, 140][i] - 40, FY - 66 - [0, 6, 34, 58][i]); }
+  if (i > 0 && i < 4) { const p = prop(q => plane(q, { pilot: false, prop: i % 2, up: i > 1, tilt: i > 1 ? -.2 : 0 }), 80, 72); c.put(p, TX + [0, 8, 44, 120][i] - 40, FY - 66 - [0, 0, 14, 50][i]); }
   // snow outside, and the office
   ob(c, q => { for (let x = 2; x < 212; x++) { const d = 7 + noise(x >> 2, 3) % 3 - (x < 8 || x > 206 ? 3 : 0); q.r(x, FY, 1, d + 4, '#8f9fc0').r(x, FY, 1, d, '#f6fbff').r(x, FY + d - 2, 1, 2, '#c9dcf0'); } });
   room(c, 44, 12, 168, '#eef4f6', '#d5e2ea', '#d9b98c', '#a9bccb');
@@ -217,7 +217,7 @@ function contact(i) {
 export const SETS = {
   brazil: { n: 12, draw: brazil, still: 7, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
-  tsystems: { n: 14, draw: tsystems, still: 6, names: [3, 9.6], play: [[0, 0, 'plane0'], [.6, 0, 'hop'], [1, 0, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  tsystems: { n: 14, draw: tsystems, still: 6, names: [3, 9.6], play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
   scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, names: [3.3, 17], play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [17, 58, 'sit-down'], [17.4, 56, 'haltn'], [17.8, 56, 'packL'], [20, 0, 'packL0']] },
   contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'pack'], [3, 18, 'wave'], [8, 18, 'wave']] },
