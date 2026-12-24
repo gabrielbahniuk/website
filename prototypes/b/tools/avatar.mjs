@@ -107,6 +107,7 @@ for (let i = 0; i < 4; i++) def('bike' + i, c => {
   const q = new Px(CW, CH); bike(q, i * Math.PI / 12 * 2); c.put(q);
   body(c, { hip, lean: 6, th: 13, pack: true, legs: [lg(-1), lg(1)], arms: [[[6, 5], [14, 7]], [[7, 6], [15, 8]]], head: [1, 0], hat: (c, X, Y) => c.r(X, Y + 3, 19, 3, 't').r(X + 1, Y, 17, 3, 't').r(X + 3, Y - 2, 13, 2, 't').r(X, Y + 5, 20, 1, 'T').r(X + 5, Y, 2, 4, 'T').r(X + 11, Y, 2, 4, 'T') });
 });
-export const NAMES = Object.keys(frames), COLS = 8, ROWS = Math.ceil(NAMES.length / COLS), FRAMES = frames, PAL = C, INK = O;
-export function sheet() { const s = new Px(COLS * CW, ROWS * CH); NAMES.forEach((n, i) => s.put(frames[n], (i % COLS) * CW, Math.floor(i / COLS) * CH)); return s; }
+export const NAMES = Object.keys(frames), FRAMES = frames, PAL = C, INK = O;
+/** All poses, one below the other, like the frames of a film. */
+export function sheet() { const s = new Px(CW, NAMES.length * CH); NAMES.forEach((n, i) => s.put(frames[n], 0, i * CH)); return s; }
 export function prop(f, w = CW, h = CH) { const c = new Px(w, h); f(c); c.outline(O); c.d = c.d.map(k => k && k[0] !== '#' ? C[k] : k); return c; }

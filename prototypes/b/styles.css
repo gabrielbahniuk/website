@@ -78,11 +78,14 @@ svg, img { display: block; }
 @media (max-width: 26rem) { .site-header { gap: 0 min(.4rem, 2vw); padding-inline: min(.75rem, 3.75vw); } .site-header nav { gap: min(.6rem, 3vw); } }
 
 /* ---------- painted layers ---------- */
-.layer { position: absolute; left: 50%; top: calc((var(--y, 0) - var(--y0, 0)) * var(--px)); width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); margin-left: calc(var(--w) * var(--px) / -2); }
+.layer { position: absolute; left: 50%; top: calc((var(--y, 0) - var(--y0, 0)) * var(--px)); width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); margin-left: calc(var(--w) * var(--px) / -2);
+  object-fit: cover; object-position: 0 var(--night); image-rendering: pixelated; }
 .sky, .scene-a, .scene-b, .meadow, .slope { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
-/* One cell of the traveller's sprite sheet; its zero point is between the feet. */
+/* The traveller, one pose at a time; the zero point is between the feet. */
 .cell { position: absolute; left: calc(var(--gx) * var(--fig) * -1); top: calc(var(--gy) * var(--fig) * -1); transform-origin: calc(var(--gx) * var(--fig)) calc(var(--gy) * var(--fig)); width: calc(var(--cw) * var(--fig)); height: calc(var(--ch) * var(--fig)); overflow: clip; }
-.sheet { display: block; width: calc(var(--cols) * var(--cw) * var(--fig)); max-width: none; height: calc(var(--rows) * var(--ch) * var(--fig)); image-rendering: pixelated; }
+/* Films and poses are strips, one frame below the other. The box is as large as one frame and object-position picks it, so the browser
+   never has to draw, keep or fetch the frames that do not show. */
+.film, .sheet { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; image-rendering: pixelated; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; height: var(--hero-h); padding: clamp(1.25rem, 12svh - 2.75rem, 7rem) max(var(--pad), 50% - 38rem) 0; }
@@ -107,8 +110,8 @@ svg, img { display: block; }
   .stars { display: none; }
 }
 .ridge { top: auto; }
-.ridge-far { bottom: calc(66 * var(--px)); }
-.ridge-mid { bottom: calc(40 * var(--px)); }
+.ridge-far { bottom: calc(60 * var(--px)); }
+.ridge-mid { bottom: calc(34 * var(--px)); }
 .ridge-near { bottom: 0; }
 /* The first metres of the trail, over the crest and out through the bottom of the hero. */
 .path { position: absolute; bottom: 0; left: calc(var(--trail-x) + var(--x1) * var(--sway)); width: calc(9 * var(--px)); height: calc(55 * var(--px)); translate: -50%; background: var(--path); border-inline: var(--px) solid var(--pathE);
@@ -155,15 +158,15 @@ svg, img { display: block; }
 .trail { left: var(--trail-x); }
 .trail.small { --tw: calc(24 * min(var(--px), .9375vw)); width: var(--tw); margin-left: calc(var(--tw) / -2); }
 .trail:not(.small) { display: none; }
-/* A set: a strip of frames behind a window, standing on the trail at --y with its way in at --k. */
+/* A set: a picture standing on the trail at --y with its way in at --k. */
 .set { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) - var(--tx) * var(--fig)); top: calc((var(--y) - var(--y0, 0)) * var(--px) - var(--fy) * var(--fig)); width: calc(var(--sw) * var(--fig)); height: calc(var(--sh) * var(--fig)); overflow: clip; pointer-events: none; }
 /* The filter stays off the film itself: a composited picture with its own filter is drawn again at full size for every frame. */
 .window { display: block; position: relative; width: 100%; height: 100%; filter: var(--set-dim); }
 .set-scalable .window { filter: none; } /* a night scene already, and the logo keeps its colours */
-.film { width: 100%; height: calc(var(--n) * 100%); max-width: none; image-rendering: pixelated; transform: translateY(calc(var(--f) / var(--n) * -100%)); }
+.film { object-position: var(--film); }
 .set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(14 * var(--fig)); height: calc(14 * var(--fig)); }
 .set .cell { left: calc((var(--tx) + var(--dx) - var(--gx)) * var(--fig)); top: calc((var(--fy) - var(--gy)) * var(--fig)); }
-.set .sheet { transform: translate(calc(var(--c) / var(--cols) * -100%), calc(var(--r) / var(--rows) * -100%)); }
+.set .sheet { object-position: var(--still); }
 /* The cards */
 .stops { z-index: 1; }
 #brazil { grid-row: 2; }
@@ -181,7 +184,6 @@ svg, img { display: block; }
 .stop details a { display: inline-block; padding-block: .5rem; }
 /* Without the journey the monitor's wrappers step aside: the room stands on the trail and the projects are a list. */
 .zoom, .stage, .room, .glass { display: contents; }
-.under { display: none; }
 /* The projects: one link each, all of it clickable. */
 .projects { display: grid; gap: 2rem; padding: 2.5rem max(var(--pad), 50% - 38rem); background: var(--gA2); }
 .projects a { display: block; height: 100%; color: var(--ink); text-decoration: none; }
@@ -225,7 +227,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 .slope .far { top: calc(-46 * var(--px)); }
 .slope .mid { top: calc(-22 * var(--px)); }
 .rider { position: absolute; top: calc(150 * var(--px)); right: max(12%, 50% - 30rem); }
-.rider .sheet { transform: translate(-50%, calc(-6 / var(--rows) * 100%)); }
+.rider .sheet { object-position: var(--rider); }
 @media (max-width: 63.99rem) { .rider { top: calc(58 * var(--px)); right: 16%; } }
 .case-top .board { position: relative; max-width: 44rem; padding: 1.5rem 1.25rem; }
 @media (min-width: 40rem) { .case-top .board { padding: 2.25rem; } }
@@ -279,7 +281,8 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
    - In a stop the traveller is a child of the picture. Scrolling moves both as one; only frames and steps inside the picture change.
    - Between two stops a .leg walks them along the trail. Stops and legs take turns: each shows only from its --begin to its --end.
    - The zoom is one sticky stage with one transformed .room: walls, desk, traveller, monitor and the projects on its glass.
-   Every property has one animation per element, and only transform and opacity move, so the compositor can run all of it. */
+   Every property has one animation per element. All that moves or fades does it by transform and opacity, on the compositor. Which frame
+   shows is object-position in a box of one frame: at worst it changes a moment late, but a picture is never missing. */
 .legs { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) and (min-width: 15.01rem) and (min-height: 26rem) {
   @supports (animation-timeline: scroll()) and (animation-range: 0px 100%) {
@@ -319,9 +322,14 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .film, .set .cell, .leg .cell, .cell .sheet { animation-timeline: scroll(root); animation-range: var(--range); animation-fill-mode: both; }
     .film { animation-name: film; animation-timing-function: steps(var(--n), jump-none); }
     .set-home .film { animation-name: film-home; animation-timing-function: step-end; }
-    /* Chrome keeps only the parts of a film near the view, and in a fast swipe or a zoom the next frame can come late. This still
-       of the room is small enough to be kept whole, so its walls are there all the same. */
-    .under { display: block; position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; will-change: transform; }
+    /* A swipe on a phone shows new screenfuls faster than they can be painted, and what is not painted yet is missing: that is a flash.
+       So every picture is a layer of its own that holds nothing else. Chrome keeps such a layer at the art's own size, a few thousand pixels,
+       and the compositor enlarges it. It does so only if the picture covers whole screen pixels, so films and poses are laid out at
+       8 CSS pixels per art pixel (whole at any density) and scaled from there. */
+    .layer, .film, .cell .sheet { will-change: transform; }
+    .film, .cell .sheet { width: calc(var(--aw) * 8px); height: calc(var(--ah) * 8px); transform-origin: 0 0; transform: scale(tan(atan2(var(--fig), 8px))); }
+    .film { --aw: var(--sw); --ah: var(--sh); }
+    .sheet { --aw: var(--cw); --ah: var(--ch); }
     .set .cell { --dx: 0; animation-name: var(--act), turn; animation-timing-function: linear, step-end; }
     .set-contact .cell { animation-name: var(--act), last; }
     .cell .sheet { animation-name: var(--pose); animation-timing-function: step-end; }
@@ -385,7 +393,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     }
   }
 }
-@keyframes film { from { transform: none; } to { transform: translateY(calc((1 - var(--n)) * var(--sh) * var(--fig))); } }
+@keyframes film { from { object-position: 0 0; } to { object-position: 0 100%; } }
 /* One traveller at a time: seen from just after the start of a stretch to its end. */
 @keyframes turn { 0%, 100% { opacity: 0; } .01% { opacity: 1; } }
 @keyframes last { 0% { opacity: 0; } .01%, 100% { opacity: 1; } }

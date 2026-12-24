@@ -1,11 +1,15 @@
-// Draws the landscape on a pixel grid and writes ../art/scene.svg.
-// Dev-only: the pages ship the SVG, not this script. Run: node tools/build-scene.mjs
-// Every fill is a CSS custom property, so one drawing serves the day and night themes.
-import { writeFileSync } from 'node:fs';
+// Draws the landscape on a pixel grid and writes one picture per layer: ../art/scene-*.png.
+// Dev-only: the pages ship the pictures, not this script. Run: node tools/build-scene.mjs
+// Every pixel is a colour name from ../tokens.css. A picture holds the drawing twice, by day above and by night below,
+// and styles.css shows one half: the theme button needs no script or second download for it.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { Px } from './pixels.mjs';
 import { W, H, CX, A, B, STOPS, trailX } from './route.mjs';
 
 /* The Alps are painted in their own coordinates; index.html places them BRAZIL_UP / ALPS_UP pixels higher. */
 const ROW = 176, BRAZIL_UP = 36, ALPS_UP = 206;
+/* The picture comes in two parts, see index.html. The second one starts here. */
+const SPLIT = 1064;
 let up = BRAZIL_UP;
 
 /* ---------- pixel canvas ---------- */
@@ -23,42 +27,19 @@ class Canvas {
   art(x, y, rows, key) { rows.forEach((r, j) => [...r].forEach((ch, i) => key[ch] && this.set(x + i, y + j, key[ch]))); }
 }
 
-/* One path per colour. The most common colour covers the whole silhouette and the rest sit on top. */
-function toSymbol(id, cv) {
-  const { w, h, p } = cv, count = {};
-  for (const c of p) if (c) count[c] = (count[c] || 0) + 1;
-  const order = Object.keys(count).sort((a, b) => count[b] - count[a]);
-  const rank = Object.fromEntries(order.map((c, i) => [c, i]));
-  const lvl = Int16Array.from(p, c => (c ? rank[c] : -1));
-  const paths = order.map((c, k) => {
-    const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h && (k ? lvl[y * w + x] === k : lvl[y * w + x] >= 0);
-    const S = w + 1, out = new Map();
-    const add = (x, y, d) => { const key = y * S + x; out.has(key) ? out.get(key).push(d) : out.set(key, [d]); };
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y)) {
-      if (!inside(x, y - 1)) add(x, y, 0);
-      if (!inside(x + 1, y)) add(x + 1, y, 1);
-      if (!inside(x, y + 1)) add(x + 1, y + 1, 2);
-      if (!inside(x - 1, y)) add(x, y + 1, 3);
-    }
-    let d = '', px = 0, py = 0;
-    const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
-    for (const key of [...out.keys()].sort((a, b) => a - b)) while (out.get(key)?.length) {
-      const sx = key % S, sy = (key - sx) / S; let x = sx, y = sy, dir = out.get(key).pop(), run = 0;
-      d += `m${sx - px} ${sy - py}`.replace(' -', '-');
-      for (;;) {
-        x += DX[dir]; y += DY[dir]; run++;
-        const opts = out.get(y * S + x);
-        if (x === sx && y === sy && !opts?.length) break;
-        if (!opts?.length) break;
-        let n = opts.indexOf((dir + 1) % 4); if (n < 0) n = opts.indexOf(dir); if (n < 0) n = 0;
-        const nd = opts.splice(n, 1)[0];
-        if (nd !== dir) { d += (dir % 2 ? 'v' : 'h') + run * (dir < 2 ? 1 : -1); run = 0; dir = nd; }
-      }
-      d += 'z'; px = sx; py = sy;
-    }
-    return `<path style="fill:var(--${c})" d="${d}"/>`;
-  });
-  return `<symbol id="${id}" viewBox="0 0 ${w} ${h}">${paths.join('')}</symbol>`;
+/* ---------- pictures ---------- */
+const tokens = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8');
+const palette = selector => Object.fromEntries([...tokens.slice(tokens.indexOf(`\n${selector} {`)).split('}')[0].matchAll(/--([\w-]+): (#\w{6})/g)].map(m => [m[1], m[2]]));
+const THEMES = [palette(':root'), palette(':root[data-theme="dark"]')];
+/* A wide layer gets empty rows below, up to a multiple of 8. It then covers whole screen pixels on every phone, and only such a picture
+   does Chrome keep at its own size and enlarge while drawing (see "the journey" in styles.css). */
+function picture(id, cv, x0 = 0, y0 = 0, w = cv.w, rows = cv.h) {
+  const h = w === W ? Math.ceil(rows / 8) * 8 : rows;
+  const px = new Px(w, h * 2);
+  THEMES.forEach((t, n) => { for (let y = 0; y < rows; y++) for (let x = 0; x < w; x++) { const c = cv.get(x0 + x, y0 + y); if (c && t[c]) px.set(x, n * h + y, t[c]); } });
+  const png = px.png();
+  writeFileSync(new URL(`../art/scene-${id}.png`, import.meta.url), png);
+  console.log(id, `${w}x${h}`, (png.length / 1024).toFixed(1) + 'K');
 }
 
 /* ---------- terrain ---------- */
@@ -195,7 +176,8 @@ function drawTrail(id, w, scale, shift = 0) {
   for (const [x, y] of pts) if (zone(y) === 'snow') disc(x, y, 1, 'snow');
   let next = 6;
   for (const [x, y, len] of pts) if (len >= next) { next += 9; if (zone(y) !== 'fly') cv.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2, zone(y) === 'snow' ? 'snowD' : 'pathE'); }
-  return toSymbol(id, cv);
+  picture(id, cv);
+  picture(`${id}-end`, cv, 0, SPLIT, w, H - SPLIT);
 }
 const clearOfTrail = (x, y, m = 16) => Math.abs(x - CX - trailX(y - up)) > m;
 
@@ -246,7 +228,7 @@ function brazil() {
   scatter(60, 474, 488, (x, y) => cv.set(x, y, 'sandD'), 6);
   scatter(17, 454, 484, (x, y, i) => palm(cv, x, y, rint(17, 28), i % 2 ? 1 : -1), 22);
   for (const [x, y] of [[236, 487], [262, 490], [410, 488]]) { cv.rect(x, y - 6, 1, 7, 'timber'); for (let j = 0; j < 4; j++) for (let i = -2 - j * 2; i <= 2 + j * 2; i++) cv.set(x + i, y - 10 + j, Math.abs(i + 20) % 4 < 2 ? 'roof' : 'cloud'); }
-  return toSymbol('brazil', cv);
+  picture('brazil', cv);
 }
 
 /* ---------- 2. Atlantic ---------- */
@@ -267,7 +249,7 @@ function ocean() {
   // whale
   cv.art(404, 168, ['.......b..b..b......', '........b.b.b.......', '.........bbb........', '....................', '......dddddddd......', '...dddddddddddddd...', '.dddddddddddddddddd.', 'dddddddddddddddddddd'], { b: 'foam', d: 'whale' }); cv.rect(398, 176, 33, 1, 'foam'); cv.rect(404, 178, 20, 1, 'sea1');
   cv.art(448, 167, ['dd...dd', 'dddddd.', '..ddd..', '...dd..', '...dd..'], { d: 'whale' }); cv.rect(444, 172, 14, 1, 'foam');
-  return toSymbol('ocean', cv);
+  picture('ocean', cv);
 }
 /* The cloud deck that hides the join between the Atlantic and the Alps. */
 function clouds() {
@@ -279,7 +261,7 @@ function clouds() {
   bank(back, row(82, 3, 58, 1.7, 0.5)); bank(back, row(104, 6, 66, 1.4, 0.6));
   bank(front, row(56, 24, 118, 1.3, 1));
   for (const [x, y, s] of [[70, 40, 1.4], [250, 92, 0.9], [392, 34, 1.1], [560, 120, 1.7], [120, 160, 1], [430, 172, 1.3]]) cloud(wisps, x, y, s);
-  return [toSymbol('clouds-back', back), toSymbol('clouds-front', front), toSymbol('clouds-wisps', wisps)];
+  picture('clouds-back', back); picture('clouds-front', front); picture('clouds-wisps', wisps);
 }
 
 /* ---------- 3. Alps: far massif, summit, snow, pines, meadow, town ---------- */
@@ -299,7 +281,7 @@ function alpsBack() {
   const a = jag(30, 38), b = jag(26, 47);
   for (let x = 0; x < W; x++) { const y0 = Math.round(66 + a(x)); for (let y = Math.max(0, y0); y < h; y++) far.set(x, y, y - y0 < 12 + 5 * Math.sin(x / 4) ? 'farL' : 'far'); }
   snowyRidge(mid, x => 92 + b(x) - 26 * Math.exp(-(((x - 190) / 60) ** 2)) - 34 * Math.exp(-(((x - 480) / 44) ** 2)), h, 92, jag(12, 9));
-  return [toSymbol('alps-far', far), toSymbol('alps-mid', mid)];
+  picture('alps-far', far); picture('alps-mid', mid);
 }
 function alps() {
   up = ALPS_UP;
@@ -345,12 +327,13 @@ function alps() {
   scatter(16, 1550, 1574, (x, y) => tree(cv, x, Y(y), rint(4, 5), LEAF), 20);
   // hand over to the flat colour the page continues with
   for (let x = 0; x < W; x++) for (let y = 1544; y < H + up; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1562 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
-  return toSymbol('alps', cv);
+  picture('alps', cv);
+  picture('alps-end', cv, 0, SPLIT + ALPS_UP - ALP0, W, H - SPLIT);
 }
 
 /* ---------- 4. hero ---------- */
 function hero() {
-  const out = [], mk = (id, h, fn) => { const cv = new Canvas(W, h); fn(cv); out.push(toSymbol(id, cv)); };
+  const mk = (id, h, fn, ...crop) => { const cv = new Canvas(W, h); fn(cv); picture(id, cv, ...crop); };
   mk('hero-far', 90, cv => { const f = wave(1, 16, 44); ridge(cv, x => 34 + f(x), 90, { lit: 'h1L', body: 'h1', shade: 'h1L' }, 70); });
   mk('hero-mid', 90, cv => { const f = wave(4, 15, 54); ridge(cv, x => 32 + f(x), 90, { lit: 'h2L', body: 'h2', shade: 'h2L' }, 60); });
   mk('hero-near', 96, cv => {
@@ -366,14 +349,11 @@ function hero() {
     for (let g = 0; g < 900 && spots.length < 34; g++) { const x = rint(6, W - 6), y = rint(24, 176); if (Math.abs(x - (CX + B)) > 22 && spots.every(([a, b]) => Math.abs(a - x) > 18 || Math.abs(b - y) > 12)) spots.push([x, y]); }
     spots.sort((a, b) => a[1] - b[1]).forEach(([x, y], i) => tree(cv, x, y, rint(5, 10), i % 6 === 0 ? IPE : i % 13 === 4 ? PINK : LEAF));
   });
-  mk('sun', 48, cv => { for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 23.5, y - 23.5); if (d < 17) cv.set(x, y, x + y < 40 && d < 14 ? 'sunL' : 'sun'); else if (d < 22 && (x + y) % 2) cv.set(x, y, 'sunH'); } });
-  mk('cloud-a', 40, cv => cloud(cv, 40, 24, 1)); mk('cloud-b', 40, cv => cloud(cv, 50, 22, 1.35));
+  mk('sun', 48, cv => { for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 23.5, y - 23.5); if (d < 17) cv.set(x, y, x + y < 40 && d < 14 ? 'sunL' : 'sun'); else if (d < 22 && (x + y) % 2) cv.set(x, y, 'sunH'); } }, 0, 0, 48, 48);
+  mk('cloud-a', 40, cv => cloud(cv, 40, 24, 1), 8, 6, 64, 30); mk('cloud-b', 40, cv => cloud(cv, 50, 22, 1.35), 6, 0, 88, 36);
   mk('stars', 200, cv => { for (let i = 0; i < 150; i++) { const x = rint(0, W), y = rint(0, 199); cv.set(x, y, 'star'); if (i % 9 === 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) cv.set(x + a, y + b, 'star'); } });
-  return out;
 }
-const crop = (s, id, x, y, w, h) => s.replace(new RegExp(`id="${id}" viewBox="[^"]*"`), `id="${id}" viewBox="${x} ${y} ${w} ${h}"`);
 
-let art = [...hero(), brazil(), ocean(), ...clouds(), ...alpsBack(), alps(), drawTrail('trail', 140, 1), drawTrail('trail-s', 24, 8 / 3 / (B - A))].join('\n');
-art = crop(crop(crop(art, 'sun', 0, 0, 48, 48), 'cloud-a', 8, 6, 64, 30), 'cloud-b', 6, 0, 88, 36);
-writeFileSync(new URL('../art/scene.svg', import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">\n${art}\n</svg>\n`);
-for (const l of art.split('\n')) console.log(l.match(/id="([^"]+)/)[1], (l.length / 1024).toFixed(1) + 'K');
+// The random numbers run through all of it, so this order is part of the drawing.
+hero(); brazil(); ocean(); clouds(); alpsBack(); alps();
+drawTrail('trail', 140, 1); drawTrail('trail-s', 24, 8 / 3 / (B - A));

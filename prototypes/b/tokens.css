@@ -1,6 +1,7 @@
-/* Day and night are two palettes for one drawing: art/scene.svg only uses these variables. */
+/* Day and night are two palettes for one drawing. tools/build-scene.mjs paints each art/scene-*.png with both, the day half above the
+   night half; --night picks the half. Run it again after a change here. */
 :root {
-  color-scheme: light;
+  color-scheme: light; --night: 0%;
   --sky1: #3fa7b5; --sky2: #6fc0bb; --sky3: #a9d6b8; --sky4: #f3dfa4; --sky5: #ffc98a;
   --alpsky1: #ffd9a0; --alpsky2: #cfe6e6; --alpsky3: #9fd3e6;
   --ink: #1c2142; --surface: #fffdf5; --surface-2: #f3ecd6;
@@ -32,7 +33,7 @@
 
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="light"]) {
-  color-scheme: dark;
+  color-scheme: dark; --night: 100%;
   --sky1: #10143a; --sky2: #1a1c4c; --sky3: #2b2a63; --sky4: #432f70; --sky5: #5e3d7c;
   --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
   --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;
@@ -63,7 +64,7 @@
 }
 }
 :root[data-theme="dark"] {
-  color-scheme: dark;
+  color-scheme: dark; --night: 100%;
   --sky1: #10143a; --sky2: #1a1c4c; --sky3: #2b2a63; --sky4: #432f70; --sky5: #5e3d7c;
   --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
   --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;

@@ -43,7 +43,7 @@ const url = `http://127.0.0.1:${server.address().port}/`;
 
 async function chrome(w, h, dpr) {
   const dir = mkdtempSync(join(tmpdir(), 'check-motion-'));
-  const child = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', `--window-size=${w},${h}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const child = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', '--force-color-profile=srgb', `--force-device-scale-factor=${dpr}`, `--window-size=${w},${h}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const ws = new WebSocket(await new Promise((ok, no) => { let s = ''; child.stderr.on('data', d => { const m = (s += d).match(/ws:\/\/\S+/); if (m) ok(m[0]); }); child.on('exit', () => no(new Error('Chrome did not start: ' + s))); }));
   await new Promise(r => ws.onopen = r);
   let id = 0, session; const wait = new Map(), on = {};
@@ -51,7 +51,7 @@ async function chrome(w, h, dpr) {
   const cdp = (method, params = {}) => new Promise((ok, no) => { wait.set(++id, [ok, no]); ws.send(JSON.stringify({ id, method, params, sessionId: session })); });
   const { targetId } = await cdp('Target.createTarget', { url: 'about:blank' });
   session = (await cdp('Target.attachToTarget', { targetId, flatten: true })).sessionId;
-  const size = height => cdp('Emulation.setDeviceMetricsOverride', { width: w, height, deviceScaleFactor: dpr, mobile: true, screenWidth: w, screenHeight: h });
+  const size = height => cdp('Emulation.setDeviceMetricsOverride', { width: w, height, deviceScaleFactor: 0, mobile: true, screenWidth: w, screenHeight: h });
   await size(h);
   await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
@@ -258,7 +258,10 @@ const gap = (a, b) => a.length === 1 && b.length === 1 ? Math.hypot(a[0][0] - b[
 // one thread per phone, so that reading one phone's pixels never holds up another one's thumb
 if (!isMainThread) { parentPort.postMessage(await phone(workerData)); server.close(); process.exit(); }
 server.close();
-const results = await Promise.all(PHONES.map(p => new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: p, argv: process.argv.slice(2) }).once('message', ok).once('error', no))));
+// two at a time, so they do not slow each other down
+const results = [], queue = PHONES.filter(p => !arg('--only') || arg('--only').split(',').includes(String(p[0]))).entries();
+const next = async () => { for (const [i, p] of queue) results[i] = await new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: p, argv: process.argv.slice(2) }).once('message', ok).once('error', no)); };
+await Promise.all([next(), next()]);
 // per pass: the worst value, and in brackets how many frames are over the limit
 const worst = l => l.length ? Math.max(...l.map(Math.abs)).toFixed(1) : '–';
 let fail = false;
