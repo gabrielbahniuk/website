@@ -70,7 +70,7 @@
 }</code></pre>
         <pre><code><b>.hero h1</b> {
   grid-column: <span class="s">1 / -1</span><span class="m">1 / span 5</span><span class="l">1 / span 8</span>;
-  font-size: <span class="s">clamp(3.25rem, 19.5cqi, 10.25rem)</span><span class="m">12.1cqi</span><span class="l">min(12.9cqi, 10.7rem)</span>;
+  font-size: <span class="s">min(19.5cqi, 21.8cqi - 0.45rem, 10.25rem)</span><span class="m">12.1cqi</span><span class="l">min(12.9cqi, 10.7rem)</span>;
 }</code></pre>
       </div>
       </div>
@@ -231,7 +231,7 @@
       <p class="elsewhere"><a class="action" href="https://www.linkedin.com/in/gabriel-dias-bahniuk/">LinkedIn</a> <a class="action" href="https://github.com/gabrielbahniuk">GitHub</a> <span><span class="todo">[TODO: CV as PDF]</span></span></p>
       <div class="spec wide">
         <p>Tokens in use right now, with contrast against --paper</p>
-        <ul class="palette"><li><i style="--c: var(--paper)"></i>--paper #06193f</li><li><i style="--c: var(--ink)"></i>--ink #dff2ff 15.0:1</li><li><i style="--c: var(--muted)"></i>--muted #a3c6e8 9.7:1</li><li><i style="--c: var(--accent)"></i>--accent #6fdcff 11.0:1</li><li><i style="--c: var(--visited)"></i>--visited #d9bcff 10.3:1</li><li><i style="--c: var(--control)"></i>--control #7fb0de 7.5:1</li><li><i style="--c: var(--line)"></i>--line #3a70ad 3.4:1</li><li><i style="--c: var(--focus)"></i>--focus #ffffff 17.2:1</li></ul>
+        <ul class="palette"><li><i style="--c: var(--paper)"></i>--paper #06193f</li><li><i style="--c: var(--ink)"></i>--ink #dff2ff 15.0:1</li><li><i style="--c: var(--muted)"></i>--muted #a3c6e8 9.7:1</li><li><i style="--c: var(--accent)"></i>--accent #6fdcff 11.0:1</li><li><i style="--c: var(--visited)"></i>--visited #d9bcff 10.3:1</li><li><i style="--c: var(--control)"></i>--control #7fb0de 7.5:1</li><li><i style="--c: var(--line)"></i>--line #386da7 3.2:1</li><li><i style="--c: var(--focus)"></i>--focus #ffffff 17.2:1</li></ul>
         <pre class="from-l"><code><b>:focus-visible</b> {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
