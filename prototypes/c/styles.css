@@ -116,11 +116,13 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 800; text-wrap: balance; }
 /* The one unprompted movement: the paper advances a few lines, like a printer feed */
 @media (prefers-reduced-motion: no-preference) {
   .feed { animation: feed .6s steps(6) both; }
+  /* Arriving at a fragment: the sheet is already in place, or the browser scrolls to a moving target */
+  :root:has(:target) .feed { animation-duration: 0s; }
   @keyframes feed { from { transform: translateY(calc(var(--u) * -6)); clip-path: inset(calc(var(--u) * 6) 0 0); } to { transform: none; clip-path: inset(0); } }
 }
 
 /* ---------- Position ---------- */
-.name { font-size: clamp(2.9rem, 15.5cqi, 6.9rem); font-weight: 900; line-height: calc(var(--u) * 2); letter-spacing: -.035em; margin-left: -.04em; }
+.name { font-size: clamp(min(2.9rem, 18.1cqi), 15.5cqi, 6.9rem); font-weight: 900; line-height: calc(var(--u) * 2); letter-spacing: -.035em; margin-left: -.04em; }
 .holder { container-type: inline-size; }
 .role { font: 600 1.25rem/var(--u) var(--serif); margin-top: calc(var(--u) / 2); padding-bottom: calc(var(--u) / 2); }
 .contact { display: grid; gap: 0; }
@@ -150,7 +152,7 @@ dt { color: var(--form); font-weight: 600; }
 
 /* ---------- Section heads ---------- */
 .head { margin-bottom: calc(var(--u) * 1.5); }
-.head h2 { font-size: clamp(2rem, 8vw, 3rem); line-height: calc(var(--u) * 2); letter-spacing: -.02em; }
+.head h2 { font-size: clamp(min(2rem, 10vw), 8vw, 3rem); line-height: calc(var(--u) * 2); letter-spacing: -.02em; }
 .head p { max-width: 38rem; margin-top: calc(var(--u) / 2); }
 
 /* ---------- Movements ---------- */
@@ -217,6 +219,10 @@ details[open] .sign::after { rotate: 0deg; }
 /* The switch must wait until the fold has finished, or the anchor is dropped midway */
 .holdings li { transition: overflow-anchor 1s allow-discrete; }
 
+/* The fragment is the record, inside the entry so that links open it; show its heading too */
+.record { scroll-margin-top: calc(var(--u) * 7); }
+@media (min-width: 40rem) { .record { scroll-margin-top: calc(var(--u) * 5); } }
+
 /* The stamp */
 .stamp {
   justify-self: center; align-self: center; width: max-content; max-width: 100%;
@@ -226,7 +232,7 @@ details[open] .sign::after { rotate: 0deg; }
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='160'%3E%3Cfilter id='a' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.2'/%3E%3C/filter%3E%3Crect width='260' height='160' filter='url(%23a)'/%3E%3C/svg%3E");
   -webkit-mask: var(--grain); mask: var(--grain);
 }
-.stamp b { display: block; white-space: nowrap; font: 900 clamp(1.3rem, 6.5vw, 1.75rem)/2rem var(--serif); letter-spacing: -.01em; }
+.stamp b { display: block; white-space: nowrap; font: 900 clamp(min(1.3rem, 6.5vw), 6.5vw, 1.75rem)/2rem var(--serif); letter-spacing: -.01em; }
 
 @media (prefers-reduced-motion: no-preference) {
   details[open] .stamp, .stamp.landed { animation: stamp .42s .16s cubic-bezier(.5, 0, .9, .4) backwards; }
@@ -243,6 +249,9 @@ details[open] .sign::after { rotate: 0deg; }
     :root { interpolate-size: allow-keywords; }
     .holdings details::details-content { block-size: 0; overflow: clip; transition: block-size .38s cubic-bezier(.2, .75, .2, 1), content-visibility .38s allow-discrete; }
     .holdings details[open]::details-content { block-size: auto; }
+    /* Followed a link to an entry: open it at full height at once, so the scroll lands on it.
+       Once another entry is pressed the target is closed again and folding is animated. */
+    .holdings:has(details[open] > .record:target) details::details-content { transition: none; }
   }
 }
 /* Reduced motion: nothing travels; the ink just comes up on the paper */
@@ -266,16 +275,16 @@ details[open] .sign::after { rotate: 0deg; }
   padding: calc(var(--u) * 2) calc(var(--strip) + var(--pad));
   border-top: 2px dashed var(--slip-ink);
 }
-.slip h2 { font-size: clamp(2rem, 8vw, 3rem); line-height: calc(var(--u) * 2); letter-spacing: -.02em; }
+.slip h2 { font-size: clamp(min(2rem, 10vw), 8vw, 3rem); line-height: calc(var(--u) * 2); letter-spacing: -.02em; }
 .slip h2 + p { margin-top: calc(var(--u) / 2); }
 .slip dt { color: inherit; margin-top: var(--u); }
 .slip dd { color: var(--ink); }
 .slip .field { background: var(--cell); padding: calc(var(--u) / 2) .75rem; font-weight: 600; }
 .comb {
-  --cell-w: min(1.25rem, calc((100vw - 2 * (var(--strip) + var(--pad))) / 12));
-  display: block; width: calc(var(--cell-w) * 12 + 1px); color: var(--ink); text-decoration: none;
+  /* Two rows on a phone, broken after the @: 18 cells hold the whole domain */
+  --cell-w: min(1.25rem, calc((100vw - 2 * (var(--strip) + var(--pad)) - 1px) / 18));
+  display: block; width: calc(var(--cell-w) * 18 + 1px); color: var(--ink); text-decoration: none;
   font: 600 1.125rem/calc(var(--u) * 2) var(--mono); letter-spacing: calc(var(--cell-w) - 1ch);
-  word-break: break-all;
   background: repeating-linear-gradient(90deg, var(--slip-ink) 0 1px, transparent 1px var(--cell-w)), linear-gradient(var(--slip-ink), var(--slip-ink)) 0 calc(var(--u) * 2) / 100% 1px no-repeat, var(--cell);
 }
 .comb span { position: relative; left: calc((var(--cell-w) - 1ch) / 2); }
@@ -341,7 +350,7 @@ details[open] .sign::after { rotate: 0deg; }
 }
 
 /* ---------- Voucher (project page) ---------- */
-.voucher .title { font-size: clamp(2.5rem, 7vw, 4.75rem); line-height: calc(var(--u) * 2); letter-spacing: -.03em; font-weight: 900; }
+.voucher .title { font-size: clamp(min(2.5rem, 12.5vw), 7vw, 4.75rem); line-height: calc(var(--u) * 2); letter-spacing: -.03em; font-weight: 900; }
 .voucher .stamp { margin-block: calc(var(--u) * 1.5); justify-self: start; }
 .voucher .about { font: 500 1.25rem/var(--u) var(--serif); max-width: 38rem; }
 .voucher .facts { display: block; }
@@ -360,6 +369,30 @@ details[open] .sign::after { rotate: 0deg; }
   .case { margin-top: calc(var(--u) * 2); }
   .case section { display: grid; grid-template-columns: 11rem 1fr; padding-block: var(--u); }
   .case h2 { line-height: var(--u); }
+}
+
+/* ---------- Enlarged text on a small screen ----------
+   Under 17rem: a phone with the default font size turned up. Labels stack, long words may break. */
+@media (max-width: 17rem) {
+  :root { --strip: .75rem; --pad: .5rem; --hole: .2rem; }
+  body { overflow-wrap: anywhere; }
+  .name, .voucher .title, .head h2, .slip h2 { line-height: 1.15; }
+  .top { flex-wrap: wrap; white-space: normal; padding-block: .25rem; }
+  .contact, .voucher .columns { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .button { padding-inline: .75rem; }
+  .index ul, .notes, .notes li { grid-template-columns: minmax(0, 1fr); }
+  .notes li > * { grid-column: 1; }
+  .voucher .facts > div { display: block; }
+  .stamp { padding-inline: .5rem; }
+  summary { grid-template-columns: minmax(0, 1fr) 1.25rem; column-gap: .5rem; }
+  summary h3, summary .under { grid-column: 1 / -1; }
+  summary .sign { grid-row: 1; }
+  summary h3 { font-size: min(1.25rem, 9.5vw); }
+  .case h2 { font-size: min(1.5rem, 10vw); }
+  .notes h3 { font-size: min(1.375rem, 11vw); }
+  .slip .links > * { flex-wrap: wrap; }
+  .comb { width: auto; letter-spacing: 0; line-height: var(--u); padding: calc(var(--u) / 2) .5rem; background: var(--cell); }
+  .comb span { left: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -382,7 +415,7 @@ details[open] .sign::after { rotate: 0deg; }
   }
   html, body { background: #fff; }
   body { font-size: 10pt; }
-  .skip, .top, .foot, .index, .button, .sign, .legend-screen, .hint, .turn, .screen-only { display: none !important; }
+  .skip, .top, .foot, .index, .button, .sign, .hint, .turn, .screen-only { display: none !important; }
   .print-only { display: block; }
   .desk { display: block; padding: 0; }
   .feed, .stamp, .record > * { animation: none !important; }
@@ -453,7 +486,10 @@ details[open] .sign::after { rotate: 0deg; }
   .voucher .columns { display: grid; grid-template-columns: 1fr 58mm; gap: 0 10mm; }
   .voucher .stamp { margin-block: 6pt; justify-self: center; }
   .voucher .facts { margin-top: 0; }
+  .voucher .sheet { display: flex; flex-direction: column; }
+  .voucher .sheet .facts { order: -1; display: grid; }
   .voucher .facts > div { grid-template-columns: 18mm 1fr; }
+  .voucher .facts a::after { white-space: nowrap; }
   .case { margin-top: 14pt; }
   .case section { break-inside: avoid; display: grid; grid-template-columns: 34mm 1fr; box-shadow: none; border-top: .5pt solid var(--form); padding-block: 8pt 22pt; }
   .case h2 { font-size: 12.5pt; line-height: var(--u); }
