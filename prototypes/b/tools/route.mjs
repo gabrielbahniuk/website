@@ -1,6 +1,6 @@
 // The one source for the route's geometry, in art pixels (--px). build-scene.mjs draws the trail from it and
 // build-cast.mjs writes the avatar's keyframes from it, so the painted path and the walking figure cannot drift apart.
-export const W = 640, H = 1408, CX = W / 2;
+export const W = 640, H = 1696, CX = W / 2;
 export const A = -62, B = -10; // the two trail lanes, relative to the middle; every set stands to the right of its lane
 // y: floor of the set. a, b: a stop lasts from a above to b below its floor, measured at the viewport's middle line.
 // Between two stops the traveller is on the way. At home the stop is measured in svh instead, around PIN.
@@ -11,7 +11,8 @@ export const STOPS = [
   { id: 'tsystems', y: 736, x: B, a: 88, b: 60 },
   { id: 'home', y: 960, x: A },
   { id: 'scalable', y: 1184, x: B, a: 88, b: 60, hold: 96 },
-  { id: 'contact', y: 1384, x: A, a: 60, b: H - 1384 },
+  { id: 'chest', y: 1416, x: B, a: 120, b: 48 },
+  { id: 'contact', y: 1672, x: A, a: 60, b: H - 1672 },
 ];
 // The page holds while the view zooms into the computer at home: the middle line is then PIN art pixels down the track.
 export const PIN = 940;
@@ -22,6 +23,7 @@ export const HOLD = 2 * HOME.zoom + 3 * HOME.rest + 2 * HOME.move;
 export const LEGS = STOPS.slice(0, -1).map((s, i) => {
   const n = STOPS[i + 1];
   if (s.id === 'crossing') return { from: s.y, to: n.y, x0: s.x, x1: n.x, fly: true };
+  if (s.x === B && n.x === B) return { from: s.y + 6, to: n.y - 4, x0: B, x1: B };
   return s.x === B ? { from: s.y + 6, to: n.y - (n.id === 'contact' ? 46 : 92), x0: B, x1: A } // the mailbox is low, so the last bend may run longer
     : { from: s.y + 106, to: n.y - 4, x0: A, x1: B };
 });

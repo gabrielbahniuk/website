@@ -138,14 +138,14 @@ svg, img { display: block; }
 .world, .route, .track { position: relative; }
 .world { overflow-x: clip; }
 /* Row edges in landscape pixels (tools/route.mjs has the floors): each card starts 16 under its picture's floor.
-   Rows: the first picture, Brazil and the crossing, T-Systems, my projects, the project list, the Scalable picture, Scalable and the mailbox. */
-.track { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(136 * var(--px)) minmax(calc(616 * var(--px)), auto) minmax(calc(224 * var(--px)), auto) minmax(calc(88 * var(--px)), auto) auto calc(136 * var(--px)) minmax(calc(208 * var(--px)), auto); }
+   Rows: the first picture, Brazil and the crossing, T-Systems, my projects, the project list, the Scalable picture, Scalable, the chest and the mailbox. */
+.track { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(136 * var(--px)) minmax(calc(616 * var(--px)), auto) minmax(calc(224 * var(--px)), auto) minmax(calc(88 * var(--px)), auto) auto calc(136 * var(--px)) minmax(calc(208 * var(--px)), auto) minmax(calc(288 * var(--px)), auto); }
 .scene, .stops, #projects { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
 .scene, .stops { grid-area: 1 / 1 / -1 / 1; }
 .scene-a-in, .scene-b-move, .scene-b-in { display: contents; }
 .scene-a, .scene-b { position: relative; background: var(--gA2); }
 .scene-a { grid-row: 1 / 5; }
-.scene-b { grid-row: 6 / 8; --y0: 1064; background: var(--mB2); }
+.scene-b { grid-row: 6 / 9; --y0: 1064; background: var(--mB2); }
 .alpsky { position: absolute; inset-inline: 0; top: calc(630 * var(--px)); height: calc(150 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
 /* Landmarks that stand outside a phone's third of the landscape, once more where a phone has room: --right art pixels from its edge. */
 .landmark { left: auto; right: calc(var(--right) * var(--px)); }
@@ -168,7 +168,8 @@ svg, img { display: block; }
 #tsystems { grid-row: 3; }
 #projects { grid-row: 4 / 6; }
 #scalable { grid-row: 7; }
-#brazil, #tsystems, #projects, #scalable { scroll-margin-top: max(1rem, 50svh - var(--head) - 1rem); }
+#chest { grid-row: 8; margin-top: calc(24 * var(--px)); }
+#brazil, #tsystems, #projects, #scalable, #chest { scroll-margin-top: max(1rem, 50svh - var(--head) - 1rem); }
 .stop { padding: 0 var(--pad) 1rem var(--gutter); }
 .stop .board { max-width: 30rem; padding: 1rem min(1.25rem, 6.25vw) 1.1rem; }
 .stop p { margin-top: .35rem; line-height: 1.4; }
@@ -264,20 +265,23 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
       --go-x: calc(50cqw - var(--trail-x) - var(--home-k) * var(--sway) - (var(--gcx) - var(--tx)) * var(--fig));
       --go-y: calc(var(--head) / 2 - (var(--home-y) - var(--pin)) * var(--px) + (var(--fy) - var(--gcy)) * var(--fig));
     }
-    .track { grid-template-rows: calc(136 * var(--px)) calc(616 * var(--px)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)) var(--hold-s); }
+    .track { grid-template-rows: calc(136 * var(--px)) calc(616 * var(--px)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)) calc(288 * var(--px)) var(--hold-s); }
     /* The picture is in two sticky parts. The first holds through the zoom at home; the second holds its own box while the
        first leaves, then holds again at Scalable for --keep, its inner picture stuck to the middle line. */
     .scene { display: contents; }
     .scene-a, .scene-b { inset: auto; grid-column: 1; background: none; overflow: visible; }
     .scene-a { grid-row: 1 / 6; }
-    .scene-b { grid-row: 5 / 9; }
+    .scene-b { grid-row: 5 / 10; }
     .scene-a-in { display: block; position: sticky; top: calc(50svh - var(--at)); height: calc(1064 * var(--px)); background: var(--gA2); overflow: clip; }
-    .scene-b-move { display: block; position: sticky; top: calc(50svh + (1064 - var(--pin)) * var(--px)); height: calc(344 * var(--px) + var(--hold-s)); overflow: visible; }
-    .scene-b-in { display: block; position: sticky; top: calc(50svh - 120 * var(--px)); height: calc(344 * var(--px)); background: var(--mB2); overflow: visible; }
+    .scene-b-move { display: block; position: sticky; top: calc(50svh + (1064 - var(--pin)) * var(--px)); height: calc((var(--track-h) - 1064) * var(--px) + var(--hold-s)); overflow: visible; }
+    .scene-b-in { display: block; position: sticky; top: calc(50svh - 120 * var(--px)); height: calc((var(--track-h) - 1064) * var(--px)); background: var(--mB2); overflow: visible; }
 
     /* The stops. */
     /* A link to a stop leads to its middle: the floor on the middle line, the card 16 art pixels below. */
-    #brazil, #tsystems, #scalable { scroll-margin-top: calc(50svh + 16 * var(--px) - var(--head) - 1rem); }
+    #brazil, #tsystems, #scalable, #chest { scroll-margin-top: calc(50svh + 16 * var(--px) - var(--head) - 1rem); }
+    /* The skills card waits a row further down, under the chest; the short hold after Scalable shifts its row, so the
+       card moves down by the same amount while its floor settles on the middle line. */
+    #chest { margin-top: calc(120 * var(--px)); }
     /* Half a pixel of overlap, so there is no scroll position between two turns. */
     .set, .leg { --range: calc(var(--s0) + var(--begin) - .5px) calc(var(--s0) + var(--end)); }
     .film, .set .cell, .leg .cell, .cell .sheet { animation-timeline: scroll(root); animation-range: var(--range); animation-fill-mode: both; }
@@ -369,6 +373,30 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     @media (min-width: 40rem) { #scalable .names { left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 22 * var(--fig)); } }
     @media (min-width: 64rem) { #scalable .names { left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 14 * var(--px)); } }
 
+    /* At the chest the skills leave the card and float over the scene: each chip springs out of the opening in turn and
+       rests, all of them just above the chest and the traveller, by the time the stop settles. The list stays in the card
+       for print, reduced motion and browsers without a scroll timeline. */
+    #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
+    #chest .skills { position: absolute; left: 0; right: 0; bottom: calc((var(--track-h) - var(--y)) * var(--px) + 50 * var(--fig) + 8px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: fit-content; max-width: min(calc(100% - 2 * var(--pad)), 48rem); margin: 0 auto; padding: 0; pointer-events: none; }
+    #chest .skills li { --i: 0; --pop: calc(26 * var(--px)); --step: calc(3.3 * var(--px));
+      --from: calc(var(--settle) - var(--pop) - (14 - var(--i)) * var(--step));
+      padding: .08em .42em; font-size: max(.875rem, 14px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
+      animation: skill-pop linear both; animation-timeline: scroll(root); animation-range: var(--from) calc(var(--from) + var(--pop)); }
+    #chest .skills li:nth-child(2) { --i: 1; }
+    #chest .skills li:nth-child(3) { --i: 2; }
+    #chest .skills li:nth-child(4) { --i: 3; }
+    #chest .skills li:nth-child(5) { --i: 4; }
+    #chest .skills li:nth-child(6) { --i: 5; }
+    #chest .skills li:nth-child(7) { --i: 6; }
+    #chest .skills li:nth-child(8) { --i: 7; }
+    #chest .skills li:nth-child(9) { --i: 8; }
+    #chest .skills li:nth-child(10) { --i: 9; }
+    #chest .skills li:nth-child(11) { --i: 10; }
+    #chest .skills li:nth-child(12) { --i: 11; }
+    #chest .skills li:nth-child(13) { --i: 12; }
+    #chest .skills li:nth-child(14) { --i: 13; }
+    #chest .skills li:nth-child(15) { --i: 14; }
+
     /* Depth, where there is width and power to spare. */
     @media (min-width: 64rem) {
       .world { --trail-x: 50cqw; }
@@ -390,6 +418,14 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 @keyframes aside { 0%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(50%); } 10%, 90% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
 @keyframes keep { from { transform: none; } to { transform: translateY(var(--keep)); } }
+@keyframes skill-pop {
+  0% { opacity: 0; transform: translateY(calc(70 * var(--fig))) scale(.3); }
+  15% { opacity: 1; }
+  55% { transform: translateY(calc(-7 * var(--fig))) scale(1.06); }
+  72% { transform: translateY(calc(3 * var(--fig))) scale(.98); }
+  86% { transform: translateY(calc(-1.5 * var(--fig))) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
 @keyframes call { 50% { transform: translateY(.6rem); } }
 @keyframes slide-l { from { transform: translateX(6rem); } to { transform: translateX(-6rem); } }

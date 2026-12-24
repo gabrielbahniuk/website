@@ -331,6 +331,16 @@ function alps() {
   scatter(16, 1550, 1574, (x, y) => tree(cv, x, Y(y), rint(4, 5), LEAF), 20);
   // hand over to the flat colour the page continues with
   for (let x = 0; x < W; x++) for (let y = 1544; y < H + up; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1562 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
+  // the lower meadow, below the town: more slopes, wildflowers, and trees kept to the sides
+  [[1608, 9, 80, 0], [1664, 10, 68, 1], [1722, 8, 90, 0], [1786, 9, 72, 1], [1846, 6, 78, 1]].forEach(([y, a, l, m], i) => {
+    const f = wave(i + 30, a, l), top = ridge(cv, x => Y(y) + f(x), h, M[m], 76);
+    scatter(46, y + 4, Math.min(y + 56, H + up - 2), (x, yy) => Y(yy) > top[x] + 3 && tuft(cv, x, Y(yy), M[m].shade), 8);
+    scatter(32, y + 4, Math.min(y + 56, H + up - 2), (x, yy, n) => { if (Y(yy) > top[x] + 3) { cv.set(x, Y(yy), ['ipe2', 'cloud', 'pink2'][n % 3]); cv.set(x, Y(yy) + 1, M[m].shade); } }, 8);
+  });
+  scatter(16, 1680, 1880, (x, y) => (x < 268 || x > 452) && tree(cv, x, Y(y), rint(6, 10), y > 1800 && y % 3 === 0 ? IPE : LEAF), 26);
+  scatter(22, 1660, 1884, (x, y) => (x < 282 || x > 438) && tree(cv, x, Y(y), rint(3, 5), LEAF), 18);
+  // and flat colour again at the very bottom, to meet the contact panel
+  for (let x = 0; x < W; x++) for (let y = 1876; y < H + up; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1888 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
   picture('alps', cv);
   picture('alps-end', cv, 0, SPLIT - CAP + ALPS_UP - ALP0, W, H - SPLIT + CAP);
 }

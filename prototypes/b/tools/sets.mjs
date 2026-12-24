@@ -1,4 +1,4 @@
-// The six sets the traveller steps into. Each is a list of full frames on the character's own pixel grid:
+// The seven sets the traveller steps into. Each is a list of full frames on the character's own pixel grid:
 // the trail crosses at x = TX, the floor is at y = FY. `play` is the traveller's part, in the same frame numbers:
 // [frame, dx from the trail, pose or 'walk' / 'pack' cycle]. Light comes from the top right, as on the character.
 import { Px } from './pixels.mjs';
@@ -211,11 +211,99 @@ function contact(i) {
   return c;
 }
 
+/* --- 7. Skills: a treasure chest in the last meadow --------------------------------------------------------- */
+function chest(i) {
+  const c = new Px(SW, SH);
+  // trodden earth and grass under and around the chest, away from the trail
+  for (let j = -4; j <= 6; j++) for (let k = -30; k <= 30; k++) {
+    const e = (k * k) / 900 + (j * j) / 36; if (e > 1) continue;
+    c.set(132 + k, 104 + j, e > .8 ? (j > 1 ? '#4a873c' : '#62a348') : j < -1 ? '#8a5a35' : j < 3 ? '#a06a3f' : '#7a4a2b');
+  }
+  for (const [x, y, k] of [[96, 102, C.y], [103, 106, C.c], [161, 100, C.r], [169, 104, '#ffffff'], [157, 108, C.y], [92, 106, C.r]]) {
+    c.r(x, y, 1, 3, '#459646'); c.r(x - 1, y - 2, 3, 3, k).set(x, y - 1, k === C.y ? C.Y : k);
+  }
+  for (const [x, y] of [[87, 103], [101, 109], [166, 108], [174, 102], [90, 108], [172, 109], [156, 110]]) { c.r(x, y, 1, 3, '#4a873c'); c.set(x + 2, y + 1, '#7fbc55'); c.set(x + 1, y, '#62a348'); }
+  const state = i <= 3 ? 0 : i === 4 ? 1 : 2;
+  ob(c, q => {
+    /* the lid */
+    if (state === 2) {
+      const shape = y => y < 60 ? [124, 16] : y < 62 ? [120, 24] : y < 64 ? [116, 32] : [112, 40];
+      for (let y = 58; y < 86; y++) {
+        const [x0, w] = shape(y), x1 = x0 + w - 1;
+        for (let x = x0; x <= x1; x++) {
+          const edge = x < x0 + 2 || x > x1 - 2;
+          let k = edge ? '#5a3522' : '#6b4530';
+          if (y <= 59 || (y < 64 && (x === (x0 + x1) >> 1 || x === ((x0 + x1) >> 1) + 1))) k = '#b57e4a';
+          else if (y < 64 && !edge) k = '#94603d';
+          if (y >= 66 && y < 84 && !edge && x % 6 === 0) k = '#5a3522';
+          q.set(x, y, k);
+        }
+        if (y >= 64) {
+          const t = Math.min(1, (y - 64) / 6), lx = Math.round(124 + (118 - 124) * t), rx = Math.round(140 + (142 - 140) * t);
+          for (let k = 0; k < 4; k++) {
+            if (q.get(lx + k, y)) q.set(lx + k, y, k === 0 ? '#aeb8d0' : k === 3 ? '#454d62' : '#5f6880');
+            if (q.get(rx + k, y)) q.set(rx + k, y, k === 0 ? '#aeb8d0' : k === 3 ? '#454d62' : '#5f6880');
+          }
+        }
+      }
+      for (const [x, y] of [[116, 66], [146, 66], [116, 79], [146, 79]]) q.r(x, y, 2, 2, C.y);
+    } else {
+      const dy = state === 1 ? 5 : 0;
+      if (dy) {
+        q.r(111, 86 - dy, 42, dy, '#2a1710');
+        for (let x = 114; x < 150; x++) if ((x * 5 + i) % 7 < 2) q.set(x, 84, C.c);
+        for (let x = 124; x < 140; x += 2) q.set(x, 83, x % 4 ? C.y : C.Y);
+      }
+      const rows = [[68, 124, 16], [70, 120, 24], [72, 116, 32], [74, 108, 48]];
+      rows.forEach(([y0, x, w], n) => {
+        const y1 = n + 1 < rows.length ? rows[n + 1][0] : 86;
+        for (let y = y0; y < y1; y++) for (let k = 0; k < w; k++) {
+          const edge = k < 2 || k >= w - 2;
+          q.set(x + k, y - dy, y === y0 ? (n === 0 ? '#e3b27f' : '#c18752') : edge ? '#7a4a2b' : '#94603d');
+        }
+      });
+      for (let y = 70 - dy; y < 86 - dy; y++) {
+        const yy = y + dy, t = Math.max(0, Math.min(1, (yy - 68) / 6)), lx = Math.round(123 + (114 - 123) * t), rx = Math.round(140 + (146 - 140) * t);
+        for (let k = 0; k < 4; k++) { if (q.get(lx + k, y)) q.set(lx + k, y, k === 0 ? '#aeb8d0' : '#5f6880'); if (q.get(rx + k, y)) q.set(rx + k, y, k === 0 ? '#aeb8d0' : '#5f6880'); }
+      }
+      q.r(108, 84 - dy, 48, 2, '#5a3522').r(108, 84 - dy, 48, 1, '#8a5533');
+      for (const x of [110, 121, 128, 135, 142, 153]) q.r(x, 84 - dy, 1, 2, C.y);
+    }
+    /* treasure showing above the rim */
+    if (state === 2) {
+      [[79, 126, 137], [80, 122, 141], [81, 119, 144], [82, 116, 147], [83, 114, 149], [84, 112, 151], [85, 112, 151]].forEach(([y, x0, x1]) => {
+        for (let x = x0; x <= x1; x++) { const n = (x * 7 + y * 13 + ((x * y) % 5)) % 9; q.set(x, y, n === 0 ? C.c : n < 4 ? C.y : n < 7 ? '#f5b83d' : C.Y); }
+      });
+      q.r(123, 83, 2, 2, C.t).r(139, 82, 2, 2, C.r).r(131, 81, 1, 1, C.c).r(146, 84, 1, 1, C.c);
+    }
+    /* the body in front */
+    q.r(110, 86, 44, 18, '#94603d').r(110, 86, 44, 2, '#b57e4a').r(110, 97, 44, 7, '#7a4a2b').r(110, 102, 44, 2, '#5a3522');
+    for (const x of [123, 131, 139]) q.r(x, 88, 1, 9, '#7a4a2b');
+    for (const x of [114, 146]) { q.r(x, 86, 4, 18, '#5f6880').r(x, 86, 1, 18, '#aeb8d0').r(x + 3, 86, 1, 18, '#454d62').r(x + 1, 88, 1, 1, '#d9e2f0').r(x + 1, 101, 1, 1, '#d9e2f0'); }
+    q.r(108, 86, 48, 2, '#5a3522').r(108, 86, 48, 1, '#b57e4a');
+    q.r(128, 91, 8, 8, C.y).r(128, 98, 8, 1, C.Y).r(135, 91, 1, 8, C.Y).r(128, 91, 8, 1, C.c).r(131, 94, 2, 3, '#1c2142').r(132, 96, 1, 2, '#1c2142').r(131, 91, 1, 3, C.y);
+  });
+  /* light and sparks rise from the open chest */
+  if (state === 2) {
+    for (const [x, y, k] of [[104, 82, '#ffe58a'], [103, 86, C.y], [157, 82, '#ffe58a'], [158, 86, C.y], [108, 76, C.y], [154, 76, C.y]]) c.set(x, y, k);
+    for (let k = 0; k < 8; k++) {
+      const ph = (i * 1.9 + k * 4.3) % 17, x = 112 + ((k * 37 + i * 5) % 39), y = 78 - Math.floor(ph * 1.9) - (k % 3) * 3;
+      if (y < 42 || y > 80) continue;
+      const bright = k % 3 === 0 ? C.c : k % 3 === 1 ? C.y : '#ffe58a';
+      c.set(x, y, bright);
+      if ((i + k) % 2) { c.set(x - 1, y, C.Y); c.set(x + 1, y, C.Y); c.set(x, y - 1, bright); c.set(x, y + 1, C.Y); }
+      else c.set(x + 1, y - 1, '#fff4dc');
+    }
+  }
+  return c;
+}
+
 export const SETS = {
   brazil: { n: 12, draw: brazil, still: 7, wall: WALL_BR, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
   tsystems: { n: 14, draw: tsystems, still: 6, wall: WALL, play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
   scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11, 58, 'senior-show'], [12.4, 58, 'senior-sit'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
+  chest: { n: 20, draw: chest, still: 14, play: [[0, 0, 'spack'], [3.6, 64, 'scrouch'], [11, 64, 'shalt'], [14.6, 64, 'spackL'], [20, 0, 'spackL0']] },
   contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'spack'], [3, 18, 'swave'], [8, 18, 'swave']] },
 };
