@@ -1,28 +1,34 @@
-/* Order: base, chrome, hero, summary, route (static map), detours, contact, case page,
+/* Order: fonts, base, header, painted layers, hero, route (a finished still map), contact, case page,
    then the scroll-driven journey as progressive enhancement. */
 @font-face { font-family: "Jersey 25"; src: url(fonts/jersey-25.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url(fonts/atkinson-hyperlegible-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+/* System fonts squeezed to the same measurements, so nothing moves when the real ones arrive. */
+@font-face { font-family: "Jersey stand-in"; src: local("Arial"), local("Liberation Sans"), local("Helvetica"), local("Roboto"); size-adjust: 85.7%; ascent-override: 93.3%; descent-override: 23.3%; line-gap-override: 0%; }
+@font-face { font-family: "Atkinson stand-in"; src: local("Arial"), local("Liberation Sans"), local("Helvetica"), local("Roboto"); size-adjust: 99.4%; ascent-override: 98.6%; descent-override: 32.2%; line-gap-override: 0%; }
 
+/* --px: one pixel of the landscape; the trail and the rows use it, so they cannot drift apart.
+   --fig: one pixel of the traveller and of the sets. --sway: one pixel of the trail's sideways bends.
+   Widths stop growing with the text at 320px, so large text never pushes the page sideways. */
 :root {
-  /* One art pixel. The painting, the rows and the trail all use it, so they cannot drift apart. */
   --px: .1875rem;
-  --row-h: calc(176 * var(--px));
-  /* Widths stop growing with the text at 320px, so large text never pushes the page sideways. */
-  --pad: min(1rem, 5vw);
-  --gutter: min(5.25rem, 26.25vw);
-  --sway: calc(min(var(--px), .9375vw) * 4 / 58);
-  --trail-x: min(2.5rem, 12.5vw);
   --fig: min(.09375rem, .46875vw);
-  --display: "Jersey 25", "Atkinson Hyperlegible Next", sans-serif;
+  --sway: min(.0096154rem, .048077vw);
+  --trail-x: min(2.596rem, 12.98vw);
+  --gutter: min(5.375rem, 26.875vw);
+  --pad: min(1rem, 5vw);
+  --head: min(4rem, 20vw);
+  --hero-h: max(31.5rem, 100svh - var(--head));
+  --feet-up: 10;
+  --display: "Jersey 25", "Jersey stand-in", sans-serif;
+  --text: "Atkinson Hyperlegible Next", "Atkinson stand-in", system-ui, sans-serif;
 }
-@media (min-width: 56rem) {
-  :root { --px: .25rem; --pad: 2rem; --sway: var(--px); --trail-x: 50%; --fig: .1875rem; }
-}
-@media (min-width: 160rem) { :root { --px: .375rem; } }
+@media (min-width: 40rem) { :root { --fig: .125rem; --trail-x: 5.5rem; --gutter: 10.5rem; --pad: 2rem; } }
+@media (min-width: 64rem) { :root { --px: .25rem; --fig: .1875rem; --sway: var(--px); --trail-x: 50%; --hero-h: clamp(38rem, 100svh - var(--head), 72rem); --feet-up: 40; } }
+@media (min-width: 160rem) { :root { --px: .375rem; --fig: .25rem; } }
 
 *, ::before, ::after { box-sizing: border-box; }
-html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; background: var(--gA2); }
-body { margin: 0; font: 400 1.125rem/1.6 "Atkinson Hyperlegible Next", system-ui, sans-serif; color: var(--ink); background: var(--gA2); }
+html { scroll-padding-top: calc(var(--head) + 1rem); -webkit-text-size-adjust: 100%; background: var(--gA2); }
+body { margin: 0; font: 400 1.125rem/1.6 var(--text); color: var(--ink); background: var(--gA2); }
 h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; line-height: 1; text-wrap: balance; }
 h2 { font-size: min(clamp(2.5rem, 2rem + 2vw, 3.5rem), 16vw); }
 h3 { font-size: min(1.875rem, 13vw); }
@@ -33,26 +39,24 @@ a:hover { text-decoration-thickness: .16em; }
 main, .site-footer { overflow-wrap: anywhere; }
 main:focus { outline: none; }
 :focus-visible { outline: .1875rem solid var(--focus); outline-offset: .1875rem; box-shadow: 0 0 0 .1875rem var(--focus-gap); }
-svg { display: block; }
+svg, img { display: block; }
 
 .skip { position: fixed; z-index: 20; top: .5rem; left: .5rem; padding: .75rem 1rem; background: var(--surface); color: var(--ink); translate: 0 -200%; }
 .skip:focus { translate: 0; }
 
-.board, .sign { background: var(--surface); box-shadow: 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge); }
+.board { background: var(--surface); box-shadow: 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge); }
 .button {
   display: inline-block; padding: .55rem 1.25rem .65rem; font: 1.625rem/1.1 var(--display); text-decoration: none;
   color: var(--cta-ink); background: var(--cta);
   box-shadow: inset 0 -4px var(--cta-low), 0 -4px var(--cta-edge), 0 4px var(--cta-edge), -4px 0 var(--cta-edge), 4px 0 var(--cta-edge);
 }
-.button.quiet { color: var(--ink); background: var(--surface); box-shadow: inset 0 -4px var(--surface-2), 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge); }
 .button:hover { text-decoration: underline; text-decoration-thickness: .08em; }
 .button:active { translate: 0 2px; }
 .button:focus-visible { outline-offset: .5rem; }
-.actions { display: flex; flex-wrap: wrap; gap: 1.25rem 1.5rem; padding: 4px; }
 .todo { display: inline; padding: .1em .35em; font-size: .9375rem; color: var(--note); background: var(--note-bg); outline: 1px dashed currentColor; outline-offset: -1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 /* ---------- header ---------- */
-.site-header { position: sticky; z-index: 10; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; min-height: min(4rem, 20vw); padding: 0 var(--pad); background: var(--surface); border-bottom: 4px solid var(--edge); }
+.site-header { position: sticky; z-index: 10; top: 0; display: flex; align-items: center; gap: 1.5rem; height: var(--head); padding: 0 var(--pad); background: var(--surface); border-bottom: 4px solid var(--edge); }
 .home { display: flex; align-items: center; gap: .6rem; min-height: min(2.75rem, 13.75vw); min-width: min(2.75rem, 13.75vw); margin-right: auto; font: 1.75rem/1 var(--display); color: var(--ink); text-decoration: none; }
 .home img { width: min(2rem, 10vw); height: auto; aspect-ratio: 1; }
 .site-header nav { display: flex; gap: 1.25rem; }
@@ -64,15 +68,18 @@ svg { display: block; }
   .site-header nav a, .theme { font-size: min(1rem, 8vw); }
   .site-header { gap: .5rem; }
 }
-@media (max-width: 26rem) { .site-header { gap: 0 min(.4rem, 2vw); padding-inline: min(.75rem, 3.75vw); } .site-header nav { gap: min(.6rem, 3vw); } .theme { min-width: min(6.4rem, 40vw); padding: 0 .3rem; } .site-header nav a:nth-child(2) { display: none; } }
+@media (max-width: 26rem) { .site-header { gap: 0 min(.4rem, 2vw); padding-inline: min(.75rem, 3.75vw); } .site-header nav { gap: min(.6rem, 3vw); } .theme { min-width: min(6.4rem, 40vw); padding: 0 .3rem; } }
 
 /* ---------- painted layers ---------- */
 .layer { position: absolute; left: 50%; top: calc(var(--y, 0) * var(--px)); width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); margin-left: calc(var(--w) * var(--px) / -2); }
 .fig { width: calc(var(--w) * var(--fig)); height: calc(var(--h) * var(--fig)); }
 .sky, .scene, .meadow, .slope { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+/* One cell of the traveller's sprite sheet; its zero point is between the feet. */
+.cell { position: absolute; left: calc(var(--gx) * var(--fig) * -1); top: calc(var(--gy) * var(--fig) * -1); width: calc(var(--cw) * var(--fig)); height: calc(var(--ch) * var(--fig)); overflow: clip; }
+.sheet { display: block; width: calc(var(--cols) * var(--cw) * var(--fig)); max-width: none; height: calc(var(--rows) * var(--ch) * var(--fig)); image-rendering: pixelated; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; display: grid; min-height: clamp(40rem, 100svh - 4rem, 60rem); padding: clamp(1.25rem, 10vh - 2.75rem, 5rem) max(var(--pad), 50% - 38rem) calc(80 * var(--px)); }
+.hero { position: relative; height: var(--hero-h); padding: clamp(1.25rem, 12vh - 2.75rem, 7rem) max(var(--pad), 50% - 38rem) 0; }
 .sky { background: linear-gradient(var(--sky1) 0 18%, var(--sky2) 0 38%, var(--sky3) 0 56%, var(--sky4) 0 72%, var(--sky5) 0); }
 /* checkerboard strips soften the joins between sky bands */
 .sky::before { content: ""; position: absolute; inset: 0; background:
@@ -86,86 +93,62 @@ svg { display: block; }
 .drift-b { top: 33%; left: 88%; }
 .drift-c { top: 46%; left: max(76%, 50% + 8rem, 47rem); }
 .stars { clip-path: inset(0 0 0 50%); }
-@media (max-width: 55.99rem) {
+@media (max-width: 63.99rem) {
   .sun { top: 1rem; right: 1rem; width: min(4.5rem, 22.5vw); height: min(4.5rem, 22.5vw); }
   .drift-a, .drift-c { display: none; }
-  .drift-b { top: auto; bottom: calc(66 * var(--px)); left: 78%; }
+  .drift-b { top: auto; bottom: min(122 * var(--px), 100% - 25.9rem); left: 78%; }
   .stars { display: none; }
 }
 .ridge { top: auto; }
 .ridge-far { bottom: calc(66 * var(--px)); }
 .ridge-mid { bottom: calc(40 * var(--px)); }
 .ridge-near { bottom: 0; }
-.intro { position: relative; justify-self: start; max-width: 36rem; }
+/* The first metres of the trail, over the crest and out through the bottom of the hero. */
+.path { position: absolute; bottom: 0; left: calc(var(--trail-x) + var(--x1) * var(--sway)); width: calc(9 * var(--px)); height: calc(55 * var(--px)); translate: -50%; background: var(--path); border-inline: var(--px) solid var(--pathE);
+  clip-path: polygon(33.4% 0, 66.6% 0, 66.6% 8%, 77.8% 8%, 77.8% 18%, 88.9% 18%, 88.9% 30%, 100% 30%, 100% 100%, 0 100%, 0 30%, 11.1% 30%, 11.1% 18%, 22.2% 18%, 22.2% 8%, 33.4% 8%); }
+.path::after { content: ""; position: absolute; bottom: calc(3 * var(--px)); left: calc(50% - 1.5 * var(--px)); width: calc(2 * var(--px)); height: calc(38 * var(--px)); background: repeating-linear-gradient(0deg, var(--pathE) 0 calc(2 * var(--px)), transparent 0 calc(9 * var(--px))); }
+.hero-avatar { position: absolute; bottom: calc(var(--feet-up) * var(--px)); left: calc(var(--trail-x) + var(--x1) * var(--sway)); scale: 2; }
+.intro { position: relative; max-width: 30rem; }
 .intro h1 { font-size: min(clamp(3.75rem, 2rem + 7.5vw, 7.5rem), 20vw); line-height: .8; }
 .role { margin-top: 1.25rem; font: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem)/1.05 var(--display); }
-.lead { margin-top: 1rem; font-size: 1.1875rem; }
-.intro .actions { margin-top: 1.5rem; }
-.address { margin-top: .9rem; }
+.lead { margin-top: 1rem; font-size: 1.1875rem; line-height: 1.5; }
+.address { margin-top: .5rem; }
 .address a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 600; }
-.hero-avatar { position: absolute; bottom: calc(55 * var(--px)); left: calc(50% + 58 * var(--px)); translate: -50%; }
-
-/* Phones: name, role, email and buttons first, then the scene; the lead stands on the grass below it. */
+.follow { margin-top: 1rem; padding: 4px; }
+@media (min-width: 64rem) { .intro { max-width: min(30rem, 50vw - 11.5rem - max(var(--pad), 50vw - 38rem)); } }
+/* Phones: the words on top, the traveller on the trail below them, the button beside the traveller. */
+@media (max-width: 63.99rem) {
+  .intro { height: 100%; }
+  .lead { margin-top: .75rem; }
+  .address { margin-top: .25rem; }
+  .follow { position: absolute; left: calc(var(--gutter) + 1.5rem - var(--pad)); bottom: 2rem; }
+}
 @media (max-width: 39.99rem) {
-  .hero { min-height: calc(100svh - 4rem); padding: 0; grid-template: repeat(4, auto) minmax(calc(94 * var(--px)), 1fr) auto / minmax(0, 1fr); background: var(--gA2); }
-  .sky { position: relative; grid-area: 1 / 1 / 6 / 2; }
-  .intro { display: contents; }
-  .intro > * { position: relative; grid-column: 1; margin-inline: var(--pad); }
-  .intro h1 { grid-row: 1; margin-top: 1.25rem; }
-  .role { grid-row: 2; margin-top: .9rem; }
-  .address { grid-row: 3; margin-top: .25rem; }
-  .intro .actions { grid-row: 4; gap: .9rem; margin-top: .5rem; }
-  .intro .button { padding: .65rem .6rem .75rem; font-size: 1.375rem; }
-  .lead { grid-row: 6; margin-block: .75rem 0; }
-  .hero-avatar { --fig: min(.125rem, .625vw); left: calc(50% + min(34 * var(--px), 32vw)); }
+  .hero { padding-top: 1.25rem; }
+  .role { margin-top: .9rem; }
+  .follow .button { padding: .65rem .8rem .75rem; font-size: 1.375rem; }
 }
 
-/* ---------- summary ---------- */
-.journey { position: relative; }
-.summary { position: relative; padding: 2rem max(var(--pad), 50% - 38rem) 4rem; background: var(--gA2); }
-.summary .board { position: relative; max-width: 46rem; padding: 1.75rem 1.25rem 1.5rem; }
-.summary .board > p { margin-top: .9rem; }
-.approach { position: absolute; inset-block: calc(-60 * var(--px)) 0; left: calc(50% + 58 * var(--px)); width: calc(9 * var(--px)); margin-left: calc(-4.5 * var(--px)); background: var(--path); border-inline: var(--px) solid var(--pathE); display: none; }
-.facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem 1.5rem; margin: 1.5rem 0 0; }
-.facts dt { font: 1.375rem/1.1 var(--display); }
-.facts dd { margin: .15rem 0 0; }
-.board .legend { margin-top: 1.5rem; font-size: 1rem; color: var(--ink-soft); }
-@media (min-width: 40rem) {
-  .summary .board, .case-top .board { padding: 2.25rem; }
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 56rem) {
-  .approach { display: block; }
-  .summary .meadow { overflow-y: visible; }
-  .summary { padding-right: calc(50% - 34 * var(--px)); padding-block: 0 5rem; }
-}
-
-/* ---------- route, as a finished static map ---------- */
-.route { position: relative; }
-.route-head { position: relative; padding: 0 max(var(--pad), 50% - 38rem) 3rem; background: var(--gA2); }
-.route-head .approach { inset-block: 0; }
-.sign { position: relative; width: fit-content; max-width: 34rem; padding: 1.25rem 1.5rem 1.4rem; }
-.sign::after { content: ""; position: absolute; top: calc(100% + 4px); left: 2.5rem; width: 1rem; height: 2.5rem; background: var(--bark); border-right: 4px solid var(--barkD); }
-.sign p { margin-top: .5rem; }
-.track { position: relative; }
+/* ---------- route, as a finished still map ---------- */
+.world, .route, .track { position: relative; }
+.route > h2 { position: absolute; z-index: 1; top: 1.5rem; left: var(--gutter); padding: .35rem .75rem .45rem; font-size: min(2.25rem, 12vw); background: var(--surface); box-shadow: 0 -4px var(--edge), 0 4px var(--edge), -4px 0 var(--edge), 4px 0 var(--edge); }
 .scene { background: var(--gA2); }
-.alpsky { position: absolute; inset-inline: 0; top: calc(836 * var(--px)); height: calc(150 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
+.alpsky { position: absolute; inset-inline: 0; top: calc(630 * var(--px)); height: calc(150 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
 .trail { left: var(--trail-x); }
-.trail.small { --tw: calc(24 * min(var(--px), .9375vw)); display: block; width: var(--tw); margin-left: calc(var(--tw) / -2); }
+.trail.small { --tw: calc(24 * min(var(--px), .9375vw)); width: var(--tw); margin-left: calc(var(--tw) / -2); }
 .trail:not(.small) { display: none; }
-.walked { display: none; }
-.still { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway)); top: calc(var(--y) * var(--px)); translate: -50% -100%; }
-.flip { scale: -1 1; }
-@media (max-width: 55.99rem) {
-  .plane { --fig: min(.048rem, .24vw); }
-  .snowboard { --fig: min(.0615rem, .3075vw); }
-  .bike { --fig: min(.058rem, .29vw); }
-}
-.stops { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(11, minmax(var(--row-h), auto)); }
-.stop { position: relative; grid-row: var(--row); padding: 3rem var(--pad) 1rem var(--gutter); scroll-margin-top: max(1rem, 50vh - .35 * var(--row-h)); }
+/* A set: a strip of frames behind a window, standing on the trail at --y with its way in at --k. */
+.set { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) - var(--tx) * var(--fig)); top: calc(var(--y) * var(--px) - var(--fy) * var(--fig)); width: calc(var(--sw) * var(--fig)); height: calc(var(--sh) * var(--fig)); overflow: clip; filter: var(--set-dim); content-visibility: auto; }
+.set-overnight { filter: none; }
+.film { width: 100%; height: calc(var(--n) * 100%); max-width: none; image-rendering: pixelated; transform: translateY(calc(var(--f) / var(--n) * -100%)); }
+.set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(14 * var(--fig)); height: calc(14 * var(--fig)); }
+.set .cell { left: calc((var(--tx) + var(--dx) - var(--gx)) * var(--fig)); top: calc((var(--fy) - var(--gy)) * var(--fig)); }
+.set .sheet { transform: translate(calc(var(--c) / var(--cols) * -100%), calc(var(--r) / var(--rows) * -100%)); }
+/* Row edges in landscape pixels: each card starts just under its picture (The crossing: just above). */
+.stops { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding-top: calc(136 * var(--px)); grid-template-rows: minmax(calc(104 * var(--px)), auto) minmax(calc(512 * var(--px)), auto) repeat(4, minmax(calc(224 * var(--px)), auto)) minmax(calc(112 * var(--px)), auto); }
+.stop { padding: 0 var(--pad) 1rem var(--gutter); scroll-margin-top: max(1rem, 50vh - var(--head) - 1rem); }
+#crossing { scroll-margin-top: 1.5rem; }
 .stop .board { max-width: 30rem; }
-/* The tallest card borrows space from the empty cloud row above, so opening it never stretches the map. */
-@media (max-width: 55.99rem) { #guide { margin-top: -10.5rem; } }
 .board summary { position: relative; display: block; padding: 1rem min(3.25rem, 16.25vw) 1.1rem min(1.25rem, 6.25vw); cursor: pointer; list-style: none; }
 .board summary::-webkit-details-marker { display: none; }
 .board summary span { display: block; margin-top: .35rem; line-height: 1.4; }
@@ -179,52 +162,12 @@ svg { display: block; }
 .more p:has(a) { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.25rem; }
 .more p > a:not(.button) { display: inline-block; padding-block: .5rem; }
 .more .button { margin: 4px; }
-.flag { position: absolute; top: calc(.35 * var(--row-h)); left: calc(var(--trail-x) + var(--dir) * (58 * var(--sway) + var(--flag-gap, .8rem))); width: calc(16 * var(--flag)); height: calc(28 * var(--flag)); --flag: .09375rem; margin-top: calc(-28 * var(--flag)); overflow: clip; }
-.flag svg { position: absolute; left: 0; top: 0; width: 100%; }
-.west { --dir: 1; }
-.east { --dir: -1; }
-@media (max-width: 55.99rem) { .flag { left: 2.4rem; } .flag { display: none; } }
-@media (min-width: 56rem) {
+@media (min-width: 64rem) {
+  .route > h2 { left: max(var(--pad), 50% - 38rem); }
   .trail.small { display: none; }
   .trail:not(.small) { display: block; }
-  .stop { padding: 5rem 0 0; }
-  .stop .board { width: min(30rem, 50% - var(--pad) - 3rem); margin-inline: auto 0; position: relative; right: calc(50% + 3rem); }
-  .stop.west { padding-right: calc(50% + 3rem); }
-  .stop.east { padding-left: calc(50% + 3rem); }
-  .stop .board { right: auto; width: min(30rem, 100% - var(--pad)); }
-  .stop.east .board { margin-inline: 0 auto; }
-  .flag { --flag: .25rem; --flag-gap: 5.5rem; }
-  .east .flag { translate: -100%; }
-}
-
-/* ---------- detours ---------- */
-.detours { position: relative; overflow: clip; padding: 5rem max(var(--pad), 50% - 34rem) 5rem; background: var(--mB2); color: var(--on-ground); }
-.detours-head { max-width: 30rem; padding-left: 2.25rem; }
-.detours-head p { margin-top: .5rem; font-size: 1.25rem; }
-.branches { position: relative; display: grid; gap: 3rem; margin-top: 3rem; --dash: repeating-linear-gradient(var(--dash-dir, 180deg), var(--path) 0 .625rem, transparent 0 1.25rem); }
-.branches::before { content: ""; position: absolute; inset-block: -16rem -5rem; left: .5rem; width: .375rem; background: var(--dash); }
-.branches li { position: relative; display: grid; grid-template-columns: min(5.5rem, 27.5vw) minmax(0, 1fr); gap: min(1rem, 5vw); align-items: center; padding-left: min(2.25rem, 11.25vw); }
-.branches li::before { content: ""; --dash-dir: 90deg; position: absolute; top: calc(50% - .1875rem); left: .875rem; width: 1.875rem; height: .375rem; background: repeating-linear-gradient(90deg, var(--path) 0 .625rem, transparent 0 1.25rem); }
-.branches p { margin-top: .4rem; }
-@media (min-width: 56rem) {
-  .detours-head { padding-left: 0; max-width: 24rem; }
-  .branches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12rem; margin-top: 0; }
-  .branches::before { left: calc(50% - .1875rem); inset-block: -5rem -5rem; }
-  .branches li { --fig: .25rem; grid-template-columns: 15rem 1fr; gap: 1rem; min-height: 13rem; padding: 0; }
-  .branches li:nth-child(odd) { grid-column: 2; }
-  .branches li:nth-child(even) { grid-column: 1; margin-top: -6.5rem; margin-bottom: 6.5rem; }
-  .branches li:nth-child(even) { grid-template-columns: 1fr 15rem; }
-  .branches li:nth-child(even) .object { order: 2; justify-self: end; }
-  .branches li:nth-child(even) > div { text-align: right; }
-  .branches li:nth-child(odd) .object { justify-self: center; }
-  .branches li:nth-child(odd)::before { left: -5.75rem; width: 5.75rem; }
-  .branches li:nth-child(even)::before { left: auto; right: -5.75rem; width: 5.75rem; }
-  /* the trail carries on from the town and bends to the middle */
-  .detours::before, .detours::after { content: ""; position: absolute; left: calc(50% - 62.5 * var(--px)); }
-  .detours::before { top: 0; width: calc(7 * var(--px)); height: 3.5rem; background: var(--path); border-inline: var(--px) solid var(--pathE); box-sizing: content-box; }
-  .detours::after { top: 3.5rem; margin-left: calc(4.5 * var(--px) - .1875rem); width: calc(58 * var(--px) + .375rem); height: .375rem; background: repeating-linear-gradient(90deg, var(--path) 0 .625rem, transparent 0 1.25rem); }
-  .detours-head { padding-top: 2rem; }
-  .branches::before { top: -8.9rem; }
+  .stop { padding: 0 var(--pad) 1rem calc(50% + (var(--lane, -10) + 24) * var(--px)); }
+  #overnight, #ista { --lane: -62; }
 }
 
 /* ---------- contact ---------- */
@@ -234,8 +177,6 @@ svg { display: block; }
 .contact .meadow::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(8 * var(--px)); background:
   repeating-conic-gradient(var(--mB2) 0 25%, transparent 0 50%) 0 0 / calc(2 * var(--px)) calc(2 * var(--px)); }
 .contact .layer { margin-top: 1rem; }
-.contact::before { content: ""; position: absolute; top: 0; left: 1.5rem; height: 18rem; width: .375rem; background: repeating-linear-gradient(var(--path) 0 .625rem, transparent 0 1.25rem); }
-@media (min-width: 56rem) { .contact::before { left: calc(50% - .1875rem); } }
 .contact .board > p { margin-top: .75rem; }
 .big-mail a { display: inline-block; padding-block: .4rem; font: clamp(1.5rem, .6rem + 4.4vw, 3rem)/1.1 var(--display); }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.75rem; margin-top: .75rem; }
@@ -255,12 +196,20 @@ svg { display: block; }
 .slope .alpsky { top: 0; }
 .slope .far { top: calc(-46 * var(--px)); }
 .slope .mid { top: calc(-22 * var(--px)); }
-.rider { position: absolute; top: calc(96 * var(--px)); right: 8%; rotate: 8deg; }
+.rider { position: absolute; top: calc(150 * var(--px)); right: max(12%, 50% - 30rem); }
+.rider .sheet { transform: translate(-50%, calc(-7 / var(--rows) * 100%)); }
+@media (max-width: 63.99rem) { .rider { top: calc(58 * var(--px)); right: 16%; } }
 .case-top .board { position: relative; max-width: 44rem; padding: 1.5rem 1.25rem; }
+@media (min-width: 40rem) { .case-top .board { padding: 2.25rem; } }
 .case-top h1 { margin-top: .5rem; font-size: min(clamp(3rem, 2rem + 4vw, 5rem), 18vw); line-height: .85; }
 .case-top nav ol { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .6rem; font-size: 1rem; }
-.case-top nav li + li::before { content: "/"; margin-right: .6rem; }
+.case-top nav li { display: flex; align-items: baseline; }
+.case-top nav li + li::before { content: "/"; flex: none; margin-right: .6rem; }
 .case-top nav a { display: inline-block; padding-block: .65rem; }
+.facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem 1.5rem; margin: 1.5rem 0 0; }
+.facts dt { font: 1.375rem/1.1 var(--display); }
+.facts dd { margin: .15rem 0 0; }
+@media (min-width: 40rem) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .case-body { color: var(--on-snow); display: grid; gap: 3rem; padding: 4rem max(var(--pad), 50% - 32rem) 5rem; }
 .case-text { display: grid; gap: 2.5rem; max-width: 42rem; }
 .case-text section p { margin-top: .75rem; }
@@ -274,102 +223,66 @@ svg { display: block; }
 .mini li:has([aria-current])::before { background: var(--cta); scale: 1.35; }
 .mini a { display: block; padding-block: .55rem; line-height: 1.35; color: var(--on-snow); }
 .mini a[aria-current] { font-weight: 700; }
-@media (min-width: 56rem) {
+@media (min-width: 64rem) {
   .case-body { grid-template-columns: minmax(0, 1fr) 17rem; gap: 5rem; }
   .mini { order: 2; }
 }
 
-/* Very large text on a phone: the cards take the full width and the trail steps aside. */
+/* Slightly enlarged text on a phone: keep the header on one line. */
+@media (max-width: 17rem) {
+  .site-header nav a, .theme { font-size: .9rem; }
+}
+
+/* Very large text on a phone: the cards take the full width and the trail steps aside.
+   The header wraps and scrolls away, as a fixed one would hide too much. */
 @media (max-width: 15rem) {
+  html { scroll-padding-top: 1rem; }
+  .site-header { position: static; flex-wrap: wrap; height: auto; min-height: var(--head); padding-block: .25rem; }
   :root { --gutter: var(--pad); --px: .9375vw; }
-  .scene .trail, .still, .journey .lane { display: none; }
+  .scene .trail, .path, .hero-avatar, .set .cell, .world .lane { display: none; }
 }
 
 /* ---------- the journey ---------- */
 .lane { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-  @view-transition { navigation: auto; }
+@media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (timeline-scope: --a) and (animation-range: cover 0% cover 100%) {
-    .still { display: none; }
-    .journey { timeline-scope: --track; }
-    /* The 50% inset collapses the viewport to its middle line: progress is exactly how far
-       that line has moved down the track. The avatar sticks to the same line. */
+    @view-transition { navigation: auto; }
+    /* Only the hero's button glides. Anything wider would also slow down the jump of a page opened at an anchor. */
+    html:has(.follow a:hover) { scroll-behavior: smooth; }
+    .hero-avatar, .set .cell { display: none; }
+
+    /* The 50% inset collapses the viewport to its middle line: --track is how far that line is down the track.
+       The traveller hangs from the same line. art/route.css moves them a little below it before each picture and
+       a little above it after, by exactly the distance scrolled, so inside a picture they stand still on the ground. */
+    .world { timeline-scope: --track; }
     .track { view-timeline: --track block; view-timeline-inset: 50%; }
     .lane { position: absolute; z-index: 2; inset: 0; display: block; pointer-events: none; }
     .line { position: sticky; top: 50%; height: 0; }
-    .sway { position: absolute; left: var(--trail-x); animation: trail-x linear both; animation-timeline: --track; }
-    .turn { animation: turn linear both; animation-timeline: --track; }
-    .turn .fig { position: absolute; bottom: 0; left: calc(var(--w) * var(--fig) / -2); }
-    .turn > * { animation: linear both; animation-timeline: --track; }
-    .turn .still-legs { animation-name: mode-walk; }
-    .turn .plane { animation-name: mode-plane; }
-    .turn .snowboard { animation-name: mode-snow; transform-origin: 50% 100%; }
-    .turn .bike { animation-name: mode-bike; }
-    .legs { animation-name: mode-walk; }
-    .legs .fig { animation: stride linear infinite; }
+    .sway { position: absolute; left: var(--trail-x); }
+    .hop { animation: hop linear both; animation-timeline: --track; }
+    .sway { animation: bend linear both; animation-timeline: --track; }
+    .act { animation: act linear both; animation-timeline: --track; }
+    .lane img { animation: pose step-end both; animation-timeline: --track; }
+    .film { animation: var(--film) step-end both; animation-timeline: --track; }
+    .logo { animation: var(--wake) step-end both; animation-timeline: --track; }
 
-    .walked { display: block; position: absolute; inset: 0; overflow: clip; animation: down linear both; animation-timeline: --track; }
-    .walked > span { position: absolute; inset: 0; animation: up linear both; animation-timeline: --track; }
+    /* From the hero to the first picture: twice the size at scroll 0, trail size one step before the desk. */
+    .world { --feet: calc(var(--head) + var(--hero-h) - var(--feet-up) * var(--px)); --walk: calc(var(--head) + var(--hero-h) + (var(--y1) - var(--a1)) * var(--px) - 50svh - 1rem); }
+    .drop { animation: drop linear both; animation-timeline: scroll(root); animation-range: 0px var(--walk); }
+    .lane span.sheet { animation: stroll step-end both; animation-timeline: scroll(root); animation-range: 0px var(--walk); }
 
-    .flag { view-timeline: --flag block; view-timeline-inset: 50%; }
-    .cloth { animation: raise linear both; animation-timeline: --flag; }
-
-    .deck-front { animation: slide-l linear both; animation-timeline: view(); }
+    .deck-front, .wisps { animation: slide-l linear both; animation-timeline: view(); }
     .deck-back { animation: slide-r linear both; animation-timeline: view(); }
-    .wisps { animation: slide-l linear both; animation-timeline: view(); }
-    @media (min-width: 56rem) {
-      .hero-avatar { display: none; }
-      .journey { margin-top: calc(-56 * var(--px)); }
-      .summary { background: none; padding-top: calc(56 * var(--px)); scroll-margin-top: calc(-1 * (56 * var(--px) - 7rem)); }
-      .meadow { top: calc(56 * var(--px)); background: var(--gA2); }
+    @media (min-width: 64rem) {
       .scene .far { animation: sink-far linear both; animation-timeline: view(); }
       .scene .mid { animation: sink-mid linear both; animation-timeline: view(); }
-      .ridge-far { animation: hero-far linear both; animation-timeline: scroll(); animation-range: 0 60rem; }
-      .ridge-mid { animation: hero-mid linear both; animation-timeline: scroll(); animation-range: 0 60rem; }
-      .sun { animation: hero-sun linear both; animation-timeline: scroll(); animation-range: 0 60rem; }
-    }
-    @media (max-width: 55.99rem) {
-      .lane { animation: appear linear both; animation-timeline: --track; }
+      .ridge-far { animation: hero-far linear both; animation-timeline: scroll(); animation-range: 0px 60rem; }
+      .ridge-mid { animation: hero-mid linear both; animation-timeline: scroll(); animation-range: 0px 60rem; }
+      .sun { animation: hero-sun linear both; animation-timeline: scroll(); animation-range: 0px 60rem; }
     }
   }
 }
-/* Same stops and same bezier as STOPS in tools/build-scene.mjs, which draws the trail. */
-@keyframes trail-x {
-  0%, 3.182% { transform: translateX(calc(58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  12.273% { transform: translateX(calc(-58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  21.364% { transform: translateX(calc(58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  30.455% { transform: translateX(calc(-58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  48.636% { transform: translateX(calc(58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  57.727% { transform: translateX(calc(-58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  66.818% { transform: translateX(calc(58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  75.909% { transform: translateX(calc(-58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  85% { transform: translateX(calc(58 * var(--sway))); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  94.091%, 100% { transform: translateX(calc(-58 * var(--sway))); }
-}
-/* Figures are drawn facing right; they turn at every bend. */
-@keyframes turn {
-  0%, 3.18% { transform: none; }
-  3.19%, 12.27% { transform: scaleX(-1); }
-  12.28%, 21.36% { transform: none; }
-  21.37%, 30.45% { transform: scaleX(-1); }
-  30.46%, 48.63% { transform: none; }
-  48.64%, 57.72% { transform: scaleX(-1); }
-  57.73%, 66.81% { transform: none; }
-  66.82%, 75.9% { transform: scaleX(-1); }
-  75.91%, 85% { transform: none; }
-  85.01%, 94.09% { transform: scaleX(-1); }
-  94.1%, 100% { transform: none; }
-}
-/* on foot to the beach, by plane to the summit, down on the board, bike to town, then on foot */
-@keyframes mode-walk { 0%, 25.9% { opacity: 1; } 26%, 96.4% { opacity: 0; } 96.5%, 100% { opacity: 1; } }
-@keyframes mode-plane { 0%, 25.9% { opacity: 0; transform: none; } 26% { opacity: 1; transform: none; } 29% { transform: translateY(-1.5rem) rotate(-6deg); } 34% { transform: translateY(-2rem); } 44% { transform: translateY(-1.5rem) rotate(4deg); } 48.1% { opacity: 1; transform: none; } 48.2%, 100% { opacity: 0; transform: none; } }
-@keyframes mode-snow { 0%, 48.1% { opacity: 0; } 48.2% { opacity: 1; transform: none; } 53% { transform: rotate(12deg); } 57.7% { transform: none; } 62% { transform: rotate(12deg); } 66.8% { transform: none; } 70.4% { opacity: 1; transform: rotate(8deg); } 70.5%, 100% { opacity: 0; transform: none; } }
-@keyframes mode-bike { 0%, 70.4% { opacity: 0; } 70.5%, 96.4% { opacity: 1; } 96.5%, 100% { opacity: 0; } }
-@keyframes down { from { transform: translateY(-100%); } to { transform: none; } }
-@keyframes up { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes raise { from { transform: translateY(150%); } to { transform: none; } }
-@keyframes appear { 0% { opacity: 0; } 1%, 100% { opacity: 1; } }
+@keyframes drop { from { transform: translateY(calc(var(--feet) - 50svh - var(--a1) * var(--px))) scale(2); } to { transform: none; } }
 @keyframes slide-l { from { transform: translateX(6rem); } to { transform: translateX(-6rem); } }
 @keyframes slide-r { from { transform: translateX(-3rem); } to { transform: translateX(3rem); } }
 @keyframes sink-far { from { transform: translateY(calc(-26 * var(--px))); } to { transform: translateY(calc(26 * var(--px))); } }
@@ -377,3 +290,10 @@ svg { display: block; }
 @keyframes hero-far { to { transform: translateY(8rem); } }
 @keyframes hero-mid { to { transform: translateY(4rem); } }
 @keyframes hero-sun { to { transform: translateY(16rem); } }
+
+/* On paper: the still map, without the controls that need a screen. */
+@media print {
+  .skip, .theme, .follow { display: none; }
+  .set { content-visibility: visible; contain: size; }
+  .board, .set { break-inside: avoid; }
+}

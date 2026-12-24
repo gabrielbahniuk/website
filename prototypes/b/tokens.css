@@ -3,7 +3,7 @@
   color-scheme: light;
   --sky1: #3fa7b5; --sky2: #6fc0bb; --sky3: #a9d6b8; --sky4: #f3dfa4; --sky5: #ffc98a;
   --alpsky1: #ffd9a0; --alpsky2: #cfe6e6; --alpsky3: #9fd3e6;
-  --ink: #1c2142; --ink-soft: #454b6e; --surface: #fffdf5; --surface-2: #f3ecd6;
+  --ink: #1c2142; --surface: #fffdf5; --surface-2: #f3ecd6;
   --edge: #1c2142; --link: #1f4fa3; --focus: #1c2142; --focus-gap: #fffdf5;
   --cta: #ffc92e; --cta-ink: #1c2142; --cta-edge: #1c2142; --cta-low: #d99a12;
   --note: #6a4a00; --note-bg: #fff1c2;
@@ -14,7 +14,7 @@
   --ipe1: #ffe169; --ipe2: #ffc92e; --ipe3: #e09c1a;
   --leafL: #62b04a; --leaf: #3d8c40; --leafD: #276b38;
   --pink1: #ffb3c7; --pink2: #f27fa5; --pink3: #c9527f;
-  --trail: #f0d59a; --path: #f0d59a; --pathE: #b98a4e; --clay: #cf6b3c;
+  --path: #f0d59a; --pathE: #b98a4e; --clay: #cf6b3c;
   --sand: #f7dfa2; --sandL: #fff0c4; --sandD: #dcb872; --foam: #ffffff;
   --sea1: #5fd0cf; --sea2: #2fa9bd; --sea3: #1f83a8; --sea4: #1a648f; --whale: #274468;
   --cloud: #ffffff; --cloudS: #cfe5ee;
@@ -27,7 +27,7 @@
   --bark: #8a5a3a; --barkD: #63402c; --cast: #3a7d3c;
   --roof: #c8573a; --roofD: #9c3f2d; --slate: #5b6684; --slateD: #434c69;
   --wall: #fff3d9; --wallD: #e4cfa6; --timber: #6b4530; --door: #7a4a2f; --win: #6fa9c4;
-  --flagB: #ffc92e; --outline: #1c2142; --gold: #ffc92e; --sun: #ffe169; --sunL: #fff3b0; --sunH: #ffd23f; --star: transparent; --fig-n: #1c2142; --on-ground: #14183a; --on-snow: #14183a;
+  --flagB: #ffc92e; --sun: #ffe169; --sunL: #fff3b0; --sunH: #ffd23f; --star: transparent; --fig-n: #1c2142; --on-snow: #14183a; --set-dim: none;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,7 +35,7 @@
   color-scheme: dark;
   --sky1: #10143a; --sky2: #1a1c4c; --sky3: #2b2a63; --sky4: #432f70; --sky5: #5e3d7c;
   --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
-  --ink: #f3efe0; --ink-soft: #c5c4da; --surface: #171b3d; --surface-2: #232852;
+  --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;
   --edge: #f3efe0; --link: #9cc6ff; --focus: #ffd95c; --focus-gap: #10143a;
   --cta: #ffc92e; --cta-ink: #1c2142; --cta-edge: #fff3c9; --cta-low: #b67d0c;
   --note: #ffdf8c; --note-bg: #2d2c4d;
@@ -46,7 +46,7 @@
   --ipe1: #f2c65a; --ipe2: #cf9a3a; --ipe3: #96692f;
   --leafL: #2f7162; --leaf: #1f5650; --leafD: #143f42;
   --pink1: #d58cb4; --pink2: #a85d92; --pink3: #743f73;
-  --trail: #c2a987; --path: #c2a987; --pathE: #6b5a5e; --clay: #84475a;
+  --path: #c2a987; --pathE: #6b5a5e; --clay: #84475a;
   --sand: #a08d88; --sandL: #bba798; --sandD: #75687a; --foam: #b8d3ea;
   --sea1: #2f7390; --sea2: #20547c; --sea3: #183f68; --sea4: #122e56; --whale: #0c1f40;
   --cloud: #8f93c4; --cloudS: #62669f;
@@ -59,14 +59,14 @@
   --bark: #5b4150; --barkD: #3f2e40; --cast: #143a40;
   --roof: #7d3f58; --roofD: #5a2d49; --slate: #3a4270; --slateD: #2a3059;
   --wall: #8f88a6; --wallD: #6b6689; --timber: #35273f; --door: #3a2940; --win: #ffd95c;
-  --flagB: #ffc92e; --outline: #0b0e2b; --gold: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --on-ground: #f3efe0; --on-snow: #14183a;
+  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --on-snow: #14183a; --set-dim: brightness(.8) saturate(.9);
 }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --sky1: #10143a; --sky2: #1a1c4c; --sky3: #2b2a63; --sky4: #432f70; --sky5: #5e3d7c;
   --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
-  --ink: #f3efe0; --ink-soft: #c5c4da; --surface: #171b3d; --surface-2: #232852;
+  --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;
   --edge: #f3efe0; --link: #9cc6ff; --focus: #ffd95c; --focus-gap: #10143a;
   --cta: #ffc92e; --cta-ink: #1c2142; --cta-edge: #fff3c9; --cta-low: #b67d0c;
   --note: #ffdf8c; --note-bg: #2d2c4d;
@@ -77,7 +77,7 @@
   --ipe1: #f2c65a; --ipe2: #cf9a3a; --ipe3: #96692f;
   --leafL: #2f7162; --leaf: #1f5650; --leafD: #143f42;
   --pink1: #d58cb4; --pink2: #a85d92; --pink3: #743f73;
-  --trail: #c2a987; --path: #c2a987; --pathE: #6b5a5e; --clay: #84475a;
+  --path: #c2a987; --pathE: #6b5a5e; --clay: #84475a;
   --sand: #a08d88; --sandL: #bba798; --sandD: #75687a; --foam: #b8d3ea;
   --sea1: #2f7390; --sea2: #20547c; --sea3: #183f68; --sea4: #122e56; --whale: #0c1f40;
   --cloud: #8f93c4; --cloudS: #62669f;
@@ -90,5 +90,5 @@
   --bark: #5b4150; --barkD: #3f2e40; --cast: #143a40;
   --roof: #7d3f58; --roofD: #5a2d49; --slate: #3a4270; --slateD: #2a3059;
   --wall: #8f88a6; --wallD: #6b6689; --timber: #35273f; --door: #3a2940; --win: #ffd95c;
-  --flagB: #ffc92e; --outline: #0b0e2b; --gold: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --on-ground: #f3efe0; --on-snow: #14183a;
+  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --on-snow: #14183a; --set-dim: brightness(.8) saturate(.9);
 }
