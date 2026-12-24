@@ -176,10 +176,10 @@ const cloud = (cv, x, y, s, soft = false) => {
 
 /* ---------- the trail ---------- */
 /* Same source as the avatar's keyframes: tools/route.mjs. */
-const ROCK = STOPS.find(s => s.id === 'guide').y, GATE = STOPS.find(s => s.id === 'crossing').y, TREELINE = 1158;
+const ROCK = STOPS.find(s => s.id === 'tsystems').y, GATE = STOPS.find(s => s.id === 'crossing').y, TREELINE = 1040;
 function trailPoints(scale, cx) {
   const pts = []; let len = 0, last = null;
-  for (let y = 0; y <= H - 88; y += 0.25) {
+  for (let y = 0; y <= STOPS.at(-1).y; y += 0.25) {
     const x = cx + trailX(y) * scale;
     if (last) len += Math.hypot(x - last[0], y - last[1]);
     pts.push([x, y, len]); last = [x, y];
@@ -282,7 +282,7 @@ function clouds() {
   return [toSymbol('clouds-back', back), toSymbol('clouds-front', front), toSymbol('clouds-wisps', wisps)];
 }
 
-/* ---------- 3. Alps: far massif, summit, snow, pines, meadow, lake, town ---------- */
+/* ---------- 3. Alps: far massif, summit, snow, pines, meadow, town ---------- */
 const ALP0 = 792; // journey y where the alpine drawings start
 function snowyRidge(cv, crest, foot, line, rough) {
   for (let x = 0; x < cv.w; x++) {
@@ -326,33 +326,25 @@ function alps() {
   scatter(105, 1262, 1400, (x, y) => pine(cv, x, Y(y), rint(17, 32), y < 1300 ? 0.3 : 0), 21);
   // meadows
   const M = [{ lit: 'mA1', body: 'mA2', shade: 'mA3' }, { lit: 'mB1', body: 'mB2', shade: 'mB3' }];
-  [[1404, 11, 76, 0], [1462, 12, 62, 1], [1522, 13, 88, 0], [1580, 9, 70, 1], [1716, 8, 80, 0], [1786, 7, 66, 1]].forEach(([y, a, l, m], i) => {
+  [[1404, 11, 76, 0], [1452, 12, 62, 1], [1500, 9, 88, 0], [1560, 7, 66, 1]].forEach(([y, a, l, m], i) => {
     const f = wave(i + 20, a, l), top = ridge(cv, x => Y(y) + f(x), h, M[m], 76);
     scatter(54, y + 4, y + 62, (x, yy) => Y(yy) > top[x] + 3 && tuft(cv, x, Y(yy), M[m].shade), 8);
     scatter(40, y + 4, y + 62, (x, yy, n) => { if (Y(yy) > top[x] + 3) { cv.set(x, Y(yy), ['ipe2', 'cloud', 'pink2'][n % 3]); cv.set(x, Y(yy) + 1, M[m].shade); } }, 8);
     if (i < 3) scatter(13, y + 6, y + 60, (x, yy, n) => Math.abs(x - CX) > 40 && Y(yy) > top[x] + 2 && (n % 2 ? pine(cv, x, Y(yy), rint(16, 26)) : tree(cv, x, Y(yy), rint(6, 9), LEAF)), 24);
-    if (i === 3) { // lake
-      for (let yy = 0; yy < 74; yy++) for (let x = 0; x < W; x++) {
-        const e = ((x - 134) / 96) ** 2 + ((yy - 37) / 33) ** 2 + Math.sin(x / 17) * 0.05;
-        if (e < 1.06 && x < CX + trailX(1604 + yy - up) - 18) cv.set(x, Y(1604) + yy, e > 0.97 ? 'mB3' : e > 0.9 ? 'foam' : yy > 38 + bayer(x, yy) * 5 ? 'sea3' : 'sea2');
-      }
-      for (let n = 0; n < 46; n++) { const x = rint(44, 214), yy = rint(12, 62), px = cv.get(x, Y(1604) + yy); if (px === 'sea2' || px === 'sea3') cv.rect(x, Y(1604) + yy, rint(4, 12), 1, 'sea1'); }
-      scatter(20, 1588, 1606, (x, yy) => pine(cv, x, Y(yy), rint(14, 24)), 24);
-    }
   });
   const cow = (x, y, f) => cv.art(x, Y(y), f ? ['bb.......', 'bbwwbbwwt', '.wwwbbwwt', '..wwwwww.', '..b....b.', '..b....b.'] : ['.......bb', 'twwbbwwbb', 'twwbbwww.', '.wwwwww..', '.b....b..', '.b....b..'], { b: 'timber', w: 'cloud', t: 'timber' });
-  cow(330, 1478, 0); cow(350, 1492, 1); cow(302, 1500, 0); cow(196, 1560, 1); cow(400, 1556, 0); cow(424, 1546, 1);
+  cow(330, 1440, 0); cow(350, 1446, 1); cow(420, 1604, 0); cow(396, 1610, 1);
   // town
   const town = [
-    ['h', 118, 1800, 20, 19, {}], ['c', 158, 1806], ['h', 300, 1804, 22, 19, {}], ['h', 384, 1802, 20, 28, {}], ['h', 414, 1806, 24, 19, { roof: 'slate' }], ['h', 462, 1800, 20, 28, {}], ['h', 498, 1806, 24, 19, {}],
-    ['h', 88, 1842, 24, 28, {}], ['h', 130, 1846, 22, 19, { roof: 'slate' }], ['h', 172, 1840, 22, 28, {}], ['h', 322, 1850, 24, 28, { roof: 'slate' }], ['h', 360, 1846, 22, 19, {}], ['h', 398, 1852, 26, 28, {}], ['h', 442, 1846, 22, 28, { roof: 'slate' }], ['h', 484, 1852, 26, 19, {}], ['h', 528, 1846, 22, 28, {}],
-    ['h', 108, 1890, 26, 19, {}], ['h', 152, 1892, 24, 28, { roof: 'slate' }], ['h', 196, 1888, 24, 19, {}], ['h', 300, 1896, 26, 28, {}], ['h', 344, 1892, 24, 28, {}], ['h', 384, 1898, 26, 19, { roof: 'slate' }], ['h', 428, 1894, 24, 28, {}], ['h', 470, 1898, 26, 28, {}], ['h', 516, 1892, 24, 19, { roof: 'slate' }],
+    ['h', 118, 1448, 20, 19, {}], ['c', 158, 1454], ['h', 300, 1452, 22, 19, {}], ['h', 384, 1450, 20, 28, {}], ['h', 414, 1454, 24, 19, { roof: 'slate' }], ['h', 462, 1448, 20, 28, {}], ['h', 498, 1454, 24, 19, {}],
+    ['h', 88, 1490, 24, 28, {}], ['h', 130, 1494, 22, 19, { roof: 'slate' }], ['h', 172, 1488, 22, 28, {}], ['h', 322, 1498, 24, 28, { roof: 'slate' }], ['h', 360, 1494, 22, 19, {}], ['h', 398, 1500, 26, 28, {}], ['h', 442, 1494, 22, 28, { roof: 'slate' }], ['h', 484, 1500, 26, 19, {}], ['h', 528, 1494, 22, 28, {}],
+    ['h', 108, 1538, 26, 19, {}], ['h', 152, 1540, 24, 28, { roof: 'slate' }], ['h', 196, 1536, 24, 19, {}], ['h', 300, 1544, 26, 28, {}], ['h', 344, 1540, 24, 28, {}], ['h', 384, 1546, 26, 19, { roof: 'slate' }], ['h', 428, 1542, 24, 28, {}], ['h', 470, 1546, 26, 28, {}], ['h', 516, 1540, 24, 19, { roof: 'slate' }],
   ];
   for (const [t, x, y, w, hh, o] of town) { if (t === 'c') church(cv, x, Y(y)); else if (clearOfTrail(x + w / 2, y, 26) && clearOfTrail(x + w / 2, y - 20, 22)) house(cv, x, Y(y), w, hh, o); }
-  scatter(18, 1812, 1920, (x, y) => (x < 90 || x > 545) && tree(cv, x, Y(y), rint(6, 9), LEAF), 22);
-  scatter(16, 1902, 1926, (x, y) => tree(cv, x, Y(y), rint(4, 5), LEAF), 20);
+  scatter(18, 1460, 1568, (x, y) => (x < 90 || x > 545) && tree(cv, x, Y(y), rint(6, 9), LEAF), 22);
+  scatter(16, 1550, 1574, (x, y) => tree(cv, x, Y(y), rint(4, 5), LEAF), 20);
   // hand over to the flat colour the page continues with
-  for (let x = 0; x < W; x++) for (let y = 1896; y < H + up; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1914 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
+  for (let x = 0; x < W; x++) for (let y = 1544; y < H + up; y++) { const c = cv.get(x, Y(y)); if ((c === 'mB1' || c === 'mB3') && y > 1562 + bayer(x, y) * 8) cv.set(x, Y(y), 'mB2'); }
   return toSymbol('alps', cv);
 }
 

@@ -1,9 +1,13 @@
-// The seven sets the traveller steps into. Each is a list of full frames on the character's own pixel grid:
+// The six sets the traveller steps into. Each is a list of full frames on the character's own pixel grid:
 // the trail crosses at x = TX, the floor is at y = FY. `play` is the traveller's part, in the same frame numbers:
 // [frame, dx from the trail, pose or 'walk' / 'pack' cycle]. Light comes from the top right, as on the character.
 import { Px } from './pixels.mjs';
 import { plane, bike, prop, INK as O, PAL as C } from './avatar.mjs';
 export const SW = 216, SH = 124, TX = 30, FY = 104;
+/** The glass of the computer at home. The project panels take its place when the view zooms in. */
+export const GLASS = { x: 112, y: 44, w: 36, h: 32 };
+/** Where the project names rise, on a plain piece of wall beside the computer. */
+export const WALL = { x: 146, y: 11, w: 64, h: 40 };
 /** An outlined object on its own layer, so overlapping things keep their contours. */
 const ob = (c, f, dx = 0, dy = 0) => { const q = new Px(SW, SH); f(q); q.outline(O); return c.put(q, dx, dy); };
 const noise = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -41,42 +45,8 @@ function phone(c, x, floor, on) {
 }
 function pack(c, x) { ob(c, q => q.r(x + 1, 87, 13, 17, C.r).r(x, 90, 15, 14, C.r).r(x + 1, 86, 12, 3, C.y).r(x + 12, 90, 3, 14, '#f07a63').r(x + 3, 95, 9, 8, C.R).r(x + 6, 97, 3, 1, C.y).r(x, 102, 15, 2, C.R)); }
 function snowboard(c, x) { ob(c, q => { for (let j = 0; j < 46; j++) { const n = j < 2 || j > 43 ? 1 : 0; q.r(x + n - Math.floor(j / 15), 58 + j, 7 - 2 * n, 1, j % 14 < 4 ? C.r : C.y); if (!n) q.r(x - Math.floor(j / 15), 58 + j, 1, 1, C.Y); } }); }
-function coins(c, x, floor, n) { if (n > 0) ob(c, q => { for (let i = 0; i < n; i++) { const o = (i * 7) % 3 - 1, y = floor - 3 - i * 3; q.r(x + o, y, 11, 3, C.y).r(x + o, y + 2, 11, 1, C.Y).r(x + o + 7, y, 2, 1, '#fff4dc'); } }); }
 function books(c, x, floor, list) { ob(c, q => { let i = x; for (const [w, h, a, b] of list) { q.r(i, floor - h, w, h, a).r(i, floor - h + 2, w, 1, b).r(i, floor - 3, w, 1, b); i += w; } }); }
 function plant(c, x, floor, k = 1) { ob(c, q => q.line([[x + 5, floor - 8], [x + 1, floor - 15 * k]], '#4d9a4a', 2).line([[x + 5, floor - 8], [x + 9, floor - 17 * k]], '#6fb548', 2).line([[x + 5, floor - 8], [x + 5, floor - 20 * k]], '#6fb548', 2).r(x - 1, floor - 14 * k, 3, 3, '#4d9a4a').r(x + 9, floor - 18 * k, 4, 3, '#8fce5c').r(x + 4, floor - 21 * k, 4, 3, '#8fce5c').r(x + 1, floor - 8, 9, 8, C.r).r(x + 8, floor - 8, 2, 8, '#f07a63').r(x, floor - 9, 11, 2, C.R)); }
-
-/* --- 4. Overnight ------------------------------------------------------------------------------------------- */
-const OV = 20;
-function overnight(i) {
-  const c = new Px(SW, SH), done = i >= 14, wake = i >= 9 ? (i >= 10 ? 2 : 1) : 0;
-  room(c, 44, 8, 168, '#333c74', '#2a3163', '#6b4a4f', '#1f2650');
-  for (let y = 12; y < 86; y += 8) for (let x = 50 + (y % 16 ? 6 : 0); x < 208; x += 12) c.set(x, y, '#3c4683');
-  // the window: the night passes while he works, and the last frames bring the first light
-  const wx = 53, wy = 14, ww = 84, wh = 48, dawn = Math.max(0, i - 13) / 6, sky = [['#0f1740', '#17205a', '#243076'], ['#1a2258', '#38397c', '#6a4f8c'], ['#2b3a7c', '#7a5c9a', '#e08c7c']][dawn > .6 ? 2 : dawn > 0 ? 1 : 0];
-  ob(c, q => q.r(wx - 3, wy - 3, ww + 6, wh + 6, '#c98f5e').r(wx - 3, wy - 3, ww + 6, 1, '#e3b27f').r(wx - 6, wy + wh + 2, ww + 12, 3, '#e3b27f').r(wx - 6, wy + wh + 4, ww + 12, 1, '#a86f45'));
-  c.r(wx, wy, ww, 18, sky[0]).r(wx, wy + 18, ww, 14, sky[1]).r(wx, wy + 32, ww, 16, sky[2]);
-  for (let x = wx; x < wx + ww; x++) { if (x % 2) c.set(x, wy + 17, sky[1]).set(x, wy + 31, sky[2]); }
-  const inW = (x, y, k) => x >= wx && x < wx + ww && y >= wy && y < wy + wh && c.set(x, y, k);
-  if (dawn < .7) for (let s = 0; s < 22; s++) { const n = noise(s + 3, s * 7 + 1); const x = wx + n % ww, y = wy + (n >> 8) % 30; if ((s + i) % 5) inW(x, y, s % 3 ? '#c9d4ff' : '#ffffff'); }
-  { const a = i / (OV - 1), mx = wx + 12 + a * 60, my = wy + 20 - Math.sin(Math.PI * (.12 + a * .8)) * 12; const m = new Px(SW, SH); m.disc(mx, my, 8, '#fff1c4').disc(mx + 4, my - 2, 6.4, null); for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) if (m.get(x, y)) inW(x, y, m.get(x, y)); }
-  const roofs = [[0, 9, 13], [10, 12, 17], [23, 10, 11], [34, 14, 15], [49, 9, 20], [59, 12, 12], [72, 12, 16]];
-  roofs.forEach(([x, w, h], n) => { c.r(wx + x, wy + wh - h, w, h, n % 2 ? '#121a45' : '#0d1436'); for (let k = 0; k < w / 2 - 1; k++) c.r(wx + x + k, wy + wh - h - 1 - k, w - 2 * k, 1, n % 2 ? '#121a45' : '#0d1436'); for (let k = 0; k < 4; k++) { const n2 = noise(n * 5 + k, k + 2); if ((n2 + (i >> 2)) % 3) c.r(wx + x + 2 + (k % 2) * 4, wy + wh - h + 3 + (k >> 1) * 5, 2, 2, dawn > .6 ? '#ffb38a' : '#ffc92e'); } });
-  c.r(wx + 41, wy, 2, wh, '#c98f5e').r(wx + 43, wy, 1, wh, '#8f5c3a').r(wx, wy + 23, ww, 2, '#c98f5e').r(wx, wy + 25, ww, 1, '#8f5c3a');
-  // wall: a shelf, and a clock that runs through the night
-  ob(c, q => q.r(150, 38, 54, 3, '#c98f5e').r(150, 40, 54, 1, '#8f5c3a').r(155, 41, 2, 4, '#8f5c3a').r(196, 41, 2, 4, '#8f5c3a'));
-  books(c, 153, 38, [[5, 15, C.t, C.c], [4, 18, C.r, C.y], [6, 13, C.y, C.r], [4, 16, '#74a5d4', C.c]]); plant(c, 189, 38, .9);
-  ob(c, q => q.disc(181, 24, 7, '#fff4dc')); { const h = (i / OV) * Math.PI * 2 * .75 + Math.PI * 1.5, m = i * Math.PI / 3; c.line([[180.5, 23.5], [180.5 + Math.sin(h) * 3, 23.5 - Math.cos(h) * 3]], C.r, 1).line([[180.5, 23.5], [180.5 + Math.sin(m) * 5, 23.5 - Math.cos(m) * 5]], O, 1); }
-  // the lamp's light falls on the desk first, then on everything that stands on it
-  const lit = '#5a5486'; for (let y = 58; y < 83; y++) { const w = (y - 58) * .8 + 6; for (let x = Math.round(193 - w * 1.2); x < Math.min(211, 193 + w); x++) if (y > 60 || x % 2) c.set(x, y, (x - 193 + w * 1.2 < 2 || y < 61) && (x + y) % 2 ? '#333c74' : lit); }
-  desk(c, 97, 112, '#d79a62', '#94603d');
-  c.r(150, 83, 58, 1, '#f7cf93');
-  ob(c, q => q.r(198, 80, 9, 3, C.T).line([[202, 79], [205, 66], [195, 54]], C.t, 2).r(186, 53, 12, 4, C.t).r(184, 56, 16, 3, C.t).r(184, 58, 16, 1, '#ffe9a8'));
-  notebook(c, 105, 83, i < 4 ? 0 : Math.min(16, 2 + (i - 4) * 1.4 | 0), i % 2 === 0 && !done, 36, 26);
-  phone(c, 161, 83, wake); coins(c, 184, 83, i < 6 ? 0 : Math.min(4, 1 + ((i - 6) >> 1)));
-  chair(c, 73, C.t, C.T);
-  if (i >= 1) snowboard(c, 50); if (i >= 4 && i < 16) pack(c, 54);
-  return c;
-}
 
 /* --- 1. Brazil ---------------------------------------------------------------------------------------------- */
 function palm(c, x, y, sway = 0) {
@@ -120,98 +90,135 @@ function crossing(i) {
   if (i < 8) { const p = prop(q => plane(q, { pilot: false }), 80, 72); c.put(p, TX + 118 - 40, FY - 66); ob(c, q => q.r(122, 100, 10, 4, '#aeb8d0').r(125, 96, 7, 4, '#aeb8d0').r(128, 92, 4, 4, '#aeb8d0')); }
   return c;
 }
-/* --- 3. Pocket Guide: an oversized guidebook on the summit --------------------------------------------------- */
-function guide(i) {
+/* --- shared: things on wheels, wings and hooks --- */
+const parked = c => c.put(prop(q => bike(q, 0), 80, 72), TX - 40, FY - 66);
+/** A screen facing us: g is the glass, code its lines so far. */
+function monitor(c, g, lines, cursor, frame = '#3a4468', hi = '#8f98ad') {
+  const mid = g.x + g.w / 2;
+  ob(c, q => q.r(mid - 5, g.y + g.h, 10, 83 - g.y - g.h, '#5f6880').r(mid - 12, 81, 24, 2, '#8f98ad'));
+  ob(c, q => q.r(g.x - 2, g.y - 2, g.w + 4, g.h + 4, frame).r(g.x + g.w + 1, g.y - 2, 1, g.h + 4, hi).r(g.x - 2, g.y - 2, g.w + 4, 1, hi));
+  c.r(g.x, g.y, g.w, g.h, '#16203f');
+  const rows = Math.floor((g.h - 5) / 3), first = Math.max(0, lines - rows);
+  for (let i = first; i < lines; i++) { const [a, l, k] = CODE[i % CODE.length]; c.r(g.x + 3 + a, g.y + 3 + (i - first) * 3, Math.min(l, g.w - 5 - a), 1, C[k]); }
+  if (cursor) c.r(g.x + 3, g.y + 2 + Math.min(lines, rows) * 3, 2, 2, '#fff4dc');
+}
+const keyboard = (c, x) => { ob(c, q => q.r(x, 81, 14, 2, '#c3ccdd')); for (let k = 0; k < 6; k++) c.set(x + 1 + k * 2, 81, '#5f6880'); };
+
+/* --- 3. T-Systems: a bright office below the Alps ------------------------------------------------------------ */
+function tsystems(i) {
   const c = new Px(SW, SH);
-  ob(c, q => { for (let x = 6; x < 212; x++) { const d = 7 + noise(x >> 2, 3) % 3 - (x < 12 || x > 206 ? 3 : 0); q.r(x, FY, 1, d + 4, '#8f9fc0').r(x, FY, 1, d, '#f6fbff').r(x, FY + d - 2, 1, 2, '#c9dcf0'); } });
-  // signpost: three plain arrows, each its own way
-  ob(c, q => q.r(62, 40, 4, 64, '#8a5533').r(65, 40, 1, 64, '#b57e4a').r(60, 38, 8, 3, '#f6fbff')); for (const [x, y, w, k, d, left] of [[56, 45, 26, C.y, C.Y, 0], [46, 57, 26, C.r, C.R, 1], [57, 69, 22, C.t, C.T, 0]]) ob(c, q => { q.r(x, y, w, 8, k).r(x, y + 6, w, 2, d); for (let n = 0; n < 4; n++) q.r(left ? x - n - 1 : x + w + n, y + n, 1, 8 - 2 * n, k); });
-  // the book stands open: cover, page block, two pages of map, and a page in the air while he turns it
-  const bx = 112, by = 34, pw = 45, ph = 62;
-  ob(c, q => q.line([[bx + 12, FY - 2], [bx + 20, by + 50]], '#8a5533', 3).line([[bx + 80, FY - 2], [bx + 72, by + 50]], '#8a5533', 3));
-  ob(c, q => q.r(bx - 3, by - 2, pw * 2 + 8, ph + 5, C.t).r(bx - 3, by + ph + 1, pw * 2 + 8, 2, C.T).r(bx + pw - 2, by - 2, 6, ph + 5, C.T));
-  const page = (x, w, k, side) => { c.r(x, by, w, ph, '#fff4dc').r(x, by + ph - 2, w, 2, '#e2cf9f').r(side ? x + w - 2 : x, by, 2, ph, side ? '#fffdf4' : '#e2cf9f'); map(x + 3, by + 4, w - 6, ph - 10, k); };
-  const map = (x, y, w, h, k) => { if (k === 'text') { c.r(x, y, w - 12, 4, C.r); for (let n = 0; n < 8; n++) c.r(x, y + 9 + n * 5, w - (n % 3) * 6, 2, '#c9b385'); return; } const [land, land2] = k === 'a' ? ['#a9d58a', '#8fc06e'] : ['#ffd98a', '#f0bd5c']; c.r(x, y, w, h, '#a8def0'); for (let j = 0; j < h; j++) { const a = Math.round(3 + Math.sin(j / 5) * 2 + (j < 8 ? 6 - j * .7 : 0)), b = Math.round(w - 4 - Math.sin(j / 7 + 1) * 3); if (b > a) c.r(x + a, y + j, b - a, 1, (j >> 3) % 2 ? land : land2); } c.line([[x + w * .3, y], [x + w * .45, y + h * .4], [x + w * .35, y + h * .7], [x + w * .6, y + h - 1]], '#5fb4d8', 2); };
-  page(bx, pw, i < 4 ? 'text' : 'a', false); page(bx + pw + 1, pw, i < 5 ? 'b' : 'a', true);
-  if (i === 3) ob(c, q => { for (let k = 0; k < 26; k++) q.r(bx + pw + 1 + k, by - Math.round(k * .5), 1, ph, k > 23 ? '#e2cf9f' : '#fff4dc'); });
-  if (i === 4) ob(c, q => { for (let k = 0; k < 22; k++) q.r(bx + pw - k, by - Math.round(k * .5), 1, ph, k > 19 ? '#c9b385' : '#f3e4bd'); });
-  const pin = (x, y, k, d, up) => ob(c, q => q.r(x - 4, y - 14 - up, 9, 7, k).r(x - 3, y - 16 - up, 7, 11, k).r(x - 1, y - 5 - up, 3, 3, k).r(x, y - 2 - up, 1, 2, k).r(x - 3, y - 9 - up, 7, 1, d).r(x - 1, y - 13 - up, 3, 3, '#ffffff'));
-  if (i >= 5) pin(133, 58, C.r, C.R, i === 5 ? 4 : 0); if (i >= 6) pin(178, 72, C.y, C.Y, i === 6 ? 4 : 0); if (i >= 7) pin(191, 60, '#4d7fb5', '#34618f', i === 7 ? 4 : 0);
-  ob(c, q => q.r(bx + 2, by - 5, 24, 1, '#f6fbff').r(bx, by - 4, 29, 3, '#f6fbff').r(bx + 8, by - 1, 9, 1, '#c9dcf0').r(bx + 66, by - 4, 22, 3, '#f6fbff').r(bx + 72, by - 1, 8, 1, '#c9dcf0'));
-  if (i >= 1 && i < 4) { const p = prop(q => plane(q, { pilot: false, prop: i % 2, up: i > 1, tilt: i > 1 ? -.2 : 0 }), 80, 72); c.put(p, TX + [0, 40, 84, 144][i] - 40, FY - 66 - [0, 0, 26, 52][i]); }
-  if (i < 11) snowboard(c, 50);
+  // the plane that brought him leaves over the roof
+  if (i < 4) { const p = prop(q => plane(q, { pilot: false, prop: i % 2, up: i > 1, tilt: i > 1 ? -.2 : 0 }), 80, 72); c.put(p, TX + [0, 34, 82, 140][i] - 40, FY - 66 - [0, 6, 34, 58][i]); }
+  // snow outside, and the office
+  ob(c, q => { for (let x = 2; x < 212; x++) { const d = 7 + noise(x >> 2, 3) % 3 - (x < 8 || x > 206 ? 3 : 0); q.r(x, FY, 1, d + 4, '#8f9fc0').r(x, FY, 1, d, '#f6fbff').r(x, FY + d - 2, 1, 2, '#c9dcf0'); } });
+  room(c, 44, 12, 168, '#eef4f6', '#d5e2ea', '#d9b98c', '#a9bccb');
+  ob(c, q => { q.r(40, 7, 176, 6, '#f6fbff').r(40, 11, 176, 2, '#c9dcf0'); for (let x = 46; x < 212; x += 19) q.r(x, 13, 2, 2 + noise(x, 2) % 4, '#c9dcf0'); });
+  // one wide window: morning over green hills and the Alps
+  const wx = 53, wy = 20, ww = 84, wh = 42; ob(c, q => q.r(wx - 3, wy - 3, ww + 6, wh + 6, '#ffffff').r(wx - 6, wy + wh + 2, ww + 12, 3, '#d9b98c').r(wx - 6, wy + wh + 4, ww + 12, 1, '#b08c5e'));
+  c.r(wx, wy, ww, 18, '#7cc4ea').r(wx, wy + 18, ww, 24, '#b9e3f4'); for (let x = wx; x < wx + ww; x += 2) c.set(x, wy + 17, '#b9e3f4');
+  const cl = Math.floor(i / 2); for (const [x, y, w] of [[8, 5, 13], [54, 9, 16]]) c.r(wx + x + cl, wy + y, w, 3, '#ffffff').r(wx + x + 3 + cl, wy + y - 2, w - 7, 2, '#ffffff');
+  const peaks = [[4, 14], [17, 22], [29, 15], [41, 25], [55, 17], [67, 23], [80, 15]];
+  for (let x = 0; x < ww; x++) { let h = 6; for (const [p, k] of peaks) h = Math.max(h, k - Math.round(Math.abs(x - p) * 1.15)); h += noise(x, 7) % 2; const snow = Math.max(0, h - 11 + (x >> 1) % 3); c.r(wx + x, wy + wh - 5 - h, 1, h, '#8fa8cf').r(wx + x, wy + wh - 5 - h, 1, snow, '#ffffff');
+    const g = 9 + Math.round(Math.sin(x / 9) * 3), g2 = 5 + Math.round(Math.sin(x / 12 + 2) * 2); c.r(wx + x, wy + wh - g, 1, g, '#8fce5c').r(wx + x, wy + wh - g2, 1, g2, '#5aa04a'); }
+  for (const x of [9, 13, 60, 64, 68]) c.r(wx + x, wy + wh - 11, 1, 5, '#2f7d4a').r(wx + x - 1, wy + wh - 9, 3, 3, '#2f7d4a');
+  c.r(wx + 27, wy, 3, wh, '#ffffff').r(wx + 55, wy, 3, wh, '#ffffff').r(wx + 57, wy, 1, wh, '#c9dcf0').r(wx + 29, wy, 1, wh, '#c9dcf0');
+  // the desk by the window
+  desk(c, 97, 112, '#efcf9f', '#b08c5e'); keyboard(c, 98);
+  monitor(c, { x: 114, y: 51, w: 38, h: 26 }, i < 3 ? 0 : Math.floor((i - 2) * 1.6), i % 2 === 0, '#dfe6ee', '#ffffff');
+  ob(c, q => q.r(170, 74, 8, 9, C.t).r(178, 76, 3, 5, C.t).r(170, 74, 2, 9, C.T));
+  plant(c, 192, 83, .9); ob(c, q => q.r(189, 74, 14, 9, '#ffffff').r(189, 81, 14, 2, '#c9dcf0'));
+  chair(c, 73, C.L, C.S);
+  if (i >= 3 && i < 9) pack(c, 50);
+  if (i < 11) snowboard(c, 33);
   return c;
 }
-/* --- 5. Kids' accounts: things that grow --------------------------------------------------------------------- */
-function kids(i) {
-  const c = new Px(SW, SH), g = Math.min(5, Math.max(0, i - 2));
-  // the swing: its seat holds the phone
-  ob(c, q => { q.line([[142, 100], [150, 34]], C.r, 3).line([[160, 100], [152, 34]], C.r, 3).line([[204, 100], [204, 34]], C.r, 3).line([[212, 100], [205, 34]], C.r, 3).r(148, 32, 60, 4, C.r).r(148, 32, 60, 1, '#f07a63'); });
-  c.line([[176, 36], [176, 90]], O, 1).line([[199, 36], [199, 90]], O, 1); ob(c, q => q.r(173, 90, 30, 4, C.y).r(173, 93, 30, 1, C.Y));
-  ob(c, q => { for (let x = 4; x < 214; x++) { const d = 8 + noise(x >> 1, 9) % 3; q.r(x, FY, 1, d + 3, '#8a5a35').r(x, FY, 1, d, '#6fb548').r(x, FY, 1, 2, '#a5db6c'); } }); for (let k = 0; k < 16; k++) { const x = 8 + noise(k, 5) % 200; c.r(x, FY - 2, 1, 2, '#6fb548').set(x + 2, FY - 1, '#a5db6c'); }
-  // the growth chart is a giraffe
-  ob(c, q => { q.r(112, 24, 11, 80, '#ffd469').r(121, 24, 2, 80, '#ffe9a8').r(110, 15, 18, 11, '#ffd469').r(122, 19, 9, 7, '#f0bd5c').r(112, 9, 2, 6, C.b).r(118, 9, 2, 6, C.b).r(107, 16, 4, 3, '#f0bd5c'); }); c.r(119, 18, 2, 3, O).r(128, 21, 1, 1, O); for (const [x, y] of [[113, 30], [118, 36], [113, 44], [118, 52], [113, 60], [118, 68], [113, 76], [118, 84], [113, 92]]) c.r(x, y, 4, 4, '#c9803a'); for (let y = 30; y < 100; y += 6) c.r(112, y, y % 12 === 6 ? 5 : 3, 1, O);
-  // the sapling
-  ob(c, q => { const h = 8 + g * 9, x = 97; q.r(x, FY - h, 3, h, '#8a5533'); const leaf = (dx, dy, w, k) => q.r(x + dx, FY - dy, w, 4, k).r(x + dx + 1, FY - dy - 1, w - 2, 6, k); leaf(-6, 9, 7, '#459646'); leaf(3, 11, 7, '#8fce5c'); if (g > 0) { leaf(-8, 18, 9, '#459646'); leaf(3, 21, 8, '#6fb548'); } if (g > 2) { q.disc(x + 1, FY - h - 1, 11, '#459646').disc(x + 4, FY - h - 4, 7.5, '#6fb548').disc(x + 6, FY - h - 6, 3.5, '#a5db6c'); } if (g > 4) q.r(x - 6, FY - h, 3, 3, C.r).r(x + 4, FY - h + 4, 3, 3, C.r).r(x + 1, FY - h - 8, 3, 3, C.r); });
-  // piggy bank on a crate, with a coin on its way in
-  ob(c, q => q.r(130, 90, 32, 14, '#d79a62').r(130, 90, 32, 1, '#f2bf88').r(130, 96, 32, 1, '#94603d').r(134, 90, 2, 14, '#b57e4a').r(156, 90, 2, 14, '#b57e4a'));
-  if (i >= 4 && i < 9) ob(c, q => { const y = [52, 58, 64, 52, 60][i - 4]; q.disc(147, y, 4, C.y).r(147, y - 2, 1, 4, C.Y); });
-  ob(c, q => q.r(136, 72, 20, 14, '#f29bb0').r(134, 74, 24, 10, '#f29bb0').r(150, 72, 6, 5, '#ffc3d0').r(134, 81, 22, 3, '#d9738c').r(137, 85, 4, 5, '#d9738c').r(151, 85, 4, 5, '#d9738c').r(156, 76, 5, 6, '#ffc3d0').r(150, 69, 4, 4, '#d9738c').r(132, 76, 2, 2, '#d9738c')); c.r(152, 76, 2, 2, O).r(158, 78, 1, 2, '#a5435c').r(143, 72, 6, 1, O);
-  // the phone takes a turn on the swing
-  phone(c, 178, 90, i >= 6 ? 2 : i === 5 ? 1 : 0);
-  return c;
-}
-/* --- 6. ISTA EcoTrend Reporter: heat in, bars out ------------------------------------------------------------- */
-function ista(i) {
-  const c = new Px(SW, SH);
-  room(c, 44, 12, 166, '#a9d3c4', '#7fb5a6', '#b9744a', '#5d9386');
-  for (let x = 52; x < 208; x += 14) for (let y = 18; y < 84; y += 12) x < 201 && c.set(x + (y % 24 ? 7 : 0), y, '#c4e5d9');
-  ob(c, q => q.r(84, 20, 48, 34, '#fff4dc').r(80, 54, 56, 3, '#e2cf9f')); c.r(87, 23, 42, 28, '#b9d6ea'); for (let k = 0; k < 14; k++) c.set(87 + noise(k, 1) % 42, 23 + (noise(k, 4) + i * 3) % 28, '#ffffff'); c.r(87, 47, 42, 4, '#ffffff').r(107, 23, 2, 28, '#fff4dc');
-  // heat rises, two steps at a time
-  if (i > 1) for (let k = 0; k < 4; k++) for (let j = 0; j < 7; j++) c.r(94 + k * 10 + [0, 1, 1, 0, -1, -1, 0][(j + i * 2) % 7], 58 + j, 2, 1, i > 3 ? '#ef8a5e' : '#f2c08a');
-  // radiator with its meter
-  ob(c, q => { q.r(88, 68, 46, 30, '#fff8ea'); for (let x = 88; x < 134; x += 8) q.r(x + 5, 68, 1, 30, '#cdbf9e').r(x + 6, 68, 2, 30, '#e8dcc0'); q.r(88, 68, 46, 2, '#ffffff').r(90, 98, 4, 6, '#aeb8d0').r(128, 98, 4, 6, '#aeb8d0').r(134, 92, 6, 3, '#aeb8d0'); });
-  ob(c, q => q.r(97, 74, 16, 21, '#f1f4f8').r(111, 74, 2, 21, '#ffffff')); c.r(99, 76, 11, 7, '#24304f'); const lit = i >= 3; for (let k = 0; k < 3; k++) c.r(100 + k * 3, 81 - (lit ? [2, 4, 3][(k + i) % 3] : 1), 2, lit ? [2, 4, 3][(k + i) % 3] : 1, lit ? '#ffc92e' : '#5f6880'); c.r(101, 87, 7, 1, '#aeb8d0').r(101, 90, 5, 1, '#aeb8d0');
-  // terminal on a sideboard: one bar per frame
-  ob(c, q => q.r(146, 80, 60, 20, '#d79a62').r(146, 80, 60, 2, '#f2bf88').r(150, 85, 24, 12, '#c98f5e').r(178, 85, 24, 12, '#c98f5e').r(161, 90, 3, 2, '#6b4530').r(189, 90, 3, 2, '#6b4530').r(148, 100, 4, 4, '#94603d').r(200, 100, 4, 4, '#94603d'));
-  ob(c, q => q.r(150, 40, 50, 34, '#3a4468').r(198, 40, 2, 34, '#8f98ad').r(169, 74, 12, 3, '#5f6880').r(162, 77, 26, 3, '#8f98ad')); c.r(153, 43, 44, 28, '#101830').r(156, 46, 3, 1, '#8ff0a0').r(160, 46, 12, 1, '#fff4dc');
-  const hs = [6, 10, 15, 12, 8, 5]; for (let k = 0; k < Math.min(6, i - 4); k++) { const h = k === i - 5 ? hs[k] >> 1 : hs[k]; c.r(157 + k * 6, 69 - h, 4, h, k === 2 ? C.r : k % 2 ? C.y : '#5cc3b4').r(160 + k * 6, 69 - h, 1, h, '#fff4dc'); } c.r(156, 69, 38, 1, '#5f6880');
-  // a small snake, for Python, watches from the top of the screen
-  ob(c, q => { const u = i % 4 < 2 ? 0 : 1; q.line([[153, 37], [160, 35], [167, 37], [175, 35], [182, 37]], '#4d7fb5', 3).line([[182, 37], [186, 33], [184, 28 - u]], '#ffc92e', 3).r(182, 24 - u, 9, 6, '#ffc92e').r(150, 38, 4, 2, '#4d7fb5'); }); { const u = i % 4 < 2 ? 0 : 1; c.r(187, 26 - u, 1, 2, O); if (i % 3 === 0) c.r(191, 28 - u, 3, 1, C.r); }
-  if (i < 11) { const q = prop(q => bike(q, 0), 80, 72); c.put(q, TX - 40, FY - 66); }
-  return c;
-}
-/* --- 7. Now: the room where the hobbies live ------------------------------------------------------------------ */
-function now(i) {
+/* --- 4. Home: his own projects, and everything else he likes --------------------------------------------------- */
+const HOME_IN = 6; // frames before the view zooms in
+function home(i) {
   const c = new Px(SW, SH);
   room(c, 44, 8, 168, '#f6dfb4', '#e6c48c', '#c17a4a', '#b98a50');
   // window on the vineyards, late sun
-  ob(c, q => q.r(74, 15, 72, 46, '#ffffff').r(70, 60, 80, 3, '#d9e2ec')); c.r(77, 18, 66, 40, '#ffd9a0').r(77, 18, 66, 14, '#a9d8ea').r(77, 32, 66, 6, '#ffe9c0').disc(126, 36, 6, '#fff8dc');
-  for (let x = 77; x < 143; x++) { const h = 15 + Math.round(Math.sin(x / 11) * 5), g = 7 + Math.round(Math.sin(x / 9 + 2) * 3); c.r(x, 58 - h, 1, h, (x + (h >> 1)) % 5 < 2 ? '#5aa04a' : '#7cbb58').r(x, 58 - g, 1, g, '#4d8f46'); } c.r(109, 18, 2, 40, '#ffffff');
-  // snowboard on the wall, headphones on a hook, shelf of books
-  ob(c, q => { for (let j = 0; j < 40; j++) q.r(56 + (j < 2 || j > 37 ? 1 : 0), 16 + j, j < 2 || j > 37 ? 5 : 7, 1, j % 14 < 4 ? C.r : C.y); }); c.r(58, 25, 3, 2, O).r(58, 45, 3, 2, O);
-  ob(c, q => q.r(156, 34, 50, 3, '#94603d').r(160, 37, 2, 4, '#6b4530').r(200, 37, 2, 4, '#6b4530')); books(c, 159, 34, [[5, 16, C.r, C.y], [4, 13, C.c, C.r], [6, 18, C.S, C.c], [4, 14, C.y, C.r], [5, 17, C.t, C.c], [5, 12, '#74a5d4', C.c]]); ob(c, q => q.r(192, 27, 12, 5, C.R).r(191, 31, 13, 3, C.T));
-  desk(c, 97, 60, '#d79a62', '#94603d', false); notebook(c, 101, 83, i < 4 ? 0 : Math.min(9, (i - 3) * 3), i % 2 === 0, 32, 23);
-  // tech corner: headphones, a game pad and a camera on a low shelf
-  ob(c, q => q.r(162, 62, 44, 3, '#94603d').r(166, 65, 2, 4, '#6b4530').r(200, 65, 2, 4, '#6b4530'));
-  ob(c, q => q.r(165, 53, 13, 9, '#454d62').r(168, 51, 5, 2, '#454d62').r(165, 55, 13, 2, C.r).disc(171.5, 57.5, 3.4, '#aeb8d0').disc(171.5, 57.5, 1.8, '#24304f'));
-  ob(c, q => q.r(184, 56, 17, 5, '#5a6aa0').r(183, 58, 4, 4, '#5a6aa0').r(198, 58, 4, 4, '#5a6aa0').r(184, 56, 17, 1, '#8f9fd0')); c.r(187, 57, 1, 3, '#fff4dc').r(186, 58, 3, 1, '#fff4dc').r(196, 57, 2, 1, C.r).r(198, 58, 2, 1, C.y);
+  ob(c, q => q.r(54, 13, 46, 42, '#ffffff').r(50, 54, 54, 3, '#d9e2ec')); c.r(57, 16, 40, 36, '#ffd9a0').r(57, 16, 40, 12, '#a9d8ea').r(57, 28, 40, 6, '#ffe9c0').disc(87, 32, 6, '#fff8dc');
+  for (let x = 57; x < 97; x++) { const h = 13 + Math.round(Math.sin(x / 11) * 5), g = 7 + Math.round(Math.sin(x / 9 + 2) * 3); c.r(x, 52 - h, 1, h, (x + (h >> 1)) % 5 < 2 ? '#5aa04a' : '#7cbb58').r(x, 52 - g, 1, g, '#4d8f46'); } c.r(76, 16, 2, 36, '#ffffff');
+  // the snowboard hangs above the desk as soon as he is in
+  if (i >= 1) { ob(c, q => { for (let j = 0; j < 58; j++) { const n = j < 2 || j > 55 ? 1 : 0; q.r(106 + j, 20 + n, 1, 7 - 2 * n, j % 17 < 5 ? C.r : C.y); if (!n) q.r(106 + j, 26, 1, 1, j % 17 < 5 ? C.R : C.Y); } }); c.r(119, 21, 2, 5, O).r(149, 21, 2, 5, O); }
+  ob(c, q => q.r(114, 28, 3, 3, '#6b4530').r(153, 28, 3, 3, '#6b4530'));
+  // books, and below them the camera and the game pad
+  ob(c, q => q.r(172, 34, 36, 3, '#94603d').r(176, 37, 2, 4, '#6b4530').r(202, 37, 2, 4, '#6b4530')); books(c, 174, 34, [[5, 16, C.r, C.y], [4, 13, C.c, C.r], [6, 18, C.S, C.c], [4, 14, C.y, C.r], [5, 17, C.t, C.c], [5, 12, '#74a5d4', C.c]]);
+  ob(c, q => q.r(164, 62, 44, 3, '#94603d').r(168, 65, 2, 4, '#6b4530').r(202, 65, 2, 4, '#6b4530'));
+  ob(c, q => q.r(167, 53, 13, 9, '#454d62').r(170, 51, 5, 2, '#454d62').r(167, 55, 13, 2, C.r).disc(173.5, 57.5, 3.4, '#aeb8d0').disc(173.5, 57.5, 1.8, '#24304f'));
+  ob(c, q => q.r(186, 56, 17, 5, '#5a6aa0').r(185, 58, 4, 4, '#5a6aa0').r(200, 58, 4, 4, '#5a6aa0').r(186, 56, 17, 1, '#8f9fd0')); c.r(189, 57, 1, 3, '#fff4dc').r(188, 58, 3, 1, '#fff4dc').r(198, 57, 2, 1, C.r).r(200, 58, 2, 1, C.y);
+  desk(c, 97, 60, '#d79a62', '#94603d', false); keyboard(c, 98); monitor(c, GLASS, i < 4 ? 0 : i < HOME_IN ? (i - 3) * 3 : 9, i % 2 === 0);
   // gym corner: rack, kettlebell, dumbbells
-  ob(c, q => q.r(161, 88, 34, 3, '#aeb8d0').r(157, 81, 5, 17, C.r).r(162, 84, 3, 11, C.R).r(193, 81, 5, 17, C.r).r(190, 84, 3, 11, C.R)); ob(c, q => q.r(168, 98, 3, 6, '#454d62').r(184, 98, 3, 6, '#454d62').r(166, 95, 22, 3, '#5f6880'));
+  ob(c, q => q.r(165, 88, 30, 3, '#aeb8d0').r(161, 81, 5, 17, C.r).r(166, 84, 3, 11, C.R).r(193, 81, 5, 17, C.r).r(190, 84, 3, 11, C.R)); ob(c, q => q.r(170, 98, 3, 6, '#454d62').r(184, 98, 3, 6, '#454d62').r(168, 95, 20, 3, '#5f6880'));
   ob(c, q => q.disc(205, 98, 5.6, C.t).r(202, 89, 7, 2, C.T).r(201, 90, 2, 4, C.T).r(208, 90, 2, 4, C.T).r(207, 95, 2, 3, '#9fe0ea'));
   chair(c, 73, C.S, '#2b4f77');
-  if (i >= 4) pack(c, 56);
-  if (i >= 1) c.put(prop(q => bike(q, 0), 80, 72), TX - 40, FY - 66);
+  if (i >= 4 && i < 8) pack(c, 52);
+  if (i >= 1 && i < 13) parked(c);
+  return c;
+}
+/* --- 5. Scalable Capital: the night office above Munich --------------------------------------------------------- */
+const MU = 20;
+function munich(c, wx, wy, ww, wh, i) {
+  const at = (x, y, k) => x >= 0 && x < ww && y >= 0 && y < wh && c.set(wx + x, wy + y, k), box = (x, y, w, h, k) => { for (let j = 0; j < h; j++) for (let n = 0; n < w; n++) at(x + n, y + j, k); };
+  box(0, 0, ww, 17, '#131b4a'); box(0, 17, ww, 13, '#1f2a68'); box(0, 30, ww, wh - 30, '#38427f'); for (let x = 0; x < ww; x += 2) { at(x, 16, '#1f2a68'); at(x + 1, 29, '#38427f'); }
+  for (let s = 0; s < 20; s++) { const n = noise(s + 3, s * 7 + 1); if ((s + i) % 5) at(n % ww, (n >> 8) % 22, s % 3 ? '#c9d4ff' : '#ffffff'); }
+  { const m = new Px(ww, wh), mx = 10 + i / MU * 5, my = 11 - i / MU * 2; m.disc(mx, my, 6, '#fff1c4').disc(mx + 3, my - 2, 5, null); for (let y = 0; y < wh; y++) for (let x = 0; x < ww; x++) if (m.get(x, y)) at(x, y, m.get(x, y)); }
+  // the Alps, far behind
+  for (let x = 0; x < ww; x++) { let h = 3; for (const [p, k] of [[6, 13], [17, 17], [30, 12], [48, 15], [61, 19], [74, 14], [86, 17]]) h = Math.max(h, k - Math.abs(x - p)); const t = wh - 7 - h; box(x, t, 1, h, '#5a66a6'); if (h > 11) box(x, t, 1, h - 11 + x % 2, '#c3cdf0'); }
+  // Olympiaturm: a thin shaft with its basket
+  box(75, 13, 2, wh - 13, '#aeb8d0'); box(76, 4, 1, 9, C.r); box(72, 14, 8, 3, '#d9e2f0'); box(73, 17, 6, 2, '#8f98ad'); box(74, 11, 4, 2, '#aeb8d0'); at(76, 3, i % 4 < 2 ? '#ff8a70' : C.r);
+  // Frauenkirche, floodlit: two brick towers under round copper domes, the steep nave behind
+  const b = '#c9764c', d = '#97502f', l = '#eda06c', g = '#5fb59a', G = '#3b8672', hi = '#a5e0c4', ink = '#1a1f45';
+  for (let j = 0; j < 15; j++) box(39 - 0, 24 + j, 14, 1, j % 3 ? '#8f4030' : '#7a3428'); // roof between the towers
+  box(36, 38, 20, wh - 38, d); 
+  for (const x of [28, 50]) {
+    box(x - 1, 16, 13, wh - 16, ink); box(x, 17, 11, wh - 17, b); box(x + 8, 17, 3, wh - 17, l); box(x, 17, 2, wh - 17, d);
+    box(x, 24, 11, 1, d); box(x, 33, 11, 1, d);
+    box(x + 2, 18, 7, 5, '#fff1c4'); box(x + 5, 18, 1, 5, ink); // clock storey
+    box(x + 5, 26, 1, 5, ink); box(x + 3, 26, 1, 5, ink); box(x + 7, 26, 1, 5, ink); box(x + 5, 36, 1, 6, ink);
+    // the dome swells past the wall, then closes to a point
+    for (const [y, w] of [[15, 9], [14, 11], [13, 13], [12, 13], [11, 13], [10, 13], [9, 11], [8, 9], [7, 7], [6, 3], [5, 3], [4, 1], [3, 1]]) { const x0 = x + 5 - (w >> 1); box(x0 - 1, y, w + 2, 1, ink); box(x0, y, w, 1, g); if (w > 3) { box(x0, y, 2, 1, G); box(x0 + w - 4, y, 2, 1, hi); } }
+    at(x + 5, 2, '#ffd469'); at(x + 5, 1, '#ffd469');
+  }
+  // roofs of the old town, some windows still lit
+  [[0, 13, 11], [12, 12, 8], [23, 9, 6], [38, 13, 7], [60, 11, 9], [69, 12, 7], [80, 10, 11]].forEach(([x, w, h], n) => { const k = n % 2 ? '#1a2356' : '#131b45', red = n % 2 ? '#8a3f3a' : '#73343a'; box(x, wh - h, w, h, k); for (let j = 0; j < 4; j++) box(x + j, wh - h - 1 - j, w - 2 * j, 1, red); for (let q = 0; q < 3; q++) if ((noise(n * 5 + q, q + 2) + (i >> 2)) % 3) box(x + 2 + q * 4, wh - h + 2 + q % 2 * 2, 2, 2, '#ffd469'); });
+}
+function scalable(i) {
+  const c = new Px(SW, SH), done = i >= 17, wake = i >= 5 ? (i >= 6 ? 2 : 1) : 0;
+  room(c, 44, 8, 168, '#333c74', '#2a3163', '#6b4a4f', '#1f2650');
+  const wx = 53, wy = 13, ww = 86, wh = 51;
+  ob(c, q => q.r(wx - 3, wy - 3, ww + 6, wh + 6, '#c98f5e').r(wx - 3, wy - 3, ww + 6, 1, '#e3b27f').r(wx - 6, wy + wh + 2, ww + 12, 3, '#e3b27f').r(wx - 6, wy + wh + 4, ww + 12, 1, '#a86f45'));
+  munich(c, wx, wy, ww, wh, i);
+  // the lamp's light falls on the desk
+  for (let y = 60; y < 83; y++) { const w = (y - 60) * .7 + 5; for (let x = Math.round(192 - w * 1.2); x < Math.min(211, 193 + w); x++) if (y > 62 || x % 2) c.set(x, y, '#5a5486'); }
+  desk(c, 97, 112, '#d79a62', '#94603d'); c.r(150, 83, 58, 1, '#f7cf93');
+  ob(c, q => q.r(198, 80, 9, 3, C.T).line([[202, 79], [205, 68], [195, 57]], C.t, 2).r(186, 56, 12, 4, C.t).r(184, 59, 16, 3, C.t).r(184, 61, 16, 1, '#ffe9a8'));
+  notebook(c, 105, 83, i < 2 ? 0 : 2 + Math.floor((i - 2) * .95), i % 2 === 0 && !done, 36, 22);
+  phone(c, 161, 83, wake);
+  chair(c, 73, C.t, C.T);
+  if (i >= 3 && i < 18) pack(c, 52);
+  if (i >= 1) parked(c);
+  return c;
+}
+/* --- 6. Contact: the end of the trail --------------------------------------------------------------------------- */
+function contact(i) {
+  const c = new Px(SW, SH), up = i >= 3 ? 1 : 0;
+  ob(c, q => { for (let x = 4; x < 122; x++) { const d = 8 + noise(x >> 1, 9) % 3 - (x < 9 || x > 116 ? 3 : 0); q.r(x, FY, 1, d + 3, '#8a5a35').r(x, FY, 1, d, '#6fb548').r(x, FY, 1, 2, '#a5db6c'); } });
+  for (let k = 0; k < 9; k++) { const x = 8 + noise(k, 5) % 108; c.r(x, FY - 2, 1, 2, '#6fb548').set(x + 2, FY - 1, '#a5db6c'); } for (const [x, k] of [[48, C.y], [99, C.r], [111, '#ffffff']]) c.r(x, FY - 4, 1, 4, '#459646').r(x - 1, FY - 6, 3, 3, k).set(x, FY - 5, C.Y);
+  if (up) pack(c, 22);
+  // the mailbox: the flag goes up when he arrives
+  ob(c, q => q.r(82, 72, 5, 32, '#8a5533').r(85, 72, 2, 32, '#b57e4a'));
+  ob(c, q => q.r(69, 53, 32, 21, C.r).r(72, 50, 26, 4, C.r).r(98, 53, 3, 21, '#f07a63').r(69, 71, 32, 3, C.R)); ob(c, q => q.r(74, 57, 18, 11, C.c)); c.line([[74, 57], [82, 63], [83, 63], [91, 57]], '#c9b385', 1);
+  ob(c, q => up ? q.r(100, 42, 2, 17, '#454d62').r(102, 42, 7, 6, C.y).r(102, 47, 7, 1, C.Y) : q.r(100, 57, 12, 2, '#454d62').r(106, 57, 6, 6, C.y));
   return c;
 }
 
 export const SETS = {
-  overnight: { n: OV, draw: overnight, still: 11, logo: { x: 164, y: 57, at: 10 }, bright: true,
-    play: [[0, 0, 'halt'], [1, 0, 'pack'], [3.6, 56, 'sit-down'], [4, 58, 'type'], [9, 58, 'look'], [11, 58, 'type'], [15, 58, 'sit-down'], [15.6, 56, 'haltn'], [16, 56, 'packL'], [19, 0, 'packL0']] },
   brazil: { n: 12, draw: brazil, still: 7, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
-  guide: { n: 12, draw: guide, still: 8, play: [[0, 40, 'plane0'], [1, 40, 'hop'], [1.6, 44, 'pack'], [3, 62, 'point0'], [4, 62, 'point1'], [5, 62, 'point0'], [6, 62, 'point1'], [7, 62, 'point0'], [8.6, 62, 'packL'], [10.6, 20, 'crouch'], [11, 20, 'ride0L'], [12, 0, 'ride0L']] },
-  kids: { n: 10, draw: kids, still: 7, logo: { x: 181, y: 64, at: 6 }, play: [[0, 0, 'pack'], [2, 40, 'water0'], [2.5, 40, 'water1'], [7, 40, 'water0'], [7.6, 40, 'packL'], [9.6, 0, 'packL0']] },
-  ista: { n: 12, draw: ista, still: 9, play: [[0, 0, 'pack'], [2, 42, 'crouch'], [4.5, 42, 'point0'], [6, 42, 'point1'], [7, 42, 'point0'], [8, 42, 'point1'], [9, 42, 'packL'], [10.8, 4, 'halt'], [11, 0, 'bike0']] },
-  now: { n: 12, draw: now, still: 10, play: [[0, 0, 'bike0'], [1, 0, 'pack'], [3.5, 56, 'sit-down'], [4, 58, 'type'], [6.5, 58, 'look'], [7.5, 58, 'sit-down'], [8, 58, 'stand'], [8.5, 58, 'wave']] },
+  tsystems: { n: 14, draw: tsystems, still: 6, names: [3, 9.6], play: [[0, 0, 'plane0'], [.6, 0, 'hop'], [1, 0, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  home: { n: 14, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
+  scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, names: [3.3, 17], play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [17, 58, 'sit-down'], [17.4, 56, 'haltn'], [17.8, 56, 'packL'], [20, 0, 'packL0']] },
+  contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'pack'], [3, 18, 'wave'], [8, 18, 'wave']] },
 };
