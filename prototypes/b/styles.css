@@ -85,7 +85,7 @@ svg, img { display: block; }
 .sheet { display: block; width: calc(var(--cols) * var(--cw) * var(--fig)); max-width: none; height: calc(var(--rows) * var(--ch) * var(--fig)); image-rendering: pixelated; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; height: var(--hero-h); padding: clamp(1.25rem, 12vh - 2.75rem, 7rem) max(var(--pad), 50% - 38rem) 0; }
+.hero { position: relative; height: var(--hero-h); padding: clamp(1.25rem, 12svh - 2.75rem, 7rem) max(var(--pad), 50% - 38rem) 0; }
 .sky { background: linear-gradient(var(--sky1) 0 18%, var(--sky2) 0 38%, var(--sky3) 0 56%, var(--sky4) 0 72%, var(--sky5) 0); }
 /* checkerboard strips soften the joins between sky bands */
 .sky::before { content: ""; position: absolute; inset: 0; background:
@@ -157,8 +157,9 @@ svg, img { display: block; }
 .trail:not(.small) { display: none; }
 /* A set: a strip of frames behind a window, standing on the trail at --y with its way in at --k. */
 .set { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) - var(--tx) * var(--fig)); top: calc((var(--y) - var(--y0, 0)) * var(--px) - var(--fy) * var(--fig)); width: calc(var(--sw) * var(--fig)); height: calc(var(--sh) * var(--fig)); overflow: clip; pointer-events: none; }
-.film { filter: var(--set-dim); }
-.set-scalable .film { filter: none; } /* a night scene already, and the logo keeps its colours */
+/* The filter stays off the film itself: a composited picture with its own filter is drawn again at full size for every frame. */
+.window { display: block; position: relative; width: 100%; height: 100%; filter: var(--set-dim); }
+.set-scalable .window { filter: none; } /* a night scene already, and the logo keeps its colours */
 .film { width: 100%; height: calc(var(--n) * 100%); max-width: none; image-rendering: pixelated; transform: translateY(calc(var(--f) / var(--n) * -100%)); }
 .set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(14 * var(--fig)); height: calc(14 * var(--fig)); }
 .set .cell { left: calc((var(--tx) + var(--dx) - var(--gx)) * var(--fig)); top: calc((var(--fy) - var(--gy)) * var(--fig)); }
@@ -180,6 +181,7 @@ svg, img { display: block; }
 .stop details a { display: inline-block; padding-block: .5rem; }
 /* Without the journey the monitor's wrappers step aside: the room stands on the trail and the projects are a list. */
 .zoom, .stage, .room, .glass { display: contents; }
+.under { display: none; }
 /* The projects: one link each, all of it clickable. */
 .projects { display: grid; gap: 2rem; padding: 2.5rem max(var(--pad), 50% - 38rem); background: var(--gA2); }
 .projects a { display: block; height: 100%; color: var(--ink); text-decoration: none; }
@@ -189,7 +191,7 @@ svg, img { display: block; }
 .panel span { padding: .35rem 1rem 0; }
 a:hover > .panel { background: var(--cta); color: var(--cta-ink); }
 .projects a:focus-visible { outline: none; box-shadow: none; }
-a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outline: .25rem solid var(--focus); outline-offset: -.5rem; }
+a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outline: .25rem solid var(--cta-ink); outline-offset: -.5rem; }
 @media (min-width: 64rem) {
   .trail.small { display: none; }
   .trail:not(.small) { display: block; }
@@ -281,7 +283,6 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 .legs { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) and (min-width: 15.01rem) and (min-height: 26rem) {
   @supports (animation-timeline: scroll()) and (animation-range: 0px 100%) {
-    @view-transition { navigation: auto; }
     /* Only the hero's arrow glides. Anything wider would also slow down the jump of a page opened at an anchor. */
     html:has(.start:hover) { scroll-behavior: smooth; }
     .hero-avatar { display: none; }
@@ -294,8 +295,6 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
       --at: calc(var(--pin) * var(--px));
       --hold-from: calc(var(--s0) + var(--at));
       --hold-to: calc(var(--s0) + var(--at) + var(--hold));
-      --ease: cubic-bezier(.6, .1, .9, 1); /* close to exponential, so the size changes by about the same share at every step */
-      --ease-out: cubic-bezier(.1, 0, .4, .9); /* the same, backwards */
       /* --cell: one pixel of the room when fully zoomed in. The glass plus one pixel of bezel each side fits the width,
          or its height plus 1.5 above and below fits between the header and the bottom. */
       --cell: min((100vw - 2rem) / (var(--glass-w) + 2), (100svh - var(--head) - 3rem) / (var(--glass-h) + 3));
@@ -313,11 +312,16 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .scene-b { grid-row: 2; }
 
     /* The stops. */
+    /* A link to a stop leads to its middle: the floor on the middle line, the card 16 art pixels below. */
+    #brazil, #tsystems, #scalable { scroll-margin-top: calc(50svh + 16 * var(--px) - var(--head) - 1rem); }
     /* Half a pixel of overlap, so there is no scroll position between two turns. */
     .set, .leg { --range: calc(var(--s0) + var(--begin) - .5px) calc(var(--s0) + var(--end)); }
     .film, .set .cell, .leg .cell, .cell .sheet { animation-timeline: scroll(root); animation-range: var(--range); animation-fill-mode: both; }
     .film { animation-name: film; animation-timing-function: steps(var(--n), jump-none); }
     .set-home .film { animation-name: film-home; animation-timing-function: step-end; }
+    /* Chrome keeps only the parts of a film near the view, and in a fast swipe or a zoom the next frame can come late. This still
+       of the room is small enough to be kept whole, so its walls are there all the same. */
+    .under { display: block; position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; will-change: transform; }
     .set .cell { --dx: 0; animation-name: var(--act), turn; animation-timing-function: linear, step-end; }
     .set-contact .cell { animation-name: var(--act), last; }
     .cell .sheet { animation-name: var(--pose); animation-timing-function: step-end; }
@@ -357,9 +361,9 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     #projects { scroll-margin-top: calc(50svh - var(--at) + 976 * var(--px) - var(--head) - 1rem); }
     .stay { height: calc(88 * var(--px)); position: sticky; top: calc(50svh + 976 * var(--px) - var(--at)); grid-row: 1 / 3; align-self: start; animation: aside linear both; animation-timeline: scroll(root); animation-range: var(--hold-from) var(--hold-to); }
 
-    /* Project names rise on the wall behind the desk, one after the other, while the traveller types. */
-    .names { margin: 0; }
-    .names li { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig)); top: calc(var(--y) * var(--px) + var(--held) + (var(--wall-y) - var(--fy)) * var(--fig)); width: calc(var(--wall-w) * var(--fig)); height: calc(var(--wall-h) * var(--fig)); display: grid; place-content: center; text-align: center; font: max(1rem, 12 * var(--fig))/1 var(--display); color: var(--wall-ink); pointer-events: none;
+    /* Project names rise on the wall behind the desk, one after the other and never past its edges, while the traveller types. */
+    .names { margin: 0; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig)); top: calc(var(--y) * var(--px) + var(--held) + (var(--wall-y) - var(--fy)) * var(--fig)); width: calc(var(--wall-w) * var(--fig)); height: calc(var(--wall-h) * var(--fig)); overflow: clip; pointer-events: none; }
+    .names li { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: max(1rem, 12 * var(--fig))/1 var(--display); color: var(--wall-ink);
       --turn: calc(var(--each) / var(--count, 1)); --rise: calc(var(--s0) + (var(--from) + var(--turn) * var(--i, 0)) * var(--px) + var(--held));
       animation: rise linear both; animation-timeline: scroll(root); animation-range: var(--rise) calc(var(--rise) + var(--turn) * var(--px)); }
     .names li:nth-child(2) { --i: 1; }
@@ -387,7 +391,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 @keyframes last { 0% { opacity: 0; } .01%, 100% { opacity: 1; } }
 @keyframes wake { from { opacity: 0; } to { opacity: 1; } }
 @keyframes aside { 0%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(calc(10 * var(--fig))); } 25%, 75% { opacity: 1; } to { opacity: 0; transform: translateY(calc(-18 * var(--fig))); } }
+@keyframes rise { from { opacity: 0; transform: translateY(50%); } 20%, 80% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
 @keyframes leave { to { opacity: 0; visibility: hidden; } }
 @keyframes call { 50% { transform: translateY(.6rem); } }
 @keyframes slide-l { from { transform: translateX(6rem); } to { transform: translateX(-6rem); } }

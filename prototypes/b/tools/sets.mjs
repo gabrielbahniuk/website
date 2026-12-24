@@ -7,7 +7,7 @@ export const SW = 216, SH = 124, TX = 30, FY = 104;
 /** The glass of the computer at home. The project panels take its place when the view zooms in. */
 export const GLASS = { x: 112, y: 44, w: 36, h: 32 };
 /** Where the project names rise, on a plain piece of wall beside the computer. */
-export const WALL = { x: 146, y: 11, w: 64, h: 40 };
+export const WALL = { x: 146, y: 17, w: 64, h: 36 };
 /** An outlined object on its own layer, so overlapping things keep their contours. */
 const ob = (c, f, dx = 0, dy = 0) => { const q = new Px(SW, SH); f(q); q.outline(O); return c.put(q, dx, dy); };
 const noise = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
@@ -217,8 +217,8 @@ function contact(i) {
 export const SETS = {
   brazil: { n: 12, draw: brazil, still: 7, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
-  tsystems: { n: 14, draw: tsystems, still: 6, names: [3, 9.6], play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  tsystems: { n: 14, draw: tsystems, still: 6, names: [3, 11], play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
-  scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, names: [3.3, 17], play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [17, 58, 'sit-down'], [17.4, 56, 'haltn'], [17.8, 56, 'packL'], [20, 0, 'packL0']] },
+  scalable: { n: MU, draw: scalable, still: 11, logo: { x: 164, y: 57, at: 6 }, names: [3.3, 18.5], play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [17, 58, 'sit-down'], [17.4, 56, 'haltn'], [17.8, 56, 'packL'], [20, 0, 'packL0']] },
   contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'pack'], [3, 18, 'wave'], [8, 18, 'wave']] },
 };
