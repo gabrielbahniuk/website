@@ -132,6 +132,7 @@ function house(cv, x, y, w, h, o = {}) { // gable front with timber framing
   cv.rect(x + w / 2 - 2, y - 7, 4, 7, 'door');
   cv.rect(x + w / 2 - 1, y - h - 6, 3, 3, 'win');
 }
+const farm = (cv, x, y) => { house(cv, x, y, 18, 10, { timber: false }); house(cv, x + 22, y + 3, 14, 8, { timber: false }); };
 function church(cv, x, y) {
   cv.rect(x - 2, y, 44, 2, 'cast');
   cv.rect(x + 14, y - 20, 26, 20, 'wall');
@@ -154,6 +155,9 @@ const cloud = (cv, x, y, s, soft = false) => {
     }
   }
 };
+
+/* a sailing boat with its wake */
+const boat = (cv, x, y) => { cv.art(x, y, ['.......t......', '......wt......', '.....wwtw.....', '....wwwtww....', '...wwwwtwww...', '..wwwwwtwwww..', '.wwwwwwtwwwww.', '.......t......', 'rrrrrrrrrrrrrr', '.rrrrrrrrrrrr.', '..dddddddddd..'], { t: 'timber', w: 'cloud', r: 'roof', d: 'roofD' }); cv.rect(x - 5, y + 11, 24, 1, 'foam'); cv.rect(x - 12, y + 13, 18, 1, 'sea1'); };
 
 /* ---------- the trail ---------- */
 /* Same source as the avatar's keyframes: tools/route.mjs. */
@@ -211,7 +215,7 @@ function brazil() {
     scatter(bi < 6 ? 17 : 8, y + 4, next + 12, (x, yy, i) => { if (yy > top[x] + 2 && yy > BRAZIL_UP + 28) tree(cv, x, yy, rint(5, 11), i % 5 === 0 ? IPE : i % 11 === 3 ? PINK : LEAF); });
   });
   // a farmhouse on the second hill
-  house(cv, 250, 128, 18, 10, { timber: false }); house(cv, 272, 131, 14, 8, { timber: false });
+  farm(cv, 250, 128);
   // beach and surf
   const sand = wave(3, 9, 70), surf = wave(5, 7, 52);
   for (let x = 0; x < W; x++) {
@@ -243,9 +247,8 @@ function ocean() {
   const ix = 470, iy = 62;
   for (let j = -9; j <= 9; j++) for (let i = -30; i <= 30; i++) { const e = i * i / 900 + j * j / 81; if (e < 1.02) cv.set(ix + i, iy + j, e > 0.86 ? 'foam' : e > 0.62 ? 'sand' : e > 0.45 ? 'gA1' : 'gA2'); }
   palm(cv, ix - 6, iy, 20, -1); palm(cv, ix + 7, iy + 2, 15, 1);
-  // sailing boat with wake
-  const boat = (x, y) => { cv.art(x, y, ['.......t......', '......wt......', '.....wwtw.....', '....wwwtww....', '...wwwwtwww...', '..wwwwwtwwww..', '.wwwwwwtwwwww.', '.......t......', 'rrrrrrrrrrrrrr', '.rrrrrrrrrrrr.', '..dddddddddd..'], { t: 'timber', w: 'cloud', r: 'roof', d: 'roofD' }); cv.rect(x - 5, y + 11, 24, 1, 'foam'); cv.rect(x - 12, y + 13, 18, 1, 'sea1'); };
-  boat(352, 96); boat(150, 28);
+  // sailing boats
+  boat(cv, 352, 96); boat(cv, 150, 28);
   // whale
   cv.art(404, 168, ['.......b..b..b......', '........b.b.b.......', '.........bbb........', '....................', '......dddddddd......', '...dddddddddddddd...', '.dddddddddddddddddd.', 'dddddddddddddddddddd'], { b: 'foam', d: 'whale' }); cv.rect(398, 176, 33, 1, 'foam'); cv.rect(404, 178, 20, 1, 'sea1');
   cv.art(448, 167, ['dd...dd', 'dddddd.', '..ddd..', '...dd..', '...dd..'], { d: 'whale' }); cv.rect(444, 172, 14, 1, 'foam');
@@ -354,6 +357,16 @@ function hero() {
   mk('stars', 200, cv => { for (let i = 0; i < 150; i++) { const x = rint(0, W), y = rint(0, 199); cv.set(x, y, 'star'); if (i % 9 === 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) cv.set(x + a, y + b, 'star'); } });
 }
 
+/* ---------- 5. landmarks for phones ---------- */
+/* A phone shows the middle third of the landscape. What stands outside it is drawn once more, to be put where a phone has room. */
+function landmarks() {
+  const mk = (id, w, h, fn) => { const cv = new Canvas(w, h); fn(cv); picture(id, cv); };
+  mk('farm', 44, 28, cv => farm(cv, 4, 23));
+  mk('boat', 24, 12, cv => boat(cv, 5, 0));
+  mk('church', 46, 78, cv => church(cv, 3, 76));
+}
+
 // The random numbers run through all of it, so this order is part of the drawing.
 hero(); brazil(); ocean(); clouds(); alpsBack(); alps();
 drawTrail('trail', 140, 1); drawTrail('trail-s', 24, 8 / 3 / (B - A));
+landmarks();

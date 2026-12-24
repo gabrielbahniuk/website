@@ -146,6 +146,9 @@ svg, img { display: block; }
 .scene-a { grid-row: 1 / 5; }
 .scene-b { grid-row: 6 / 8; --y0: 1064; background: var(--mB2); }
 .alpsky { position: absolute; inset-inline: 0; top: calc(630 * var(--px)); height: calc(150 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
+/* Landmarks that stand outside a phone's third of the landscape, once more where a phone has room: --right art pixels from its edge. */
+.landmark { left: auto; right: calc(var(--right) * var(--px)); }
+@media (min-width: 40rem) { .landmark { display: none; } }
 .trail { left: var(--trail-x); }
 .trail.small { --tw: calc(24 * min(var(--px), .9375vw)); width: var(--tw); margin-left: calc(var(--tw) / -2); }
 .trail:not(.small) { display: none; }
