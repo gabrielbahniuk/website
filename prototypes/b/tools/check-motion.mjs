@@ -92,13 +92,21 @@ function patches(m, colour, min) {
 }
 /* ---------- what the page should show at a scroll position ---------- */
 /** Where a stop begins and ends, as scroll positions. */
-const span = (s, g) => s.id === 'home' ? [g.pin - HOME.in / 100 * g.h, g.pin + g.hold + HOME.out / 100 * g.h] : [s.y - s.a, s.y + s.b].map(v => g.track + v * g.px - g.h / 2 + (s.y > PIN ? g.hold : 0));
-/** The middle line's way down the track, in art pixels; it rests while the page holds. */
-const middle = (g, y) => { const q = y + g.h / 2 - g.track - PIN * g.px; return PIN + (q < 0 ? q : Math.max(0, q - g.hold)) / g.px; };
+const holdArt = v => STOPS.reduce((n, s) => n + (s.hold && v > s.y ? s.hold : 0), 0);
+const span = (s, g) => s.id === 'home' ? [g.pin - HOME.in / 100 * g.h, g.pin + g.hold + HOME.out / 100 * g.h] : [s.y - s.a, s.y + s.b].map(v => g.track + v * g.px - g.h / 2 + (v > PIN ? g.hold : 0) + holdArt(v) * g.px);
+/** The middle line's way down the track, in art pixels; it rests while the page holds (at home and at a stop with a hold). */
+const middle = (g, y) => {
+  const q = y - g.pin;
+  if (q < 0) return PIN + q / g.px;
+  if (q < g.hold) return PIN;
+  let v = PIN + (q - g.hold) / g.px;
+  for (const s of STOPS) if (s.hold && v > s.y) v = s.y + Math.max(0, v - s.y - s.hold);
+  return v;
+};
 /** The film's frame at a scroll position. At home some frames pass before the zoom, the rest after it. */
 function frameAt(s, g, y) {
   const set = SETS[s.id], [a, b] = span(s, g), q = Math.min(1, Math.max(0, (y - a) / (b - a)));
-  if (!set.before) return q * set.n;
+  if (!set.before) return Math.min(set.n, Math.max(0, (middle(g, y) - (s.y - s.a)) / (s.a + s.b) * set.n));
   const all = HOME.in + HOLD + HOME.out, a1 = HOME.in / all, b1 = 1 - HOME.out / all;
   return q < a1 ? q / a1 * set.before : q < b1 ? set.before : set.n - (1 - q) / (1 - b1) * (set.n - set.before);
 }

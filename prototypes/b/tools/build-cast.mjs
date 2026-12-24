@@ -37,29 +37,58 @@ const TRAVEL = {
 };
 
 const css = [];
+const HELD = STOPS.find(s => s.id === 'scalable'), SC = HELD.y, HOLD_S = HELD.hold;
 /** Keyframes from [share, value] keys; of several keys on one spot the last one counts. */
 const frames = (name, keys, prop = 'transform') => { const k = keys.filter((e, i) => i === keys.length - 1 || pct(e[0]) !== pct(keys[i + 1][0])); if (k[0][0] > 0) k.unshift([0, k[0][1]]); if (k.at(-1)[0] < 1) k.push([1, k.at(-1)[1]]); css.push(`@keyframes ${name}{${k.map(([q, v]) => `${pct(q)}{${prop}:${v}}`).join('')}}`); };
 /** Where a stop begins and ends on the middle line's way down the track, and how far it lies from the floor: `px` art pixels and `svh`. */
 const edge = (s, end) => s.id === 'home' ? { px: PIN - s.y, svh: end ? HOLD + HOME.out : -HOME.in, off: end ? HOME.out : -HOME.in } : { px: end ? s.b : -s.a, svh: 0, off: 0 };
-const mark = (s, end) => { const e = edge(s, end); return `calc(${s.y + e.px}*var(--px)${e.svh ? ` + ${e.svh}svh` : s.y > PIN ? ' + var(--hold)' : ''})`; };
+const mark = (s, end) => { const e = edge(s, end), at = s.y + e.px; const holds = !e.svh && (at > PIN ? ' + var(--hold)' : '') + (at > SC ? ' + var(--hold-s)' : ''); return `calc(${at}*var(--px)${e.svh ? ` + ${e.svh}svh` : holds})`; };
 
 /* ---------- the stops: the film and the traveller in it, from frame 0 to n ---------- */
 STOPS.forEach(s => {
   const set = SETS[s.id], T = HOME.in + HOLD + HOME.out, held = s.y > PIN ? ' + var(--hold)' : '', y = u => s.y - s.a + (s.a + s.b) * u / set.n;
+  // where the floor meets the middle line, as a share of the stop's play
+  const uMid = s.a !== undefined ? s.a / (s.a + s.b) * set.n : 0, heldStop = s.hold ?? 0, spanArt = (s.a ?? 0) + (s.b ?? 0);
+  // with a hold, the stop's share of the way runs at the same pace, waits at its floor and goes on after
+  const q0 = heldStop ? s.a / (spanArt + heldStop) : 0, q1 = heldStop ? (s.a + heldStop) / (spanArt + heldStop) : 0;
+  const uAt = u => !heldStop ? at(u) : u <= uMid ? u / set.n * spanArt / (spanArt + heldStop) : (s.a + heldStop + (u - uMid) / set.n * spanArt) / (spanArt + heldStop);
   // frames are evenly spread, except where the page holds: some before the zoom, the rest after it
   const at = u => !set.before ? u / set.n : u <= set.before ? HOME.in / T * u / set.before : 1 - HOME.out / T * (set.n - u) / (set.n - set.before);
   out(`set-${s.id}.png`, strip(set));
   const still = pose(set, set.still + .01);
+  const wallVars = set.wall ? (() => {
+    // art pixels from when he is seated (typing) to the settled anchor, and the name that rests there
+    const seatU = set.play.find(([, , p]) => p === 'type')?.[0];
+    const seat = seatU === undefined ? 0 : Math.max(0, uMid - seatU) / set.n * spanArt;
+    const focus = { brazil: 2, tsystems: 1, scalable: 2 }[s.id] ?? 0;
+    return `--seat:${num(seat)};--focus:${focus}${heldStop ? ';--keep:var(--hold-s);--keep-from:calc(var(--s0, 0px) + var(--y)*var(--px) + var(--held))' : ''}`;
+  })() : '';
   css.push(`.set-${s.id}{--y:${s.y};--k:${s.x};--n:${set.n};--film:${frame(set.still, set.n)};--still:${shift(still[1])};--dx:${num(still[0])};--begin:${mark(s, 0)};--end:${mark(s, 1)};--act:act-${s.id};--pose:pose-${s.id}}`);
   if (set.logo) css.push(`.set-${s.id} .logo{--lx:${set.logo.x};--ly:${set.logo.y};--wake:calc(${num(y(set.logo.at))}*var(--px)${held})}`);
-  if (set.wall) css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? 'var(--hold)' : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h}}`);
-  frames(`act-${s.id}`, set.play.map(([u, x]) => [at(u), `translateX(calc(${num(x)}*var(--fig)))`]));
+  if (set.wall) {
+    css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? 'var(--hold)' : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h};${wallVars}}`);
+    if (s.id === 'brazil') css.push('@media (min-width:64rem){#brazil{--focus:3}}');
+  }
+  // the pull along the room's floor; a held stop waits at its floor between q0 and q1
+  const actKeys = set.play.map(([u, x]) => [uAt(u), `translateX(calc(${num(x)}*var(--fig)))`]);
+  if (heldStop) {
+    const k = set.play.findLastIndex(([u]) => u <= uMid), [u0, x0] = set.play[k], n = set.play[k + 1];
+    const xMid = n ? x0 + (n[1] - x0) * (uMid - u0) / (n[0] - u0) : x0, holdX = `translateX(calc(${num(xMid)}*var(--fig)))`;
+    actKeys.push([q0, holdX], [q1, holdX]);
+    actKeys.sort((a, b) => a[0] - b[0]);
+  }
+  frames(`act-${s.id}`, actKeys);
   const steps = []; let was;
-  for (let u = 0; u < set.n - 1e-6; u += 1 / 12) { const f = pose(set, u)[1]; if (f !== was) steps.push([at(u), shift(was = f)]); }
+  for (let u = 0; u < set.n - 1e-6; u += 1 / 12) { const f = pose(set, u)[1]; if (f !== was) steps.push([uAt(u), shift(was = f)]); }
   if (set.before) { // typing for as long as the page holds
     const a = HOME.in / T, b = 1 - HOME.out / T, before = steps.filter(k => k[0] < a), after = steps.filter(k => k[0] >= b - 1e-9);
     frames(`pose-${s.id}`, [...before, ...Array.from({ length: 48 }, (_, i) => [a + (b - a) * i / 48, shift('type' + i % 4)]), ...after], 'object-position');
     frames(`film-${s.id}`, Array.from({ length: set.n }, (_, f) => [f < set.before ? at(f) : at(f + 1e-6), frame(f, set.n)]), 'object-position');
+  } else if (heldStop) { // the pose waits, and so does the film, at the middle frame of the stop
+    const mid = shift(pose(set, uMid)[1]);
+    frames(`pose-${s.id}`, [...steps, [q0, mid], [q1, mid]].sort((a, b) => a[0] - b[0]), 'object-position');
+    frames(`film-${s.id}`, Array.from({ length: set.n }, (_, f) => [f ? uAt(f) : 0, frame(f, set.n)]), 'object-position');
+    css.push(`.set-${s.id} .film{animation-name:film-${s.id};animation-timing-function:step-end}`);
   } else frames(`pose-${s.id}`, steps, 'object-position');
 });
 function strip(set) { let all; for (let f = 0; f < set.n; f++) { const d = set.draw(f); all ??= new d.constructor(SW, SH * set.n); all.put(d, 0, f * SH); } return all.png(); }
@@ -88,10 +117,13 @@ frames('projects', [0, 1, 2].flatMap(i => [[rest(i), up(i)], [rest(i) + HOME.res
 out('avatar.png', sheet().png());
 const home = STOPS.find(s => s.id === 'home');
 out('route.css', `/* Written by tools/build-cast.mjs from tools/route.mjs, sets.mjs and avatar.mjs. Do not edit by hand. */
-/* --track-h: length of the track; --pin, --hold: where and for how long it holds. --sw, --sh, --tx, --fy: a set and where its trail and floor are.
+/* --track-h: length of the track; --pin, --hold: where and for how long it holds; --hold-s: the shorter hold at Scalable, in art pixels.
+   --sw, --sh, --tx, --fy: a set and where its trail and floor are.
    --cw to --gy: one pose of the traveller, --x1: the lane of the first stop. --home-y, --home-k: the stop with the zoom.
-   --glass-*: the computer's glass in that set. --wall-*: the wall where a stop's names rise. --begin, --end: a stretch of the way, on the middle line. */
-:root{--track-h:${H};--pin:${PIN};--hold:${HOLD}svh;--sw:${SW};--sh:${SH};--tx:${TX};--fy:${FY};--cw:${CW};--ch:${CH};--gx:${GX};--gy:${GY};--x1:${STOPS[0].x};--home-y:${home.y};--home-k:${home.x};--glass-x:${GLASS.x};--glass-y:${GLASS.y};--glass-w:${GLASS.w};--glass-h:${GLASS.h}}
+   --glass-*: the computer's glass in that set. --wall-*: the wall where a stop's names rise; --seat, --focus: when he sits and
+   which name rests at the settled stop; --keep, --keep-from: how long the names stay on that wall while the picture holds.
+   --begin, --end: a stretch of the way, on the middle line. */
+:root{--track-h:${H};--pin:${PIN};--hold:${HOLD}svh;--hold-s:calc(${HOLD_S} * var(--px));--sw:${SW};--sh:${SH};--tx:${TX};--fy:${FY};--cw:${CW};--ch:${CH};--gx:${GX};--gy:${GY};--x1:${STOPS[0].x};--home-y:${home.y};--home-k:${home.x};--glass-x:${GLASS.x};--glass-y:${GLASS.y};--glass-w:${GLASS.w};--glass-h:${GLASS.h}}
 ${css.join('\n')}
 `);
 console.log(NAMES.length, 'poses,', css.length, 'rules');
