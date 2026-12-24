@@ -53,14 +53,9 @@ def('type0', sit({ arms: [[[5, 7], [16, 4]], [[4, 8], [13, 7]]] }));
 def('type1', sit({ arms: [[[5, 7], [17, 6]], [[4, 8], [14, 3]]], head: [0, 1] }));
 def('type2', sit({ arms: [[[5, 7], [19, 5]], [[4, 8], [15, 6]]], head: [1, 0] }));
 def('type3', sit({ arms: [[[5, 7], [15, 6]], [[4, 8], [17, 5]]], head: [0, 0] }));
-def('look', sit({ arms: [[[5, 7], [16, 6]], [[3, 8], [9, 9]]], face: 'front', head: [2, 0] }));
 /* standing gestures */
 const LEGS = [[[2, 8], [3, 16]], [[-1, 8], [-3, 16]]];
 const st = (o) => c => body(c, { hip: [GX, H0], legs: LEGS, ...o });
-def('point0', st({ pack: true, arms: [[[5, 4], [12, 1]], [[0, 7], [1, 11]]] }));
-def('point1', st({ pack: true, lean: 1, arms: [[[6, 1], [13, -5]], [[-1, 7], [2, 11]]], head: [1, -1] }));
-def('water0', st({ pack: true, arms: [[[4, 7], [10, 8]], [[4, 8], [10, 10]]] }), c => can(c, 53, 45, 0));
-def('water1', st({ pack: true, lean: 3, arms: [[[5, 5], [12, 4]], [[5, 7], [12, 7]]], head: [1, 1] }), c => can(c, 56, 41, 1));
 def('crouch', c => body(c, { hip: [GX, H0 + 5], lean: 5, pack: true, legs: [[[8, 1], [4, 11]], [[7, 1], [-2, 11]]], arms: [[[6, 5], [13, 4]], [[4, 7], [8, 9]]], head: [2, 1] }));
 const wv = (a, b, y) => c => body(c, { view: 'front', hip: [GX, H0 - y], legs: [[[-3, 7], [-3, 16 + y]], [[3, 7], [3, 16 + y]]], arms: [[[-2, 7], [-1, 11]], [[7, 0], [a, b]]], armsOver: true });
 def('wave0', wv(9, -11, 0)); def('wave1', wv(13, -9, 1)); def('wave2', wv(6, -12, 0));
@@ -68,7 +63,6 @@ def('wave0', wv(9, -11, 0)); def('wave1', wv(13, -9, 1)); def('wave2', wv(6, -12
 def('hop', c => body(c, { hip: [GX, H0 - 8], lean: 2, pack: true, legs: [[[7, 4], [6, 13]], [[-1, 6], [-5, 14]]], arms: [[[6, 1], [11, -4]], [[-6, 2], [-10, -2]]] }));
 /* halt: heels in, dust */
 for (const [n, pack] of [['halt', true], ['haltn', false]]) { def(n, c => body(c, { hip: [GX, H0 + 1], lean: -2, pack, legs: [[[3, 7], [8, 15]], [[1, 8], [2, 15]]], arms: [[[1, 7], [4, 11]], [[-3, 7], [-3, 11]]] }), c => { for (const [x, y, r] of [[56, 63, 3], [61, 61, 2], [52, 64, 2]]) c.disc(x, y, r, '#f0e2c4'); }); }
-function can(c, x, y, tip) { const g = '#2f9c8f', d = '#1f6f6b'; const q = new Px(CW, CH); q.r(x, y, 9, 8, g).r(x, y + 6, 9, 2, d).line([[x - 1, y - 2], [x + 4, y - 4], [x + 8, y - 1]], d, 1).line([[x + 9, y + 4 + tip], [x + 14, y - 1 + tip * 5]], g, 2).r(x + 13, y - 2 + tip * 5, 4, 2, d); q.outline(O); c.put(q); if (tip) for (const [a, b] of [[17, 6], [16, 9], [18, 11], [17, 14], [19, 16], [17, 19], [18, 22]]) c.r(x + a, y + b, 1, 2, '#8fdcee'); }
 
 /* the plane, with its pilot or without */
 export function plane(c, o = {}) {
