@@ -9,7 +9,7 @@
   font-weight: 100 900;
 }
 
-/* Registered so it moves in whole frames, even when a wave is interrupted. */
+/* Registered so it moves in whole frames, even when interrupted. */
 @property --frame {
   syntax: "<integer>";
   inherits: false;
@@ -245,7 +245,7 @@ h2 {
   }
 }
 
-/* 8 frames of 80x80, side by side; the last row is empty. */
+/* 8 frames of 80x80, side by side. Frames 0 to 3 raise the arms. */
 .traveler {
   --pixel: round(down, min(96cqi / 80, 72cqh / 80), 1px);
 
@@ -288,7 +288,7 @@ h2 {
   }
 }
 
-/* Active: the items get checked off, the traveler waves. */
+/* Active: the items get checked off, the traveler raises their arms. */
 a:is(:hover, :focus-visible) {
   span {
     color: #5f6b65;
@@ -305,7 +305,7 @@ a:is(:hover, :focus-visible) {
   }
 
   .traveler {
-    --frame: 7;
+    --frame: 3;
   }
 }
 
@@ -329,7 +329,7 @@ a:is(:hover, :focus-visible) {
   }
 
   .traveler {
-    transition: --frame 1.2s linear;
+    transition: --frame 500ms linear;
   }
 
   a:is(:hover, :focus-visible) {
