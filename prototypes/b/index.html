@@ -23,7 +23,10 @@
       <a href="#route">Route</a>
       <a href="#contact">Contact</a>
     </nav>
-    <button class="theme" type="button" hidden>Theme: auto</button>
+    <button class="theme" type="button" hidden>
+      <svg viewBox="0 0 12 12" width="24" height="24" aria-hidden="true"><path class="i-auto" d="M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2zM6 2H4v1H3v1H2v4h1v1h1v1h2z"/><path class="i-light" d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9z"/><path class="i-dark" d="M4 0h3v1H6v1H5v4h1v1h4V6h1V5h1v3h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2z"/></svg>
+      <span>Theme: auto</span>
+    </button>
   </header>
   <main id="main" tabindex="-1">
     <div class="world">
@@ -78,7 +81,6 @@
             <div class="set set-contact"><img class="film" src="art/set-contact.png" alt=""><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div>
           </div>
         </div>
-        <div class="booth" aria-hidden="true"><div class="set set-home"><img class="film" src="art/set-home.png" alt=""><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div></div>
         <ol class="stops" role="list">
           <li id="brazil" class="stop">
             <div class="board">
@@ -101,11 +103,17 @@
                 <p>Off the clock: snowboarding, cycling, the gym, books, tech and travel.</p>
               </div>
             </div>
-            <ul class="projects" role="list">
-              <li><a href="https://gabrielbahniuk.github.io/guia-brasileiros-alemanha/"><span class="panel"><img src="art/project-guide.webp" alt="" width="960" height="640"><strong>Pocket Guide for Brazilians in Germany</strong><span>Life in Germany, in Portuguese.</span></span></a></li>
-              <li><a href="https://gabrielbahniuk.dev/apps/germany-quest/"><span class="panel"><img src="art/project-quest.webp" alt="" width="960" height="640"><strong>Germany Quest</strong><span>A browser game about arriving in Stuttgart.</span></span></a></li>
-              <li><a href="https://gabrielbahniuk.dev/apps/market-list/"><span class="panel"><img src="art/project-market.webp" alt="" width="960" height="640"><strong>MarketList</strong><span>A shared shopping list you can talk to.</span></span></a></li>
-            </ul>
+            <!-- One sticky stage with one zooming room: the traveller sits in it and the projects lie on its monitor, so nothing can come apart. -->
+            <div class="zoom"><div class="stage"><div class="room">
+              <div class="set set-home" aria-hidden="true"><img class="film" src="art/set-home.png" alt=""><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div>
+              <div class="glass">
+                <ul class="projects" role="list">
+                  <li><a href="https://gabrielbahniuk.github.io/guia-brasileiros-alemanha/"><span class="panel"><img src="art/project-guide.webp" alt="" width="960" height="640"><strong>Pocket Guide for Brazilians in Germany</strong><span>Life in Germany, in Portuguese.</span></span></a></li>
+                  <li><a href="https://gabrielbahniuk.dev/apps/germany-quest/"><span class="panel"><img src="art/project-quest.webp" alt="" width="960" height="640"><strong>Germany Quest</strong><span>A browser game about arriving in Stuttgart.</span></span></a></li>
+                  <li><a href="https://gabrielbahniuk.dev/apps/market-list/"><span class="panel"><img src="art/project-market.webp" alt="" width="960" height="640"><strong>MarketList</strong><span>A shared shopping list you can talk to.</span></span></a></li>
+                </ul>
+              </div>
+            </div></div></div>
           </li>
           <li id="scalable" class="stop">
             <div class="board">
@@ -120,11 +128,18 @@
             </div>
           </li>
         </ol>
+        <!-- On the way between two pictures. In a picture the traveller is part of it, so only one of them shows at a time. -->
+        <div class="legs" aria-hidden="true">
+          <div class="leg leg-hero"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div></div>
+          <div class="leg leg-brazil"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div></div>
+          <div class="leg leg-crossing"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div></div>
+          <div class="leg leg-tsystems"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div></div>
+          <div class="leg leg-home"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div></div>
+          <div class="leg leg-scalable"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt=""></span></div></div>
+        </div>
       </div>
     </section>
 
-    <!-- The one traveller, on top of everything from the hero to the mailbox. Without scroll timelines each picture has its own still figure instead. -->
-    <div class="lane" aria-hidden="true"><div class="line"><div class="cam"><div class="hop"><div class="sway"><div class="act"><div class="drop"><span class="cell"><span class="sheet"><img class="sheet" src="art/avatar.png" alt=""></span></span></div></div></div></div></div></div></div>
     </div>
 
     <section id="contact" class="contact" aria-labelledby="contact-title">

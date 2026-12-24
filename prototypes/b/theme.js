@@ -14,7 +14,7 @@
   dark.addEventListener('change', apply);
   addEventListener('DOMContentLoaded', () => {
     const button = document.querySelector('.theme');
-    const label = () => { button.textContent = `Theme: ${mode}`; };
+    const label = () => { button.dataset.mode = mode; button.querySelector('span').textContent = `Theme: ${mode}`; };
     button.hidden = false;
     label();
     button.addEventListener('click', () => {
