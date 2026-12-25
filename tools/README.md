@@ -1,6 +1,6 @@
 # How the home page is made
 
-One scroll, one traveller: Brazil, the plane, the cold lake, T-Systems, home, Scalable Capital, a chest of skills and the mailbox. The page itself is static: `index.html`, `css/`, `art/` and `fonts/`. No build is needed to view or publish it. `theme.js` is only the theme button. `css/legal.css` belongs to the Impressum and the privacy policy.
+One scroll, one traveller: Brazil, the plane, the cold lake, the German train line, T-Systems, home, Scalable Capital, a chest of skills and the mailbox. The page itself is static: `index.html`, `css/`, `art/` and `fonts/`. No build is needed to view or publish it. `theme.js` is only the theme button. `css/legal.css` belongs to the Impressum and the privacy policy.
 
 - The plain page is the base: a still map with ordinary text. Reduced motion, print, browsers without scroll timelines or `sibling-index()` and very small windows get this version.
 - The journey is CSS only, inside `@media (prefers-reduced-motion: no-preference)` and `@supports`.

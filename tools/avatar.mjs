@@ -152,7 +152,8 @@ wear('senior-down', 'sit-down'); wear('senior-haltn', 'haltn');
 for (let i = 0; i < 6; i++) { wear('spackL' + i, 'pack' + i, true); wear('spack' + i, 'pack' + i); }
 for (let i = 0; i < 3; i++) wear('swave' + i, 'wave' + i);
 /* the train: headphones on, from the platform to the seat and out again. drops: the sweat of B1. */
-const PHONES = (c, X, Y) => c.r(X + 5, Y - 2, 4, 11, 'r').r(X + 8, Y - 2, 1, 10, 'M').r(X + 4, Y - 1, 1, 3, 'R').disc(X + 7, Y + 11, 4.6, 'n').disc(X + 7, Y + 11, 3.5, 'r').disc(X + 7.5, Y + 10.5, 1.6, 'M');
+// the head is seen half from the front: the cup sits on the ear behind the glasses, the band runs over the crown
+const PHONES = (c, X, Y) => c.line([[X + 1, Y + 8], [X + 2, Y + 3], [X + 5, Y - 1], [X + 9, Y - 2], [X + 13, Y - 2]], 'r', 2).line([[X + 5, Y - 2], [X + 13, Y - 2]], 'M', 1).r(X - 2, Y + 7, 6, 9, 'n').r(X - 3, Y + 8, 6, 7, 'r').r(X - 2, Y + 7, 4, 9, 'r').r(X - 1, Y + 9, 2, 4, 'M').r(X - 3, Y + 13, 5, 2, 'R');
 const PHONES_FRONT = (c, X, Y) => c.line([[X, Y + 7], [X + 1, Y + 2], [X + 5, Y - 2], [X + 13, Y - 2], [X + 17, Y + 2], [X + 18, Y + 7]], 'r', 2).r(X - 3, Y + 7, 5, 8, 'r').r(X - 3, Y + 13, 5, 2, 'R').r(X + 18, Y + 7, 5, 8, 'r').r(X + 21, Y + 8, 1, 5, 'M').r(X + 18, Y + 13, 5, 2, 'R');
 for (let i = 0; i < 2; i++) def('dons' + i, c => body(c, { view: 'front', hip: [GX, H0], legs: [[[-3, 7], [-3, 16]], [[3, 7], [3, 16]]], arms: [[[-8, 1], [-6, -7 - i]], [[8, 1], [7, -7 - i]]], armsOver: true, hat: (c, X, Y) => PHONES_FRONT(c, X, Y - (1 - i) * 5) }));
 for (let i = 0; i < 6; i++) { wear('hpack' + i, 'pack' + i, false, PHONES); flip('hpack' + i, 'hpackL' + i); }
@@ -160,7 +161,7 @@ wear('hdown', 'sit-down', false, PHONES);
 const sweat = drops => c => { for (const [x, y] of drops) c.r(x, y - 1, 2, 1, O).r(x - 1, y, 4, 4, O).r(x, y + 4, 2, 1, O).r(x, y, 2, 4, '#7cd0dd').r(x, y + 1, 1, 2, '#eaf6fb'); };
 for (let i = 0; i < 2; i++) {
   const o = sit({ arms: [[[3, 7], [9, 10]], [[1, 8], [8, 11]]], head: [i, i], hat: PHONES });
-  def('hsit' + i, o); def('hsweat' + i, o, sweat([[50, 21 + i * 3], [59 + i, 25 + i * 3], [62 + i, 15 + i * 3], [26 - i, 17 + i * 3]]));
+  def('hsit' + i, o); def('hsweat' + i, o, sweat([[45, 21 + i], [59 + i, 25 + i * 3], [62 + i, 15 + i * 3], [26 - i, 17 + i * 3]]));
 }
 /* down the ice again, dry by now */
 for (let i = 0; i < 2; i++) def('glide' + i, drawn['slide' + i]);
