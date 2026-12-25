@@ -332,10 +332,10 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .mailbox::before, .mailbox::after { animation: lit linear both; animation-timeline: scroll(root); animation-range: calc(100% - 3rem) 100%; }
     @container style(--posted: 1) { .mailbox { animation: nudge 1.2s ease-in-out 4; } }
 
-    /* The arrow calls for 4.2 seconds, then rests, and leaves as soon as the page moves. */
+    /* The arrow calls for as long as the page is at the top, also after a return to it, and leaves as soon as the page moves. */
     .start { animation: leave linear both; animation-timeline: scroll(root); animation-range: 0px 7.5rem; }
     .start:focus-visible { animation: none; }
-    .start img { animation: call 1.4s steps(5) 3; }
+    .start img { animation: call 1.4s steps(5) infinite; }
 
     /* The zoom. The room is laid out at its full, zoomed-in size and scaled down to the trail before and after. */
     .zoom { display: block; position: absolute; z-index: 2; inset: calc(var(--at) - 50svh) 0 auto; height: calc(100svh + var(--hold)); pointer-events: none; }
