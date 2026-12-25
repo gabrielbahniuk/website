@@ -98,6 +98,7 @@ svg, img { display: block; }
 .hero-avatar { position: absolute; bottom: calc(var(--feet-up) * var(--px)); left: calc(var(--trail-x) + var(--x1) * var(--sway)); scale: 2; }
 .intro { position: relative; max-width: 30rem; }
 .intro h1 { font-size: min(clamp(3.75rem, 2rem + 7.5vw, 7.5rem), 20vw); line-height: .8; }
+@media (width < 31.25rem) { .intro h1 { padding-inline-end: calc(min(2.75rem, 13.75vw) + .5rem); } } /* two lines, clear of the theme button */
 .role { margin-top: 1.25rem; font: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem)/1.05 var(--display); }
 .lead { margin-top: 1rem; font-size: 1.1875rem; line-height: 1.5; }
 
