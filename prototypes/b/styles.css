@@ -360,10 +360,10 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
        to the time the wall is in view; its names stay on the wall while the picture holds still. */
     .names { margin: 0; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig)); top: calc(var(--y) * var(--px) + var(--held) + (var(--wall-y) - var(--fy)) * var(--fig)); width: calc(var(--wall-w) * var(--fig)); height: calc(var(--wall-h) * var(--fig)); overflow: clip; pointer-events: none;
       --count: 1; --up: calc((var(--fy) - var(--wall-y)) * var(--fig));
-      --after: calc(50svh - var(--up) + var(--keep, 0px)); --f: .2;
-      --turn: min(calc(var(--seat) * var(--px) / (var(--focus) + var(--f))), var(--after) / (var(--count) - var(--focus) - var(--f))); }
+      --after: calc(50svh - var(--up) + var(--keep, 0px)); --f: .2; --rest: min(var(--focus), var(--count) - 1); /* a short list rests on its last name */
+      --turn: min(calc(var(--seat) * var(--px) / (var(--rest) + var(--f))), var(--after) / (var(--count) - var(--rest) - var(--f))); }
     .names li { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; font: max(1rem, 12 * var(--fig))/1 var(--display); color: var(--wall-ink);
-      --rise: calc(var(--s0) + var(--y) * var(--px) + var(--held) + (var(--i, 0) - var(--focus) - var(--f)) * var(--turn));
+      --rise: calc(var(--s0) + var(--y) * var(--px) + var(--held) + (var(--i, 0) - var(--rest) - var(--f)) * var(--turn));
       animation: rise linear both; animation-timeline: scroll(root); animation-range: var(--rise) calc(var(--rise) + var(--turn)); }
     .names .code { margin: 0 0 .3em; }
     .names li:nth-child(2) { --i: 1; }
@@ -375,6 +375,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .names li:nth-child(8) { --i: 7; }
     .names li:nth-child(9) { --i: 8; }
     .names li:nth-child(10) { --i: 9; }
+    @media (min-width: 64rem) { .names:has(> :only-child) { --f: .7; } } /* alone on a wide screen: up as soon as he sits */
     .names:has(> :nth-child(2):last-child) { --count: 2; }
     .names:has(> :nth-child(3):last-child) { --count: 3; }
     .names:has(> :nth-child(4):last-child) { --count: 4; }
