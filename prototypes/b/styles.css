@@ -113,8 +113,6 @@ svg, img { display: block; }
 .intro h1 { font-size: min(clamp(3.75rem, 2rem + 7.5vw, 7.5rem), 20vw); line-height: .8; }
 .role { margin-top: 1.25rem; font: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem)/1.05 var(--display); }
 .lead { margin-top: 1rem; font-size: 1.1875rem; line-height: 1.5; }
-.address { margin-top: .5rem; }
-.address a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); font-weight: 600; }
 
 @media (min-width: 64rem) { .intro { max-width: min(30rem, 50vw - 11.5rem - max(var(--pad), 50vw - 38rem)); } }
 /* The way in: an arrow on the trail, under the traveller's feet; on phones beside them. */
@@ -126,7 +124,6 @@ svg, img { display: block; }
 @media (max-width: 63.99rem) {
   .intro { height: 100%; }
   .lead { margin-top: .75rem; }
-  .address { margin-top: .25rem; }
 }
 @media (max-width: 22rem) { .sun { --below: 19rem; } }
 @media (max-width: 39.99rem) {
