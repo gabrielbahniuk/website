@@ -1,7 +1,7 @@
 /* Order: fonts, base, header, painted layers, hero, route (a finished still page), contact,
    then the scroll-driven journey as progressive enhancement. */
-@font-face { font-family: "Jersey 25"; src: url(../fonts/jersey-25.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../fonts/atkinson-hyperlegible-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Jersey 25"; src: url(../fonts/jersey-25.woff2?v=b779f5b541) format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../fonts/atkinson-hyperlegible-next.woff2?v=18b2a1a39a) format("woff2"); font-weight: 200 800; font-display: swap; }
 /* System fonts squeezed to the same measurements, so nothing moves when the real ones arrive. */
 @font-face { font-family: "Jersey stand-in"; src: local("Arial"), local("Liberation Sans"), local("Helvetica"), local("Roboto"); size-adjust: 85.7%; ascent-override: 93.3%; descent-override: 23.3%; line-gap-override: 0%; }
 @font-face { font-family: "Atkinson stand-in"; src: local("Arial"), local("Liberation Sans"), local("Helvetica"), local("Roboto"); size-adjust: 99.4%; ascent-override: 98.6%; descent-override: 32.2%; line-gap-override: 0%; }
