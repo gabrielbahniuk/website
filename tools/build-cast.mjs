@@ -1,4 +1,4 @@
-// The traveller and the eight sets. Writes ../art/avatar.png, ../art/set-*.png and ../art/route.css.
+// The traveller and the eight sets. Writes ../art/avatar.png, ../art/set-*.png and ../css/route.css.
 // Run: node tools/build-cast.mjs. The page ships the output, not this script.
 // A traveller for every stretch, one shown at a time: in a stop they are part of the picture and only their frames change; between
 // two stops a .leg carries them along the trail. Moving and showing run on the compositor; frames and poses are picked in a box of one frame.
@@ -7,7 +7,7 @@ import { H, PIN, HOME, HOLD, STOPS, trailX } from './route.mjs';
 import { SW, SH, TX, FY, GLASS, SETS, byNight } from './sets.mjs';
 import { CW, CH, GX, GY, NAMES, BEANIE, sheet } from './avatar.mjs';
 
-const out = (f, d) => writeFileSync(new URL('../art/' + f, import.meta.url), d);
+const out = (f, d) => writeFileSync(new URL('../' + f, import.meta.url), d);
 const num = v => +v.toFixed(3), pct = p => num(p * 100) + '%';
 /** Frame i of n in a strip, as an object-position. */
 const frame = (i, n) => `0 ${num(100 * i / (n - 1))}%`;
@@ -61,8 +61,8 @@ STOPS.forEach(s => {
   const uAt = u => !heldStop ? at(u) : u <= uMid ? u / set.n * spanArt / (spanArt + heldStop) : (s.a + heldStop + (u - uMid) / set.n * spanArt) / (spanArt + heldStop);
   // frames are evenly spread, except where the page holds: some before the zoom, the rest after it
   const at = u => !set.before ? u / set.n : u <= set.before ? HOME.in / T * u / set.before : 1 - HOME.out / T * (set.n - u) / (set.n - set.before);
-  out(`set-${s.id}.png`, strip(set));
-  if (set.night) out(`night-${s.id}.png`, nightView(set));
+  out(`art/set-${s.id}.png`, strip(set));
+  if (set.night) out(`art/night-${s.id}.png`, nightView(set));
   const still = pose(set, set.still + .01);
   const wallVars = set.wall ? (() => {
     // art pixels from when he is seated (typing) to the settled anchor, and the name that rests there
@@ -131,12 +131,12 @@ css.push(`@keyframes zoom{0%{transform:${small};animation-timing-function:cubic-
 const rest = i => (HOME.zoom + i * (HOME.rest + HOME.move)) / HOLD, up = i => `translateY(calc(${-i}*var(--open-h)))`;
 frames('projects', [0, 1, 2].flatMap(i => [[rest(i), up(i)], [rest(i) + HOME.rest / HOLD, up(i)]]));
 
-out('avatar.png', sheet().png());
-for (const [n, c] of Object.entries(BEANIE)) out(n + '.png', c.png());
+out('art/avatar.png', sheet().png());
+for (const [n, c] of Object.entries(BEANIE)) out('art/' + n + '.png', c.png());
 // the beanie's turn: the rest of the hold. It lands where the seated head is, 58 art pixels into the set and 40 above its floor.
 css.push(`.promo{--from:calc(${SC + HELD.names}*var(--px) + var(--hold));--len:calc(${HOLD_S - HELD.names}*var(--px));--k:${HELD.x};--land-x:58;--land-y:40}`, `#scalable .names{--after:calc(${HELD.names}*var(--px))}`);
 const home = STOPS.find(s => s.id === 'home');
-out('route.css', `/* Written by tools/build-cast.mjs from tools/route.mjs, sets.mjs and avatar.mjs. Do not edit by hand. */
+out('css/route.css', `/* Written by tools/build-cast.mjs from tools/route.mjs, sets.mjs and avatar.mjs. Do not edit by hand. */
 /* --track-h: length of the track; --pin, --hold: where and for how long it holds; --hold-s: the shorter hold at Scalable, in art pixels.
    --sw, --sh, --tx, --fy: a set and where its trail and floor are.
    --cw to --gy: one pose of the traveller, --x1: the lane of the first stop. --home-y, --home-k: the stop with the zoom.
