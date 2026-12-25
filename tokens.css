@@ -1,0 +1,92 @@
+/* Day and night are two palettes for one drawing. tools/build-scene.mjs paints each art/scene-*.png with both, the day half above the
+   night half; --night picks the half. Run it again after a change here. */
+:root {
+  color-scheme: light; --night: 0%;
+  --sky1: #3fa7b5; --sky2: #6fc0bb; --sky3: #a9d6b8; --sky4: #f3dfa4; --sky5: #ffc98a;
+  --alpsky1: #ffd9a0; --alpsky2: #cfe6e6; --alpsky3: #9fd3e6;
+  --ink: #1c2142; --surface: #fffdf5; --surface-2: #f3ecd6;
+  --edge: #1c2142; --link: #1f4fa3; --focus: #1c2142; --focus-gap: #fffdf5;
+  --cta: #ffc92e; --cta-ink: #1c2142;
+
+  --gA1: #8ccb5a; --gA2: #6fb548; --gA3: #549a3c;
+  --gB1: #5fae52; --gB2: #459646; --gB3: #337c3e;
+  --gC1: #3f8f4e; --gC2: #2d7646; --gC3: #215f3e;
+  --ipe1: #ffe169; --ipe2: #ffc92e; --ipe3: #e09c1a;
+  --leafL: #62b04a; --leaf: #3d8c40; --leafD: #276b38;
+  --pink1: #ffb3c7; --pink2: #f27fa5; --pink3: #c9527f;
+  --path: #f0d59a; --pathE: #b98a4e; --clay: #cf6b3c;
+  --sand: #f7dfa2; --sandL: #fff0c4; --sandD: #dcb872; --foam: #ffffff;
+  --sea1: #5fd0cf; --sea2: #2fa9bd; --sea3: #1f83a8; --sea4: #1a648f; --whale: #274468;
+  --cloud: #ffffff; --cloudS: #cfe5ee;
+  --h1: #7cb7a4; --h1L: #97c9b1; --h2: #4f9a80; --h2L: #66ad8c;
+  --far: #a9c6dc; --farL: #dcebf3;
+  --rock: #7f869c; --rockD: #5c637d; --snow: #ffffff; --snowB: #e6f1f8; --snowS: #c3d9ea; --snowD: #9dbbd6;
+  --pine: #2f7052; --pineD: #1f5342;
+  --mA1: #a5cf5c; --mA2: #85b84a; --mA3: #689c3d;
+  --mB1: #7fbc55; --mB2: #62a348; --mB3: #4a873c;
+  --bark: #8a5a3a; --barkD: #63402c; --cast: #3a7d3c;
+  --roof: #c8573a; --roofD: #9c3f2d; --slate: #5b6684; --slateD: #434c69;
+  --wall: #fff3d9; --wallD: #e4cfa6; --timber: #6b4530; --door: #7a4a2f; --win: #6fa9c4;
+  --flagB: #ffc92e; --sun: #ffe169; --sunL: #fff3b0; --sunH: #ffd23f; --star: transparent; --fig-n: #1c2142; --set-dim: none;
+}
+
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) {
+  color-scheme: dark; --night: 100%;
+  --sky1: #10143a; --sky2: #1a1c4c; --sky3: #2b2a63; --sky4: #432f70; --sky5: #5e3d7c;
+  --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
+  --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;
+  --edge: #f3efe0; --link: #9cc6ff; --focus: #ffd95c; --focus-gap: #10143a;
+  --cta: #ffc92e; --cta-ink: #1c2142;
+
+  --gA1: #2f6a62; --gA2: #245552; --gA3: #1b4347;
+  --gB1: #235650; --gB2: #1b4547; --gB3: #15363e;
+  --gC1: #1c4649; --gC2: #153840; --gC3: #102b37;
+  --ipe1: #f2c65a; --ipe2: #cf9a3a; --ipe3: #96692f;
+  --leafL: #2f7162; --leaf: #1f5650; --leafD: #143f42;
+  --pink1: #d58cb4; --pink2: #a85d92; --pink3: #743f73;
+  --path: #c2a987; --pathE: #6b5a5e; --clay: #84475a;
+  --sand: #a08d88; --sandL: #bba798; --sandD: #75687a; --foam: #b8d3ea;
+  --sea1: #2f7390; --sea2: #20547c; --sea3: #183f68; --sea4: #122e56; --whale: #0c1f40;
+  --cloud: #8f93c4; --cloudS: #62669f;
+  --h1: #2c3768; --h1L: #37437a; --h2: #1f3558; --h2L: #28426a;
+  --far: #343a73; --farL: #5a62a0;
+  --rock: #4a5078; --rockD: #343a60; --snow: #c9d6f2; --snowB: #a5b5dd; --snowS: #7d8dc0; --snowD: #5b6a9f;
+  --pine: #1b4a50; --pineD: #12343f;
+  --mA1: #3d6e5a; --mA2: #2f5a50; --mA3: #234946;
+  --mB1: #2c5e54; --mB2: #224b4a; --mB3: #193b40;
+  --bark: #5b4150; --barkD: #3f2e40; --cast: #143a40;
+  --roof: #7d3f58; --roofD: #5a2d49; --slate: #3a4270; --slateD: #2a3059;
+  --wall: #8f88a6; --wallD: #6b6689; --timber: #35273f; --door: #3a2940; --win: #ffd95c;
+  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --set-dim: brightness(.8) saturate(.9);
+}
+}
+:root[data-theme="dark"] {
+  color-scheme: dark; --night: 100%;
+  --sky1: #10143a; --sky2: #1a1c4c; --sky3: #2b2a63; --sky4: #432f70; --sky5: #5e3d7c;
+  --alpsky1: #432f70; --alpsky2: #252861; --alpsky3: #171b4a;
+  --ink: #f3efe0; --surface: #171b3d; --surface-2: #232852;
+  --edge: #f3efe0; --link: #9cc6ff; --focus: #ffd95c; --focus-gap: #10143a;
+  --cta: #ffc92e; --cta-ink: #1c2142;
+
+  --gA1: #2f6a62; --gA2: #245552; --gA3: #1b4347;
+  --gB1: #235650; --gB2: #1b4547; --gB3: #15363e;
+  --gC1: #1c4649; --gC2: #153840; --gC3: #102b37;
+  --ipe1: #f2c65a; --ipe2: #cf9a3a; --ipe3: #96692f;
+  --leafL: #2f7162; --leaf: #1f5650; --leafD: #143f42;
+  --pink1: #d58cb4; --pink2: #a85d92; --pink3: #743f73;
+  --path: #c2a987; --pathE: #6b5a5e; --clay: #84475a;
+  --sand: #a08d88; --sandL: #bba798; --sandD: #75687a; --foam: #b8d3ea;
+  --sea1: #2f7390; --sea2: #20547c; --sea3: #183f68; --sea4: #122e56; --whale: #0c1f40;
+  --cloud: #8f93c4; --cloudS: #62669f;
+  --h1: #2c3768; --h1L: #37437a; --h2: #1f3558; --h2L: #28426a;
+  --far: #343a73; --farL: #5a62a0;
+  --rock: #4a5078; --rockD: #343a60; --snow: #c9d6f2; --snowB: #a5b5dd; --snowS: #7d8dc0; --snowD: #5b6a9f;
+  --pine: #1b4a50; --pineD: #12343f;
+  --mA1: #3d6e5a; --mA2: #2f5a50; --mA3: #234946;
+  --mB1: #2c5e54; --mB2: #224b4a; --mB3: #193b40;
+  --bark: #5b4150; --barkD: #3f2e40; --cast: #143a40;
+  --roof: #7d3f58; --roofD: #5a2d49; --slate: #3a4270; --slateD: #2a3059;
+  --wall: #8f88a6; --wallD: #6b6689; --timber: #35273f; --door: #3a2940; --win: #ffd95c;
+  --flagB: #ffc92e; --sun: #f3efe0; --sunL: #ffffff; --sunH: #d5d6e6; --star: #f3efe0; --fig-n: #a9aedb; --set-dim: brightness(.8) saturate(.9);
+}
