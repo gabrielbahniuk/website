@@ -177,7 +177,6 @@ svg, img { display: block; }
 #german .ride > p { margin: 0; }
 .say { display: none; padding: .3rem .6rem .4rem; color: var(--ink); background: var(--surface); box-shadow: 0 -3px var(--edge), 0 3px var(--edge), -3px 0 var(--edge), 3px 0 var(--edge); transform-origin: var(--tail) 100%; --tail: calc(42 * var(--fig)); }
 .say::after { content: ""; position: absolute; top: 100%; left: var(--tail); border: solid transparent; border-width: 9px 0 0 9px; border-top-color: var(--edge); }
-.say:first-child { --left: 6; --tail: calc(26 * var(--fig)); }
 .late { padding: .35rem .7rem .45rem; color: #ffd45e; background: #14182c; box-shadow: 0 0 0 3px #5f6880; }
 .late strong { font-weight: 400; color: #ff8f7a; }
 /* Without the journey the monitor's wrappers step aside: the room stands on the trail and the projects are a list. */

@@ -400,7 +400,7 @@ export const SETS = {
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
   lake: { n: 20, draw: lake, still: 11, play: [[0, 48, 'fly0', -40], [1, 48, 'jump', -40], [1.7, 55, 'jump', -50], [2.4, 62, 'fall', -52], [3.4, 67, 'fall', -42], [4.4, 70, 'fall', -18], [5, 72, 'under', 8], [5.4, 72, 'under'], [9.6, 62, 'under'], [10, 62, 'swim'], [13.6, 44, 'haulL'], [14.6, 30, 'wetL'], [19, 0, 'slide0'], [20, 0, 'slide0']] },
   // ride: the frames between which the page holds; says: when each line is said; late: when the board for C1 comes up.
-  german: { n: 72, draw: german, still: 52, ride: [4, 67], says: [[3, 13], [15, 24], [25, 34], [35, 44], [45, 58]], late: 60,
+  german: { n: 72, draw: german, still: 52, ride: [4, 67], says: [[9, 15.5], [16, 24], [25, 34], [35, 44], [45, 58]], late: 60,
     play: [[0, 0, 'slide0'], [.8, 0, 'haul'], [1.4, 0, 'wet'], [2, 2, 'dons'], [6, 2, 'hpack'], [9.4, 64, 'hdown'], [10, 66, 'hsit'], [35, 66, 'hsweat'], [45, 66, 'hsit'], [54, 66, 'hdown'], [54.8, 64, 'hpackL'], [60, 2, 'dons'], [63, 2, 'packL'], [66.5, 0, 'glide0'], [72, 0, 'glide0']] },
   tsystems: { n: 14, night: true, draw: tsystems, still: 6, logo: { x: 164, y: 56 }, wall: WALL, play: [[0, 0, 'glide0'], [.5, 0, 'rise'], [.9, 2, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, night: true, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
