@@ -11,3 +11,4 @@ body { display: flex; flex-direction: column; min-height: 100svh; }
 .legal address { font-style: normal; }
 .legal article ul { padding-left: 1.25rem; list-style: square; }
 @media print { .legal .back, .site-footer { display: none; } }
+@view-transition { navigation: none; } /* the pan of "Back to top" is for the home page only */

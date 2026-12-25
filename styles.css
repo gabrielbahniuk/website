@@ -241,6 +241,16 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
    - The zoom is one sticky stage with one transformed .room: walls, desk, traveller, monitor and the projects on its glass.
    Every property has one animation per element. All that moves or fades does it by transform and opacity, on the compositor. Which frame
    shows is object-position in a box of one frame: at worst it changes a moment late, but a picture is never missing. */
+/* Back to top opens the page anew, and the view pans up from the end to the start. Scrolling there would rush through every picture. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition { background: var(--gA2); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: .9s cubic-bezier(.65, 0, .35, 1) both; mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation-name: pan-out; }
+  ::view-transition-new(root) { animation-name: pan-in; }
+}
+@keyframes pan-out { to { transform: translateY(100%); } }
+@keyframes pan-in { from { transform: translateY(-100%); } }
 .legs { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) and (min-width: 15.01rem) and (min-height: 26rem) {
   @supports (animation-timeline: scroll()) and (animation-range: 0px 100%) and (order: sibling-index()) {
