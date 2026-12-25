@@ -1,0 +1,45 @@
+/* Day and night are two palettes for one drawing: light-dark(day, night). tools/build-scene.mjs paints each art/scene-*.png with both,
+   the day half above the night half; --night picks the half. Run it again after a change here. */
+:root {
+  color-scheme: light dark; --night: 0%; --set-dim: none;
+  --sky1: light-dark(#3fa7b5, #10143a); --sky2: light-dark(#6fc0bb, #1a1c4c); --sky3: light-dark(#a9d6b8, #2b2a63);
+  --sky4: light-dark(#f3dfa4, #432f70); --sky5: light-dark(#ffc98a, #5e3d7c);
+  --alpsky1: light-dark(#ffd9a0, #432f70); --alpsky2: light-dark(#cfe6e6, #252861); --alpsky3: light-dark(#9fd3e6, #171b4a);
+  --ink: light-dark(#1c2142, #f3efe0); --surface: light-dark(#fffdf5, #171b3d);
+  --edge: light-dark(#1c2142, #f3efe0); --link: light-dark(#1f4fa3, #9cc6ff); --focus: light-dark(#1c2142, #ffd95c);
+  --focus-gap: light-dark(#fffdf5, #10143a);
+  --cta: #ffc92e; --cta-ink: #1c2142;
+
+  --gA1: light-dark(#8ccb5a, #2f6a62); --gA2: light-dark(#6fb548, #245552); --gA3: light-dark(#549a3c, #1b4347);
+  --gB1: light-dark(#5fae52, #235650); --gB2: light-dark(#459646, #1b4547); --gB3: light-dark(#337c3e, #15363e);
+  --gC1: light-dark(#3f8f4e, #1c4649); --gC2: light-dark(#2d7646, #153840); --gC3: light-dark(#215f3e, #102b37);
+  --ipe1: light-dark(#ffe169, #f2c65a); --ipe2: light-dark(#ffc92e, #cf9a3a); --ipe3: light-dark(#e09c1a, #96692f);
+  --leafL: light-dark(#62b04a, #2f7162); --leaf: light-dark(#3d8c40, #1f5650); --leafD: light-dark(#276b38, #143f42);
+  --pink1: light-dark(#ffb3c7, #d58cb4); --pink2: light-dark(#f27fa5, #a85d92); --pink3: light-dark(#c9527f, #743f73);
+  --path: light-dark(#f0d59a, #c2a987); --pathE: light-dark(#b98a4e, #6b5a5e); --clay: light-dark(#cf6b3c, #84475a);
+  --sand: light-dark(#f7dfa2, #a08d88); --sandL: light-dark(#fff0c4, #bba798); --sandD: light-dark(#dcb872, #75687a);
+  --foam: light-dark(#ffffff, #b8d3ea);
+  --sea1: light-dark(#5fd0cf, #2f7390); --sea2: light-dark(#2fa9bd, #20547c); --sea3: light-dark(#1f83a8, #183f68);
+  --sea4: light-dark(#1a648f, #122e56); --whale: light-dark(#274468, #0c1f40);
+  --cloud: light-dark(#ffffff, #8f93c4); --cloudS: light-dark(#cfe5ee, #62669f);
+  --h1: light-dark(#7cb7a4, #2c3768); --h1L: light-dark(#97c9b1, #37437a); --h2: light-dark(#4f9a80, #1f3558); --h2L: light-dark(#66ad8c, #28426a);
+  --far: light-dark(#a9c6dc, #343a73); --farL: light-dark(#dcebf3, #5a62a0);
+  --rock: light-dark(#7f869c, #4a5078); --rockD: light-dark(#5c637d, #343a60); --snow: light-dark(#ffffff, #c9d6f2);
+  --snowB: light-dark(#e6f1f8, #a5b5dd); --snowS: light-dark(#c3d9ea, #7d8dc0); --snowD: light-dark(#9dbbd6, #5b6a9f);
+  --pine: light-dark(#2f7052, #1b4a50); --pineD: light-dark(#1f5342, #12343f);
+  --mA1: light-dark(#a5cf5c, #3d6e5a); --mA2: light-dark(#85b84a, #2f5a50); --mA3: light-dark(#689c3d, #234946);
+  --mB1: light-dark(#7fbc55, #2c5e54); --mB2: light-dark(#62a348, #224b4a); --mB3: light-dark(#4a873c, #193b40);
+  --bark: light-dark(#8a5a3a, #5b4150); --barkD: light-dark(#63402c, #3f2e40); --cast: light-dark(#3a7d3c, #143a40);
+  --roof: light-dark(#c8573a, #7d3f58); --roofD: light-dark(#9c3f2d, #5a2d49); --slate: light-dark(#5b6684, #3a4270);
+  --slateD: light-dark(#434c69, #2a3059);
+  --wall: light-dark(#fff3d9, #8f88a6); --wallD: light-dark(#e4cfa6, #6b6689); --timber: light-dark(#6b4530, #35273f);
+  --door: light-dark(#7a4a2f, #3a2940); --win: light-dark(#6fa9c4, #ffd95c);
+  --flagB: #ffc92e; --sun: light-dark(#ffe169, #f3efe0); --sunL: light-dark(#fff3b0, #ffffff); --sunH: light-dark(#ffd23f, #d5d6e6);
+  --star: light-dark(transparent, #f3efe0);
+}
+
+/* What light-dark() cannot switch, because it is not a colour; and the visitor's own choice (theme.js). Paper is always day. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --night: 100%; --set-dim: brightness(.8) saturate(.9); } }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; --night: 100%; --set-dim: brightness(.8) saturate(.9); }
+@media print { :root:root { color-scheme: light; --night: 0%; --set-dim: none; } }

@@ -1,0 +1,13 @@
+/* The Impressum and the privacy policy: one board of text on the home page's sky. Colours, type and the theme button come from
+   tokens.css and styles.css. */
+html, body { background: var(--sky1); }
+body { display: flex; flex-direction: column; min-height: 100svh; }
+.legal { flex: 1; width: min(100% - 2 * var(--pad), 44rem); margin: 0 auto; padding: calc(var(--pad) + .5rem) 0 3rem; }
+.legal .back { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; color: var(--ink); }
+.legal article { margin-top: 1.75rem; padding: 1.75rem min(1.5rem, 5vw) 2rem; }
+.legal h1 { font-size: min(clamp(2.5rem, 2rem + 2vw, 3.5rem), 13vw); }
+.legal h2 { margin: 2rem 0 .5rem; font-size: min(1.875rem, 13vw); }
+.legal :is(p, ul, address) + :is(p, ul, address), .legal h1 + p { margin-top: .75rem; }
+.legal address { font-style: normal; }
+.legal article ul { padding-left: 1.25rem; list-style: square; }
+@media print { .legal .back, .site-footer { display: none; } }

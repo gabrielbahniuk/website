@@ -1,107 +1,225 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Gabriel Bahniuk — Senior Software Engineer"
-    />
-    <meta name="robots" content="index,follow" />
-    <meta name="author" content="Gabriel Dias Bahniuk" />
-    <link rel="canonical" href="https://gabrielbahniuk.dev/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Gabriel Bahniuk" />
-    <meta property="og:description" content="Senior Software Engineer. User experience, front-end architecture, and what still matters after the first release." />
-    <meta property="og:url" content="https://gabrielbahniuk.dev/" />
-    <meta property="og:site_name" content="Gabriel Bahniuk" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Gabriel Bahniuk" />
-    <meta name="twitter:description" content="Senior Software Engineer. User experience, front-end architecture, and what still matters after the first release." />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212" />
-    <title>Gabriel Bahniuk</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <div class="theme-bar">
-      <input
-        type="checkbox"
-        id="invert-theme"
-        class="theme-input-sr-only"
-        aria-label="Invert color theme compared to system setting"
-      />
-      <label for="invert-theme" class="theme-toggle-label">
-        <span class="theme-toggle-icon" aria-hidden="true"></span>
-      </label>
-    </div>
-    <header>
-      <h1>Gabriel Bahniuk</h1>
-      <div class="header-lede">
-        <p class="intro">
-          <strong>Senior Software Engineer</strong>. User experience, front-end architecture, and what still matters after the first release.
-        </p>
-        <p class="meta">
-          Currently at <a href="https://scalable.capital/">Scalable Capital</a>
-        </p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gabriel Bahniuk — Senior Software Engineer</title>
+  <meta name="description" content="Senior Software Engineer at Scalable Capital in Germany. Frontend architecture, React, TypeScript and AI agents.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gabrielbahniuk.dev/">
+  <meta property="og:title" content="Gabriel Bahniuk — Senior Software Engineer">
+  <meta property="og:description" content="Senior Software Engineer at Scalable Capital in Germany. Frontend architecture, React, TypeScript and AI agents.">
+  <meta property="og:image" content="https://gabrielbahniuk.dev/art/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pixel art of Gabriel, blond with glasses, standing on a trail under the moon.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Gabriel Dias Bahniuk">
+  <link rel="canonical" href="https://gabrielbahniuk.dev/">
+  <meta name="theme-color" content="#3fa7b5">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/jersey-25.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="art/route.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#contact">Skip to contact</a>
+  <button class="theme" type="button" hidden>
+    <svg viewBox="0 0 12 12" width="24" height="24" aria-hidden="true"><path class="i-auto" d="M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2zM6 2H4v1H3v1H2v4h1v1h1v1h2z"/><path class="i-light" d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9z"/><path class="i-dark" d="M4 0h3v1H6v1H5v4h1v1h4V6h1V5h1v3h-1v2h-1v1H8v1H4v-1H2v-1H1V8H0V4h1V2h1V1h2z"/></svg>
+    <span class="hidden">Theme: auto</span>
+  </button>
+  <main>
+    <div class="world">
+    <section class="hero" aria-labelledby="name">
+      <div class="sky" aria-hidden="true">
+        <img class="layer stars" src="art/scene-stars.png" alt="" decoding="sync" style="--w:640;--h:200">
+        <img class="layer sun" src="art/scene-sun.png" alt="" decoding="sync" style="--w:48;--h:48">
+        <img class="layer drift-a" src="art/scene-cloud-a.png" alt="" decoding="sync" style="--w:64;--h:30">
+        <img class="layer drift-b" src="art/scene-cloud-b.png" alt="" decoding="sync" style="--w:88;--h:36">
+        <img class="layer drift-c" src="art/scene-cloud-a.png" alt="" decoding="sync" style="--w:64;--h:30">
+        <img class="layer ridge ridge-far" src="art/scene-hero-far.png" alt="" decoding="sync" style="--w:640;--h:96">
+        <img class="layer ridge ridge-mid" src="art/scene-hero-mid.png" alt="" decoding="sync" style="--w:640;--h:96">
+        <img class="layer ridge ridge-near" src="art/scene-hero-near.png" alt="" decoding="sync" style="--w:640;--h:96">
+        <span class="path"></span>
+        <span class="hero-avatar"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></span>
       </div>
-    </header>
+      <div class="intro">
+        <h1 id="name">Gabriel Bahniuk</h1>
+        <p class="role">Senior Software Engineer</p>
+        <p class="lead">I make complex things feel simple. Now with AI.</p>
+      </div>
+      <a class="start" href="#brazil"><img src="art/arrow.svg" alt="Start the journey" width="56" height="56"></a>
+    </section>
 
-    <main id="main">
-      <section aria-labelledby="about-heading">
-        <h2 id="about-heading">About</h2>
-        <p>
-          Focus on clarity, simplicity, and compliance across high-traffic and highly regulated journeys.
-        </p>
-      </section>
+    <section id="route" class="route" aria-labelledby="route-title">
+      <h2 id="route-title" class="hidden">The route</h2>
+      <!-- Grid rows: see .track in styles.css. The picture comes in two parts, so the static page can lay the projects out between them. -->
+      <div class="track">
+        <div class="scene" aria-hidden="true">
+          <div class="scene-a">
+            <div class="scene-a-in">
+            <img class="layer" src="art/scene-ocean.png" alt="" decoding="sync" style="--w:640;--h:304;--y:516">
+            <span class="alpsky"></span>
+            <img class="layer far" src="art/scene-alps-far.png" alt="" decoding="sync" style="--w:640;--h:200;--y:776">
+            <img class="layer mid" src="art/scene-alps-mid.png" alt="" decoding="sync" style="--w:640;--h:200;--y:806">
+            <img class="layer" src="art/scene-brazil.png" alt="" decoding="sync" style="--w:640;--h:552;--y:-36">
+            <img class="layer" src="art/scene-alps.png" alt="" decoding="sync" style="--w:640;--h:1112;--y:746">
+            <img class="layer deck-back" src="art/scene-clouds-back.png" alt="" decoding="sync" style="--w:640;--h:136;--y:710">
+            <img class="layer landmark" src="art/scene-farm.png" alt="" decoding="sync" style="--w:44;--h:28;--y:276;--right:54">
+            <img class="layer landmark" src="art/scene-boat.png" alt="" decoding="sync" style="--w:24;--h:12;--y:496;--right:30">
+            <img class="layer trail" src="art/scene-trail.png" alt="" decoding="sync" style="--w:140;--h:1856;--y:0">
+            <img class="layer trail small" src="art/scene-trail-s.png" alt="" decoding="sync" style="--w:24;--h:1856;--y:0">
+            <img class="layer deck-front" src="art/scene-clouds-front.png" alt="" decoding="sync" style="--w:640;--h:112;--y:746">
+            <img class="layer wisps" src="art/scene-clouds-wisps.png" alt="" decoding="sync" style="--w:640;--h:200;--y:554">
+            <div class="set set-brazil"><span class="window"><img class="film" src="art/set-brazil.png" alt="" decoding="sync"><img class="night" src="art/night-brazil.png" alt="" decoding="sync"></span><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+            <div class="set set-crossing"><span class="window"><img class="film" src="art/set-crossing.png" alt="" decoding="sync"></span><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+            <div class="set set-lake"><span class="window"><img class="film" src="art/set-lake.png" alt="" decoding="sync"></span><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+            <div class="set set-tsystems"><span class="window"><img class="film" src="art/set-tsystems.png" alt="" decoding="sync"><img class="night" src="art/night-tsystems.png" alt="" decoding="sync"></span><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+            </div>
+          </div>
+          <div class="scene-b">
+            <div class="scene-b-move">
+            <div class="scene-b-in">
+            <img class="layer" src="art/scene-alps-end.png" alt="" decoding="sync" style="--w:640;--h:744;--y:1112">
+            <img class="layer landmark" src="art/scene-church.png" alt="" decoding="sync" style="--w:46;--h:78;--y:1761;--right:4">
+            <img class="layer trail" src="art/scene-trail-end.png" alt="" decoding="sync" style="--w:140;--h:744;--y:1112">
+            <img class="layer trail small" src="art/scene-trail-s-end.png" alt="" decoding="sync" style="--w:24;--h:744;--y:1112">
+            <div class="set set-scalable"><span class="window"><img class="film" src="art/set-scalable.png" alt="" decoding="sync"></span><img class="logo" src="art/scalable-icon.svg" alt=""><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+            <div class="set set-chest"><span class="window"><img class="film" src="art/set-chest.png" alt="" decoding="sync"></span><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+            <div class="set set-contact"><span class="window"><img class="film" src="art/set-contact.png" alt="" decoding="sync"></span><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+            </div>
+            </div>
+          </div>
+        </div>
+        <ol class="stops" role="list">
+          <li id="brazil" class="stop">
+            <div class="board">
+              <h3>Brazil</h3>
+              <p>Building things since 2014, starting at T-Systems.</p>
+              <ul class="names" role="list"><li>Automotive</li><li>Logistics</li><li>Industry</li></ul>
+            </div>
+          </li>
+          <li id="lake" class="sign">
+            <div class="board">
+              <h3 lang="de">Ins kalte Wasser.</h3>
+              <p>German on arrival: A0. Stayed anyway.</p>
+            </div>
+          </li>
+          <li id="tsystems" class="stop">
+            <div class="board">
+              <h3>T-Systems GmbH</h3>
+              <p>Digital Engineer in Germany, 2018 to 2021.</p>
+              <!-- One <li> per field of work, up to ten: the wall shares its time among them. -->
+              <ul class="names" role="list">
+                <li>Platforms</li>
+                <li>Enterprise Software</li>
+              </ul>
+            </div>
+          </li>
+          <li id="projects">
+            <div class="stop stay">
+              <div class="board">
+                <h3>My own projects</h3>
+                <p>Off the clock: snowboarding, cycling, the gym, books, tech and travel.</p>
+              </div>
+            </div>
+            <!-- One sticky stage with one zooming room: the traveller sits in it and the projects lie on its monitor, so nothing can come apart. -->
+            <div class="zoom"><div class="stage"><div class="room">
+              <div class="set set-home" aria-hidden="true"><span class="window"><img class="film" src="art/set-home.png" alt="" decoding="sync"><img class="night" src="art/night-home.png" alt="" decoding="sync"></span><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div>
+              <div class="glass">
+                <ul class="projects" role="list">
+                  <li><a href="https://gabrielbahniuk.github.io/guia-brasileiros-alemanha/"><span class="panel"><img src="art/project-guide.webp" alt="" width="960" height="640"><strong>Pocket Guide for Brazilians in Germany</strong></span></a></li>
+                  <li><a href="https://gabrielbahniuk.dev/apps/germany-quest/"><span class="panel"><img src="art/project-quest.webp" alt="" width="960" height="640"><strong>Germany Quest</strong></span></a></li>
+                  <li><a href="https://gabrielbahniuk.dev/apps/market-list/"><span class="panel"><img src="art/project-market.webp" alt="" width="960" height="640"><strong>MarketList</strong></span></a></li>
+                </ul>
+              </div>
+            </div></div></div>
+          </li>
+          <li id="scalable" class="stop">
+            <div class="board">
+              <h3>Scalable Capital</h3>
+              <p>Joined 2021, Senior 2024.<br>High-traffic, regulated products.</p>
+              <ul class="names" role="list">
+                <li>Finance</li>
+                <li>Compliance</li>
+                <li>Automation</li>
+                <li><svg class="code" viewBox="0 0 17 7" aria-hidden="true"><symbol id="code" viewBox="0 0 17 7"><path d="M3 0h2v1h-2zM2 1h2v1h-2zM1 2h2v1h-2zM0 3h2v1h-2zM1 4h2v1h-2zM2 5h2v1h-2zM3 6h2v1h-2zM9 0h1v1h-1zM9 1h1v1h-1zM8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1zM7 5h1v1h-1zM7 6h1v1h-1zM12 0h2v1h-2zM13 1h2v1h-2zM14 2h2v1h-2zM15 3h2v1h-2zM14 4h2v1h-2zM13 5h2v1h-2zM12 6h2v1h-2z"/></symbol><use href="#code"/></svg><span class="hidden">Technical: </span>Dev Tools</li>
+              </ul>
+            </div>
+          </li>
+          <li id="chest" class="stop">
+            <div class="board">
+              <h3>Skills</h3>
+              <p>What I work with.</p>
+              <ul class="skills" role="list" aria-label="Skills">
+                <li>Frontend Architecture</li>
+                <li>TypeScript</li>
+                <li>JavaScript</li>
+                <li>React</li>
+                <li>HTML &amp; CSS</li>
+                <li>Node.js</li>
+                <li>GraphQL</li>
+                <li>SQL</li>
+                <li>Playwright</li>
+                <li>AWS</li>
+                <li>CI/CD</li>
+                <li>Accessibility</li>
+                <li>Web Performance</li>
+                <li>AI Agents</li>
+                <li>LLM Evals</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+        <!-- On the way between two pictures. In a picture the traveller is part of it, so only one of them shows at a time. -->
+        <div class="legs" aria-hidden="true">
+          <div class="leg leg-hero"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+          <div class="leg leg-brazil"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+          <div class="leg leg-crossing"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+          <div class="leg leg-lake"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+          <div class="leg leg-tsystems"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+          <div class="leg leg-home"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+          <!-- The promotion at Scalable: SENIOR on a huge beanie, of which only the S lands on the traveller's head. -->
+          <div class="promo"><div class="walker"><div class="beanie"><img class="sparks" src="art/sparks.png" alt="" decoding="sync"><img src="art/beanie.png" alt="" decoding="sync"><img class="enior" src="art/beanie-enior.png" alt="" decoding="sync"><img class="s" src="art/beanie-s.png" alt="" decoding="sync"></div></div></div>
+          <div class="leg leg-scalable"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+          <div class="leg leg-chest"><div class="walker"><span class="cell"><img class="sheet" src="art/avatar.png" alt="" decoding="sync"></span></div></div>
+        </div>
+      </div>
+    </section>
 
-      <section aria-labelledby="highlights-heading">
-        <h2 id="highlights-heading">Work</h2>
-        <ul class="pill-list">
-          <li>
-            <a class="pill" href="https://de.scalable.capital/en/newsroom/scalable-overnight">Overnight Savings Account</a>
-          </li>
-          <li>
-            <a class="pill" href="https://de.scalable.capital/newsroom/kinderdepots-fruehstart-rente">Kids Depots</a>
-          </li>
-          <li>
-            <a class="pill" href="https://de.scalable.capital/produkt-news/transaktionen-exportieren">Transactions Export</a>
-          </li>
+    </div>
+
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="meadow" aria-hidden="true"><img class="layer" src="art/scene-meadow.png" alt="" decoding="sync" style="--w:640;--h:184;--y:0"></div>
+      <div class="board">
+        <h2 id="contact-title">Get in touch</h2>
+        <p class="big-mail"><a href="mailto:hello@gabrielbahniuk.dev">hello@gabrielbahniuk.dev</a></p>
+        <ul role="list" class="links">
+          <li><a href="https://www.linkedin.com/in/gabriel-dias-bahniuk/">LinkedIn</a></li>
+          <li><a href="https://github.com/gabrielbahniuk">GitHub</a></li>
         </ul>
-      </section>
-
-      <section aria-labelledby="side-projects-heading">
-        <h2 id="side-projects-heading">Experiments</h2>
-        <ul class="pill-list">
-          <li>
-            <a class="pill" href="https://github.com/gabrielbahniuk/ista-ecotrend-reporter">ISTA EcoTrend Reporter</a>
-          </li>
-          <li>
-            <a class="pill" href="https://github.com/gabrielbahniuk/guia-brasileiros-alemanha">Pocket Guide for brazilians in Germany</a>
-          </li>
+      </div>
+      <!-- The card above ends up in this mailbox, which opens a small window with the same three ways to write. -->
+      <button class="mailbox" type="button" popovertarget="mail" aria-label="Open the mailbox: email, LinkedIn, GitHub"></button>
+      <div class="mail board" id="mail" popover>
+        <ul role="list">
+          <li><a href="https://www.linkedin.com/in/gabriel-dias-bahniuk/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a></li>
+          <li><a href="https://github.com/gabrielbahniuk" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></li>
+          <li><a href="mailto:hello@gabrielbahniuk.dev" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 3h24v2.6L12 13.4 0 5.6zM0 8.2l12 7.8 12-7.8V21H0z"/></svg></a></li>
         </ul>
-      </section>
-    </main>
-
-    <footer>
-      <hr class="footer-rule" aria-hidden="true" />
-      <nav class="footer-nav" aria-label="Contact and legal">
-        <ul class="footer-links">
-          <li>
-            <a href="https://www.linkedin.com/in/gabriel-dias-bahniuk/">LinkedIn</a>
-          </li>
-          <li>
-            <a href="https://github.com/gabrielbahniuk">GitHub</a>
-          </li>
-          <li>
-            <a href="mailto:hello@gabrielbahniuk.dev">Email</a>
-          </li>
-          <li><a href="impressum.html">Imprint</a></li>
-          <li><a href="datenschutz.html">Privacy policy</a></li>
-        </ul>
-      </nav>
-    </footer>
-  </body>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 Gabriel Bahniuk</p>
+    <ul role="list">
+      <li><a href="impressum.html" lang="de">Impressum</a></li>
+      <li><a href="datenschutz.html">Privacy</a></li>
+      <li><a href="#top">Back to top</a></li>
+    </ul>
+  </footer>
+</body>
 </html>
