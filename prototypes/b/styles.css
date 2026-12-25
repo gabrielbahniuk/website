@@ -210,8 +210,10 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 .mail a:hover { background: var(--ink); color: var(--surface); }
 .mail svg { display: block; width: 1.9rem; height: 1.9rem; fill: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
-  .mail { transition: transform .22s steps(5), opacity .22s; transform-origin: 50% 0; }
-  @starting-style { .mail:popover-open { opacity: 0; transform: translateY(-1.5rem) scale(.2); } }
+  /* rises out of the box with a soft landing, and slips back in quicker */
+  .mail { opacity: 0; transform: translateY(-1.25rem) scale(.6); transform-origin: 50% 0; transition: transform .2s ease-in, opacity .2s ease-in, display .2s allow-discrete, overlay .2s allow-discrete; }
+  .mail:popover-open { opacity: 1; transform: none; transition-duration: .42s, .25s, .42s, .42s; transition-timing-function: cubic-bezier(.2, 1.2, .35, 1), ease-out, ease, ease; }
+  @starting-style { .mail:popover-open { opacity: 0; transform: translateY(-1.25rem) scale(.6); } }
 }
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding: .75rem max(var(--pad), 50% - 38rem); background: var(--surface); border-top: 4px solid var(--edge); font-size: 1rem; }
 .site-footer ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
