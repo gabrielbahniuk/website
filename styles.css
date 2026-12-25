@@ -142,10 +142,9 @@ svg, img { display: block; }
 .set { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) - var(--tx) * var(--fig)); top: calc((var(--y) - var(--y0, 0)) * var(--px) - var(--fy) * var(--fig)); width: calc(var(--sw) * var(--fig)); height: calc(var(--sh) * var(--fig)); overflow: clip; pointer-events: none; }
 /* The filter stays off the film itself: a composited picture with its own filter is drawn again at full size for every frame. */
 .window { display: block; position: relative; width: 100%; height: 100%; filter: var(--set-dim); }
-.set-scalable .window { filter: none; } /* a night scene already, and the logo keeps its colours */
+.set-scalable .window { filter: none; } /* a night scene already */
 .film { object-position: var(--film); }
 .night { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--night); image-rendering: pixelated; } /* the window after dark */
-.set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(14 * var(--fig)); height: calc(14 * var(--fig)); }
 .set .cell { left: calc((var(--tx) + var(--dx) - var(--gx)) * var(--fig)); top: calc((var(--fy) - var(--gy)) * var(--fig)); }
 .set .sheet { object-position: var(--still); }
 /* The cards */
@@ -304,7 +303,6 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .set .cell { --dx: 0; animation-name: var(--act), turn; animation-timing-function: linear, step-end; }
     .set-contact .cell { animation-name: var(--act), last; }
     .cell .sheet { animation-name: var(--pose), ready; animation-timing-function: step-end, linear; }
-    .logo { animation: wake steps(1) both; animation-timeline: scroll(root); animation-range: calc(var(--s0) + var(--wake)) calc(var(--s0) + var(--wake) + 1px); }
 
     /* The ways between them: a figure on the middle line. art/route.css walks it from floor to floor along the trail. */
     .legs { display: block; position: absolute; z-index: 3; inset: 0; pointer-events: none; }
@@ -442,7 +440,6 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 /* One traveller at a time: seen from just after the start of a stretch to its end. */
 @keyframes turn { 0%, 100% { opacity: 0; } .01% { opacity: 1; } }
 @keyframes last { 0% { opacity: 0; } .01%, 100% { opacity: 1; } }
-@keyframes wake { from { opacity: 0; } to { opacity: 1; } }
 /* It pops up, rests to be read, shrinks to a point above his head, drops, bounces once and sits. */
 @keyframes beanie {
   0% { opacity: 0; transform: translate(var(--go-x), var(--go-y)) scale(.3) rotate(-8deg); }
