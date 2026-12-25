@@ -147,7 +147,7 @@ svg, img { display: block; }
 .film { object-position: var(--film); }
 .dark { position: absolute; inset: 0; opacity: var(--night); }
 .night { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--night); image-rendering: pixelated; } /* the window after dark */
-.set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(14 * var(--fig)); height: calc(14 * var(--fig)); }
+.set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(var(--lw, 14) * var(--fig)); height: calc(var(--lw, 14) * var(--fig)); }
 .set .cell { left: calc((var(--tx) + var(--dx) - var(--gx)) * var(--fig)); top: calc((var(--fy) - var(--gy)) * var(--fig)); }
 .set .sheet { object-position: var(--still); }
 /* The cards */
@@ -171,8 +171,9 @@ svg, img { display: block; }
 .sign h3 { font-size: max(1rem, 11 * var(--fig)); }
 .sign p { line-height: 1.3; }
 /* The train. Everything hangs on its floor line: what he says above his head, the board for the next stop, the plate below. */
-#german { --in: var(--gutter); position: absolute; inset: calc(var(--y) * var(--px)) 0 auto; padding: 0; }
-@media (min-width: 64rem) { #german { --in: calc(50% + 14 * var(--px)); } }
+#german, #chest { --in: var(--gutter); } /* where the cards begin, clear of the trail */
+#german { position: absolute; inset: calc(var(--y) * var(--px)) 0 auto; padding: 0; }
+@media (min-width: 64rem) { #german, #chest { --in: calc(50% + 14 * var(--px)); } }
 .ride { position: relative; height: 0; }
 #german .board { position: absolute; left: var(--in); top: calc(16 * var(--px)); padding-block: .5rem .6rem; }
 .say, .late { --left: 56; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--left) - var(--tx)) * var(--fig)); bottom: calc(56 * var(--fig)); width: max-content; max-width: calc(142 * var(--fig)); font: max(1.125rem, 10 * var(--fig))/1.1 var(--display); }
@@ -421,11 +422,11 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     #german .board { --from: var(--last); transform-origin: 20% 0; }
 
     /* At the chest the skills leave the card and float over the scene: each chip springs out of the opening in turn and
-       rests, all of them just above the chest and the traveller, by the time the stop settles. The list stays in the card
+       rests, all of them just above the chest and the traveller and clear of the trail, by the time the stop settles. The list stays in the card
        for print, reduced motion and browsers without a scroll timeline. */
     #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold-t) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
     #chest .board { width: fit-content; padding-block: .5rem .6rem; }
-    #chest .skills { position: absolute; left: 0; right: 0; bottom: calc((var(--track-h) - var(--y)) * var(--px) + 50 * var(--fig) + 8px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: fit-content; max-width: min(calc(100% - 2 * var(--pad)), 48rem); margin: 0 auto; padding: 0; pointer-events: none; }
+    #chest .skills { position: absolute; left: var(--in); right: var(--pad); bottom: calc((var(--track-h) - var(--y)) * var(--px) + 60 * var(--fig) + 4px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 0; padding: 0; pointer-events: none; }
     #chest .skills li { --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
       --from: calc(var(--settle) - var(--pop) - (sibling-count() - sibling-index()) * var(--step));
       padding: .08em .42em; font-size: max(.875rem, 14px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
