@@ -1,0 +1,45 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+
+      - name: Check asset stamps
+        run: node tools/version.mjs --check
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check theme.js
+          for file in tools/*.mjs; do
+            node --check "$file"
+          done
+
+      - name: Build art
+        run: |
+          node tools/build-cast.mjs
+          node tools/build-scene.mjs
+          node tools/favicon.mjs
+
+      - name: Check build output is committed
+        run: git diff --exit-code
