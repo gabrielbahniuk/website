@@ -423,14 +423,16 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 
     /* At the chest the skills leave the card and float over the scene: each chip springs out of the opening in turn and
        rests, all of them just above the chest and the traveller and clear of the trail, by the time the stop settles. The list stays in the card
-       for print, reduced motion and browsers without a scroll timeline. */
-    #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold-t) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
-    #chest .board { width: fit-content; padding-block: .5rem .6rem; }
-    #chest .skills { position: absolute; left: var(--in); right: var(--pad); bottom: calc((var(--track-h) - var(--y)) * var(--px) + 60 * var(--fig) + 4px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 0; padding: 0; pointer-events: none; }
-    #chest .skills li { --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
-      --from: calc(var(--settle) - var(--pop) - (sibling-count() - sibling-index()) * var(--step));
-      padding: .08em .42em; font-size: max(.875rem, 14px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
-      animation: skill-pop linear both; animation-timeline: scroll(root); animation-range: var(--from) calc(var(--from) + var(--pop)); }
+       for print, reduced motion, browsers without a scroll timeline and screens too small to hold all of it above his head. */
+    @media (min-width: 20rem) and (min-height: 37.5rem) {
+      #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold-t) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
+      #chest .board { width: fit-content; padding-block: .5rem .6rem; }
+      #chest .skills { position: absolute; left: var(--in); right: var(--pad); bottom: calc((var(--track-h) - var(--y)) * var(--px) + 60 * var(--fig) + 4px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 0; padding: 0; pointer-events: none; }
+      #chest .skills li { --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
+        --from: calc(var(--settle) - var(--pop) - (sibling-count() - sibling-index()) * var(--step));
+        padding: .08em .42em; font-size: max(.875rem, 14px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
+        animation: skill-pop linear both; animation-timeline: scroll(root); animation-range: var(--from) calc(var(--from) + var(--pop)); }
+    }
 
     /* Depth, where there is width and power to spare. */
     @media (min-width: 64rem) {
