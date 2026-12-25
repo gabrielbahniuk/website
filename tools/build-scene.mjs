@@ -1,7 +1,7 @@
 // Draws the landscape on a pixel grid and writes one picture per layer: ../art/scene-*.png.
 // Dev-only: the pages ship the pictures, not this script. Run: node tools/build-scene.mjs
-// Every pixel is a colour name from ../tokens.css. A picture holds the drawing twice, by day above and by night below,
-// and styles.css shows one half: the theme button needs no script or second download for it.
+// Every pixel is a colour name from ../css/tokens.css. A picture holds the drawing twice, by day above and by night below,
+// and css/styles.css shows one half: the theme button needs no script or second download for it.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Px } from './pixels.mjs';
 import { W, H as TRACK, GAP, CX, A, B, STOPS, trailX } from './route.mjs';
@@ -31,11 +31,11 @@ class Canvas {
 }
 
 /* ---------- pictures ---------- */
-const tokens = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8');
+const tokens = readFileSync(new URL('../css/tokens.css', import.meta.url), 'utf8');
 const colours = [...tokens.matchAll(/--([\w-]+): (?:light-dark\((.+?), (.+?)\)|(#\w{6}));/g)];
 const THEMES = [2, 3].map(n => Object.fromEntries(colours.map(m => [m[1], m[n] ?? m[4]]).filter(([, c]) => c[0] === '#')));
 /* A wide layer gets empty rows below, up to a multiple of 8. It then covers whole screen pixels on every phone, and only such a picture
-   does Chrome keep at its own size and enlarge while drawing (see "the journey" in styles.css). */
+   does Chrome keep at its own size and enlarge while drawing (see "the journey" in css/styles.css). */
 function picture(id, cv, x0 = 0, y0 = 0, w = cv.w, rows = cv.h) {
   const h = w === W ? Math.ceil(rows / 8) * 8 : rows;
   const px = new Px(w, h * 2);
