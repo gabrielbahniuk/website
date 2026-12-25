@@ -51,6 +51,12 @@ function phone(c, x, floor, on) {
   ob(c, q => q.r(x + 4, floor - 5, 16, 3, '#5f6880').r(x + 2, floor - 3, 17, 3, '#8f98ad'));
   ob(c, q => { q.r(x + 1, y, 18, 32, '#3a4468').r(x, y + 1, 20, 30, '#3a4468').r(x + 19, y + 2, 1, 28, '#8f98ad').r(x + 2, y + 2, 16, 28, on ? (on > 1 ? '#f4f7fb' : '#7c89ac') : '#141a33'); if (!on) q.line([[x + 12, y + 4], [x + 5, y + 14]], '#26305a', 1).line([[x + 15, y + 5], [x + 5, y + 19]], '#26305a', 1); if (on > 1) q.r(x + 7, y + 3, 6, 1, '#141a33').r(x + 6, y + 27, 8, 1, '#8f98ad'); });
 }
+/** A white coffee mug. Its front is blank; the genuine logo is a separate image on top, placed by mugLogo(). */
+function mug(c, x, floor) {
+  ob(c, q => q.r(x + 13, floor - 10, 4, 7, '#c9dcf0').r(x + 13, floor - 8, 2, 3, null));
+  ob(c, q => q.r(x, floor - 13, 13, 13, '#ffffff').r(x, floor - 13, 13, 1, '#6b4530').r(x, floor - 12, 1, 12, '#c9dcf0').r(x + 1, floor - 1, 12, 1, '#c9dcf0'));
+}
+const mugLogo = (x, floor) => ({ x: x + 2, y: floor - 11, w: 9 });
 function pack(c, x) { ob(c, q => q.r(x + 1, 87, 13, 17, C.r).r(x, 90, 15, 14, C.r).r(x + 1, 86, 12, 3, C.y).r(x + 12, 90, 3, 14, '#f07a63').r(x + 3, 95, 9, 8, C.R).r(x + 6, 97, 3, 1, C.y).r(x, 102, 15, 2, C.R)); }
 function snowboard(c, x) { ob(c, q => { for (let j = 0; j < 46; j++) { const n = j < 2 || j > 43 ? 1 : 0; q.r(x + n - Math.floor(j / 15), 58 + j, 7 - 2 * n, 1, j % 14 < 4 ? C.r : C.y); if (!n) q.r(x - Math.floor(j / 15), 58 + j, 1, 1, C.Y); } }); }
 function books(c, x, floor, list) { ob(c, q => { let i = x; for (const [w, h, a, b] of list) { q.r(i, floor - h, w, h, a).r(i, floor - h + 2, w, 1, b).r(i, floor - 3, w, 1, b); i += w; } }); }
@@ -82,11 +88,12 @@ function brazil(i) {
   c.r(73, 29, 2, 28, '#2f9c8f').r(57, 43, 34, 1, '#2f9c8f'); ob(c, q => q.r(51, 60, 46, 3, '#1f6f6b'));
   desk(c, 97, 76, '#b9743f', '#7c4526', false);
   // the CRT: deep case, bulging glass
-  ob(c, q => q.r(150, 57, 14, 26, '#d9cfb4').r(161, 57, 3, 26, '#f1e8cf').r(152, 60, 9, 2, '#8d8468').r(152, 64, 9, 2, '#8d8468').r(153, 77, 3, 2, i > 1 ? '#8fce5c' : '#5f5a45'));
+  ob(c, q => q.r(150, 57, 14, 26, '#d9cfb4').r(161, 57, 3, 26, '#f1e8cf').r(152, 60, 9, 2, '#8d8468').r(152, 64, 9, 2, '#8d8468').r(153, 66, 3, 2, i > 1 ? '#8fce5c' : '#5f5a45'));
   ob(c, q => { q.r(110, 47, 36, 30, '#e8dfc6').r(143, 47, 3, 30, '#fff8e4').r(110, 74, 36, 3, '#b9ae8e').r(120, 77, 16, 3, '#b9ae8e').r(116, 80, 24, 3, '#d9cfb4'); });
   c.r(114, 51, 27, 20, '#8d8468').r(115, 51, 25, 20, '#12331f').r(114, 52, 27, 18, '#12331f');
   if (i >= 2) { [[0, 8], [3, 12], [3, 7], [6, 11], [3, 9], [0, 4]].slice(0, Math.max(0, Math.floor((i - 2) * 1.2))).forEach(([a, l], k) => c.r(117 + a, 54 + k * 3, l, 1, '#8ff0a0')); if (i % 2) c.r(117, 54 + Math.min(5, Math.floor((i - 2) * 1.2)) * 3, 2, 2, '#d8ffd8'); }
   ob(c, q => q.r(99, 80, 14, 3, '#e8dfc6')); for (let k = 0; k < 6; k++) c.set(100 + k * 2, 81, '#8d8468');
+  mug(c, 150, 83);
   flag(c, 169, 50, 17, 11, -1, i, BRAZIL(17, 11), 83);
   chair(c, 73, '#c1573a', '#8d3826');
   if (i < 10) pack(c, 46);
@@ -209,12 +216,10 @@ function tsystems(i) {
   if (NIGHT.on) c.r(wx, wy, ww, 13, '#1d2560').disc(wx + 71, wy + 7, 4.5, '#f3efe0'); // no clouds, and the moon
   dusk(c, wx, wy, ww, wh, { '#7cc4ea': '#1d2560', '#b9e3f4': '#2c3474', '#8fa8cf': '#4d5c96', '#ffffff': '#c3cdec', '#8fce5c': '#2f6a62', '#5aa04a': '#245552', '#2f7d4a': '#173a40' }, '#1d2560', [[4, 4], [12, 9], [19, 3], [35, 6], [43, 2], [50, 9], [62, 3], [80, 5], [23, 12]]);
   c.r(wx + 27, wy, 3, wh, '#ffffff').r(wx + 55, wy, 3, wh, '#ffffff').r(wx + 57, wy, 1, wh, '#c9dcf0').r(wx + 29, wy, 1, wh, '#c9dcf0');
-  // a white plate for the logo; the genuine one is a separate image on top
-  ob(c, q => q.r(161, 54, 20, 18, '#ffffff').r(161, 71, 20, 1, '#c9dcf0'));
   // the desk by the window
   desk(c, 97, 112, '#efcf9f', '#b08c5e'); keyboard(c, 98);
   monitor(c, { x: 114, y: 51, w: 38, h: 26 }, i < 3 ? 0 : Math.floor((i - 2) * 1.6), i % 2 === 0, '#dfe6ee', '#ffffff');
-  ob(c, q => q.r(170, 74, 8, 9, C.t).r(178, 76, 3, 5, C.t).r(170, 74, 2, 9, C.T));
+  mug(c, 166, 83);
   plant(c, 192, 83, .9); ob(c, q => q.r(189, 74, 14, 9, '#ffffff').r(189, 81, 14, 2, '#c9dcf0'));
   chair(c, 73, C.L, C.S);
   // he drips on the good floor
@@ -243,9 +248,6 @@ function home(i) {
   ob(c, q => q.r(167, 53, 13, 9, '#454d62').r(170, 51, 5, 2, '#454d62').r(167, 55, 13, 2, C.r).disc(173.5, 57.5, 3.4, '#aeb8d0').disc(173.5, 57.5, 1.8, '#24304f'));
   ob(c, q => q.r(186, 56, 17, 5, '#5a6aa0').r(185, 58, 4, 4, '#5a6aa0').r(200, 58, 4, 4, '#5a6aa0').r(186, 56, 17, 1, '#8f9fd0')); c.r(189, 57, 1, 3, '#fff4dc').r(188, 58, 3, 1, '#fff4dc').r(198, 57, 2, 1, C.r).r(200, 58, 2, 1, C.y);
   desk(c, 97, 60, '#d79a62', '#94603d', false); keyboard(c, 98); monitor(c, GLASS, i < 4 ? 0 : i < HOME_IN ? (i - 3) * 3 : 9, i % 2 === 0);
-  // gym corner: rack, kettlebell, dumbbells
-  ob(c, q => q.r(165, 88, 30, 3, '#aeb8d0').r(161, 81, 5, 17, C.r).r(166, 84, 3, 11, C.R).r(193, 81, 5, 17, C.r).r(190, 84, 3, 11, C.R)); ob(c, q => q.r(170, 98, 3, 6, '#454d62').r(184, 98, 3, 6, '#454d62').r(168, 95, 20, 3, '#5f6880'));
-  ob(c, q => q.disc(205, 98, 5.6, C.t).r(202, 89, 7, 2, C.T).r(201, 90, 2, 4, C.T).r(208, 90, 2, 4, C.T).r(207, 95, 2, 3, '#9fe0ea'));
   chair(c, 73, C.S, '#2b4f77');
   if (i >= 4 && i < 8) pack(c, 52);
   if (i >= 1 && i < 13) parked(c);
@@ -396,13 +398,13 @@ function chest(i) {
 }
 
 export const SETS = {
-  brazil: { n: 12, night: true, draw: brazil, still: 7, wall: WALL_BR, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
+  brazil: { n: 12, night: true, draw: brazil, still: 7, logo: mugLogo(150, 83), wall: WALL_BR, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
   lake: { n: 20, draw: lake, still: 11, play: [[0, 48, 'fly0', -40], [1, 48, 'jump', -40], [1.7, 55, 'jump', -50], [2.4, 62, 'fall', -52], [3.4, 67, 'fall', -42], [4.4, 70, 'fall', -18], [5, 72, 'under', 8], [5.4, 72, 'under'], [9.6, 62, 'under'], [10, 62, 'swim'], [13.6, 44, 'haulL'], [14.6, 30, 'wetL'], [19, 0, 'slide0'], [20, 0, 'slide0']] },
   // ride: the frames between which the page holds; says: when each line is said; late: when the board for C1 comes up.
   german: { n: 72, draw: german, still: 52, ride: [4, 67], says: [[9, 15.5], [16, 24], [25, 34], [35, 44], [45, 58]], late: 60,
     play: [[0, 0, 'slide0'], [.8, 0, 'haul'], [1.4, 0, 'wet'], [2, 2, 'dons'], [6, 2, 'hpack'], [9.4, 64, 'hdown'], [10, 66, 'hsit'], [35, 66, 'hsweat'], [45, 66, 'hsit'], [54, 66, 'hdown'], [54.8, 64, 'hpackL'], [60, 2, 'dons'], [63, 2, 'packL'], [66.5, 0, 'glide0'], [72, 0, 'glide0']] },
-  tsystems: { n: 14, night: true, draw: tsystems, still: 6, logo: { x: 164, y: 56 }, wall: WALL, play: [[0, 0, 'glide0'], [.5, 0, 'rise'], [.9, 2, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  tsystems: { n: 14, night: true, draw: tsystems, still: 6, logo: mugLogo(166, 83), wall: WALL, play: [[0, 0, 'glide0'], [.5, 0, 'rise'], [.9, 2, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, night: true, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
   scalable: { n: MU, draw: scalable, still: 13, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11.9, 58, 'stype'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
   chest: { n: 20, draw: chest, still: 14, play: [[0, 0, 'spack'], [3.6, 64, 'scrouch'], [11, 64, 'shalt'], [14.6, 64, 'spackL'], [20, 0, 'spackL0']] },

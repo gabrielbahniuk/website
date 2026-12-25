@@ -77,7 +77,7 @@ STOPS.forEach(s => {
     return `--seat:${num(seat)};--focus:${focus}${heldStop ? ';--keep:var(--hold-s);--keep-from:calc(var(--s0, 0px) + var(--y)*var(--px) + var(--held))' : ''}`;
   })() : '';
   css.push(`.set-${s.id}{--y:${s.y};--k:${s.x};--n:${set.n};--film:${frame(set.still, set.n)};--still:${shift(still[1])};--dx:${num(still[0])};--begin:${mark(s, 0)};--end:${mark(s, 1)};--act:act-${s.id};--pose:pose-${s.id}}`);
-  if (set.logo) css.push(`.set-${s.id} .logo{--lx:${set.logo.x};--ly:${set.logo.y}${set.logo.at === undefined ? '' : `;--wake:calc(${num(y(set.logo.at))}*var(--px)${held})`}}`);
+  if (set.logo) css.push(`.set-${s.id} .logo{--lx:${set.logo.x};--ly:${set.logo.y}${set.logo.w ? `;--lw:${set.logo.w}` : ''}${set.logo.at === undefined ? '' : `;--wake:calc(${num(y(set.logo.at))}*var(--px)${held})`}}`);
   if (set.wall) {
     css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? `calc(${held.slice(3)})` : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h};${wallVars}}`);
     if (s.id === 'brazil') css.push('@media (min-width:64rem){#brazil{--focus:3}}');
