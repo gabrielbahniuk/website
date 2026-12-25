@@ -136,12 +136,12 @@ const FONT = {
 function lettering(c, x, y, word, k) {
   for (const ch of word) { FONT[ch].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.r(x + i * 2, y + j * 2, 2, 2, k))); x += FONT[ch][0].length * 2 + 2; }
 }
-/** On his head: the cuff is as wide as the head and eight pixels high. The S is drawn mirrored where the pose is mirrored afterwards. */
+/** On his head: the cuff is as wide as the head and eight pixels high. The S has the shape and size of the large one that lands there, drawn mirrored where the pose is mirrored afterwards. */
 const beanie = mirrored => (c, X, Y) => {
   c.disc(X + 10, Y - 9, 3.2, 'c').r(X + 8, Y - 7, 4, 1, '#ecd9ae');
   [[-6, 5], [-5, 3], [-4, 2], [-3, 1], [-2, 1], [-1, 1]].forEach(([y, d]) => { for (let x = d; x < 20 - d; x++) c.set(X + x, Y + y, x % 4 === 1 ? 'R' : x > 11 && x < 17 ? 'M' : 'r'); });
   c.r(X, Y, 20, 8, 'r').r(X, Y, 20, 1, 'M').r(X + 16, Y, 3, 7, 'M').r(X, Y + 1, 2, 6, 'R').r(X, Y + 7, 20, 1, 'R');
-  ['.#####', '##....', '.####.', '....##', '#####.'].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 7 + (mirrored ? 5 - i : i), Y + 1 + j, 'c')));
+  ['.###', '#...', '###.', '.###', '...#', '###.'].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 8 + (mirrored ? 3 - i : i), Y + 1 + j, 'c')));
 };
 const wear = (to, from, mirror) => {
   hatOn = beanie(mirror); const c = cell(drawn[from]); hatOn = null;
