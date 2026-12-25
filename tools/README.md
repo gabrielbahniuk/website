@@ -7,7 +7,7 @@ One scroll, one traveller: Brazil, the plane, the cold lake, T-Systems, home, Sc
 
 ## Changing the art
 
-The pixel art is generated, except the logo, the arrow, the project pictures and `share.png`. From the repository root:
+The pixel art is generated, except the two logos, the arrow, the project pictures and `share.png`. From the repository root:
 
     node tools/build-cast.mjs && node tools/build-scene.mjs && node tools/favicon.mjs
 
@@ -22,5 +22,6 @@ The pixel art is generated, except the logo, the arrow, the project pictures and
 ## Third-party material
 
 - `art/scalable-icon.svg`: the Scalable Capital mark, unaltered. It is the company's trademark.
+- `art/tsystems-icon.svg`: the T mark that T-Systems uses, unaltered. It is a trademark of Deutsche Telekom. File from Wikimedia Commons (Deutsche_Telekom_2022.svg).
 - `art/project-*.webp`: captured from the public pages of the linked projects.
 - Fonts: Jersey 25 and Atkinson Hyperlegible Next, licences in `fonts/`.

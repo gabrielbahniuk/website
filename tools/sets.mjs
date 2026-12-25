@@ -12,6 +12,14 @@ export const WALL = { x: 146, y: 17, w: 64, h: 36 }, WALL_BR = { x: 100, y: 20, 
 const ob = (c, f, dx = 0, dy = 0) => { const q = new Px(SW, SH); f(q); q.outline(O); return c.put(q, dx, dy); };
 const noise = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 
+/** A flag on a pole standing on the floor: s 1 flies right, -1 left. paint(u, v) colours the cloth, u from the pole. The wave moves one pixel a frame. */
+function flag(c, x, y, w, h, s, i, paint) {
+  ob(c, q => q.r(x, y - 2, 2, FY - y + 2, '#c3ccdd').r(x, y - 2, 1, FY - y + 2, '#8f98ad').r(x, y - 4, 2, 2, C.y));
+  ob(c, q => { for (let u = 0; u < w; u++) for (let v = 0; v < h; v++) q.set(s > 0 ? x + 2 + u : x - 1 - u, y + v + Math.round(Math.sin((u - i) / 3.2) * Math.min(1, u / 6)), paint(u, v)); });
+}
+const GERMANY = h => (u, v) => v < h / 3 ? '#23232b' : v < h * 2 / 3 ? '#d8262c' : '#ffce2e';
+const BRAZIL = (w, h) => (u, v) => { const x = Math.abs(u + .5 - w / 2), y = Math.abs(v + .5 - h / 2); return Math.hypot(x, y) < h * .23 ? '#23408f' : x / (w / 2 - 1.5) + y / (h / 2 - 1) <= 1 ? '#ffd92e' : '#1f9a4c'; };
+
 /* --- shared furniture --- */
 function room(c, x, y, w, wall, dado, floor, edge) {
   ob(c, q => {
@@ -64,7 +72,8 @@ function palm(c, x, y, sway = 0) {
 }
 function brazil(i) {
   const c = new Px(SW, SH);
-  palm(c, 181, 34, i % 4 < 2 ? 0 : 1);
+  flag(c, 188, 10, 20, 15, 1, i, BRAZIL(20, 15));
+  palm(c, 181, 56, i % 4 < 2 ? 0 : 1);
   room(c, 44, 14, 132, '#f3cf92', '#e0a868', '#b9643f', '#a8683c');
   ob(c, q => { for (let x = 38; x < 182; x += 8) q.r(x, 9, 7, 7, '#d0603c').r(x + 5, 9, 2, 7, '#ea8a5e').r(x + 1, 16, 5, 2, '#a5432a'); q.r(36, 7, 148, 3, '#a5432a'); });
   // window: sun over green hills
@@ -107,6 +116,7 @@ function lake(i) {
   // the ledge: snow, ice below it, icicles
   ob(c, q => { for (let x = 2; x < 212; x++) { const e = Math.min(x - 2, 211 - x), d = Math.min(15, 5 + (e >> 1)) + noise(x >> 2, 5) % 3, up = x < L || x > R ? Math.round(1.2 + Math.sin(x / 7)) : 0;
     q.r(x, FY - (e > 6 && x > 40 ? up : 0), 1, d + up, '#8fb4d6').r(x, FY - (e > 6 && x > 40 ? up : 0), 1, Math.min(d, 5) + up, '#f6fbff').r(x, FY + Math.min(d, 5) - 1, 1, 1, '#c9dcf0'); if (x % 13 === 4 && e > 12) q.r(x, FY + d, 2, 3, '#c9e4f4'); } });
+  flag(c, 46, 38, 24, 15, 1, i, GERMANY(15));
   // the water
   for (let x = L; x < R; x++) { const d = Math.min(12, 3 + Math.min(x - L, R - 1 - x)); c.r(x, FY - 2, 1, 4, null).r(x, S, 1, d, '#2583a8').r(x, S, 1, Math.min(d, 4), '#3fa7c4').r(x, S, 1, 1, (x + i * 3) % 11 < 7 ? '#c9f0f5' : '#7cd0dd'); }
   c.r(L - 1, FY - 1, 1, 9, '#c9dcf0').r(R, FY - 1, 1, 9, '#c9dcf0');
@@ -156,6 +166,8 @@ function tsystems(i) {
   if (NIGHT.on) c.r(wx, wy, ww, 13, '#1d2560').disc(wx + 71, wy + 7, 4.5, '#f3efe0'); // no clouds, and the moon
   dusk(c, wx, wy, ww, wh, { '#7cc4ea': '#1d2560', '#b9e3f4': '#2c3474', '#8fa8cf': '#4d5c96', '#ffffff': '#c3cdec', '#8fce5c': '#2f6a62', '#5aa04a': '#245552', '#2f7d4a': '#173a40' }, '#1d2560', [[4, 4], [12, 9], [19, 3], [35, 6], [43, 2], [50, 9], [62, 3], [80, 5], [23, 12]]);
   c.r(wx + 27, wy, 3, wh, '#ffffff').r(wx + 55, wy, 3, wh, '#ffffff').r(wx + 57, wy, 1, wh, '#c9dcf0').r(wx + 29, wy, 1, wh, '#c9dcf0');
+  // a white plate for the logo; the genuine one is a separate image on top
+  ob(c, q => q.r(161, 54, 20, 18, '#ffffff').r(161, 71, 20, 1, '#c9dcf0'));
   // the desk by the window
   desk(c, 97, 112, '#efcf9f', '#b08c5e'); keyboard(c, 98);
   monitor(c, { x: 114, y: 51, w: 38, h: 26 }, i < 3 ? 0 : Math.floor((i - 2) * 1.6), i % 2 === 0, '#dfe6ee', '#ffffff');
@@ -344,7 +356,7 @@ export const SETS = {
   brazil: { n: 12, night: true, draw: brazil, still: 7, wall: WALL_BR, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
   lake: { n: 20, draw: lake, still: 11, play: [[0, 48, 'fly0', -40], [1, 48, 'jump', -40], [1.7, 55, 'jump', -50], [2.4, 62, 'fall', -52], [3.4, 67, 'fall', -42], [4.4, 70, 'fall', -18], [5, 72, 'under', 8], [5.4, 72, 'under'], [9.6, 62, 'under'], [10, 62, 'swim'], [13.6, 44, 'haulL'], [14.6, 30, 'wetL'], [19, 0, 'slide0'], [20, 0, 'slide0']] },
-  tsystems: { n: 14, night: true, draw: tsystems, still: 6, wall: WALL, play: [[0, 0, 'slide0'], [.5, 0, 'haul'], [.9, 2, 'wet'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  tsystems: { n: 14, night: true, draw: tsystems, still: 6, logo: { x: 164, y: 56 }, wall: WALL, play: [[0, 0, 'slide0'], [.5, 0, 'haul'], [.9, 2, 'wet'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, night: true, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
   scalable: { n: MU, draw: scalable, still: 13, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11.9, 58, 'stype'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
   chest: { n: 20, draw: chest, still: 14, play: [[0, 0, 'spack'], [3.6, 64, 'scrouch'], [11, 64, 'shalt'], [14.6, 64, 'spackL'], [20, 0, 'spackL0']] },
