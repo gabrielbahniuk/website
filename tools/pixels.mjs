@@ -12,11 +12,17 @@ export class Px {
   // one-pixel contour around everything drawn so far
   outline(c) { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!this.get(x, y) && (this.get(x - 1, y) || this.get(x + 1, y) || this.get(x, y - 1) || this.get(x, y + 1))) add.push([x, y]); add.forEach(([x, y]) => this.set(x, y, c)); return this; }
   put(o, dx = 0, dy = 0, flip = false) { for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const c = o.d[y * o.w + (flip ? o.w - 1 - x : x)]; if (c) this.set(x + dx, y + dy, c); } return this; }
-  png(scale = 1) {
-    const w = this.w * scale, h = this.h * scale, raw = Buffer.alloc((w * 4 + 1) * h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = this.d[Math.floor(y / scale) * this.w + Math.floor(x / scale)]; if (c) { const o = y * (w * 4 + 1) + 1 + x * 4; raw.writeUInt32BE(parseInt(c.slice(1).padEnd(8, 'f'), 16), o); } }
+  // indexed colours, packed as tightly as their number allows; of two row filters the smaller result wins
+  png() {
+    const pal = [...new Set(this.d)], at = new Map(pal.map((c, i) => [c, i])), bits = [1, 2, 4, 8].find(b => pal.length <= 2 ** b), row = Math.ceil(this.w * bits / 8) + 1;
+    if (!bits) throw new Error(`${pal.length} colours do not fit a palette`);
+    const raw = Buffer.alloc(row * this.h), up = Buffer.alloc(raw.length);
+    this.d.forEach((c, i) => { const x = i % this.w * bits; raw[Math.floor(i / this.w) * row + 1 + (x >> 3)] |= at.get(c) << (8 - bits - (x & 7)); });
+    raw.forEach((v, i) => { up[i] = i % row ? v - (raw[i - row] ?? 0) : 2; });
+    const rgba = pal.map(c => c ? c.slice(1).padEnd(8, 'f') : '00000000'), hex = f => Buffer.from(rgba.map(f).join(''), 'hex');
     const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), k = Buffer.alloc(4); l.writeUInt32BE(d.length); k.writeUInt32BE(crc32(b)); return Buffer.concat([l, b, k]); };
-    const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 6;
-    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+    const ih = Buffer.alloc(13); ih.writeUInt32BE(this.w, 0); ih.writeUInt32BE(this.h, 4); ih[8] = bits; ih[9] = 3;
+    const [data] = [raw, up].map(d => deflateSync(d, { level: 9, memLevel: 9 })).sort((a, b) => a.length - b.length);
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('PLTE', hex(c => c.slice(0, 6))), chunk('tRNS', hex(c => c.slice(6))), chunk('IDAT', data), chunk('IEND', Buffer.alloc(0))]);
   }
 }
