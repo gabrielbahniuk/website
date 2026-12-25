@@ -86,6 +86,19 @@ def('fly0', c => plane(c, { prop: 1, up: 1 })); def('fly1', c => plane(c, { prop
 def('climb', c => plane(c, { prop: 1, up: 1, tilt: -.22 })); def('dive', c => plane(c, { prop: 1, up: 1, tilt: .2 }));
 for (const n of ['fly0', 'fly1', 'dive', 'climb']) flip(n, n + 'L');
 def('turn', c => { body(c, { view: 'front', hip: [GX, 47], arms: [], hat: (c, X, Y) => c.r(X, Y + 5, 20, 2, 'B').r(X + 1, Y - 1, 18, 6, 'b').r(X + 3, Y - 2, 14, 1, 'b') }); c.r(29, 36, 22, 20, null); c.disc(40, 44, 10, 'y').disc(40, 46, 8, 'r').disc(40, 46, 2.4, 'a').r(4, 47, 25, 4, 'r').r(51, 47, 25, 4, 'r').r(4, 50, 25, 1, 'R').r(51, 50, 25, 1, 'R').r(31, 34, 18, 2, 'n').line([[33, 38], [46, 52]], 'c', 2); });
+/* into the cold water: out of the plane, down, up again without the cap, and on, dripping. The water stands 2 below the floor. */
+const CAP = (c, X, Y) => c.r(X, Y + 5, 19, 2, 'B').r(X + 1, Y - 1, 17, 6, 'b').r(X + 3, Y - 2, 13, 1, 'b').r(X + 10, Y, 5, 2, 'c');
+def('jump', c => body(c, { hip: [GX, H0 - 2], lean: 2, pack: true, legs: [[[8, 1], [5, 9]], [[-3, 6], [-9, 11]]], arms: [[[6, -4], [11, -11]], [[-6, -3], [-11, -10]]], hat: CAP }));
+def('fall', c => body(c, { view: 'front', hip: [GX, H0 + 2], legs: [[[-6, 4], [-9, 12]], [[6, 4], [9, 11]]], arms: [[[-7, -4], [-10, -13]], [[7, -4], [10, -13]]], armsOver: true, hat: CAP }));
+def('under', () => {});
+const WET = { '#f6d678': '#cfa246', '#ffeeb0': '#e6bf62', '#d9ae48': '#a97d30', '#4d7fb5': '#34618f', '#74a5d4': '#4d7fb5', '#34618f': '#284d76' };
+const wet = drops => c => { c.d = c.d.map(k => WET[k] ?? k); for (const [x, y] of drops) c.r(x, y, 1, 2, '#9fe0ea').set(x, y + 2, '#eaf6fb'); };
+const afloat = drops => c => { wet(drops)(c); c.r(0, GY + 2, CW, CH - GY - 2, null); };
+def('swim0', c => body(c, { view: 'front', hip: [GX, GY + 13], arms: [[[-7, -3], [-11, -11]], [[8, 1], [13, 0]]], armsOver: true }), afloat([[27, 44], [55, 50], [31, 60]]));
+def('swim1', c => body(c, { view: 'front', hip: [GX, GY + 15], arms: [[[-8, 1], [-13, -2]], [[7, -3], [11, -13]]], armsOver: true }), afloat([[52, 42], [26, 52], [50, 63]]));
+def('haul', c => body(c, { hip: [GX, H0 + 6], lean: 6, pack: true, legs: [[[8, 1], [5, 10]], [[4, 4], [-5, 10]]], arms: [[[6, 6], [11, 9]], [[4, 7], [8, 12]]], head: [2, 2] }), wet([[58, 48], [36, 58], [25, 54], [52, 58]])); flip('haul', 'haulL');
+for (let i = 0; i < 6; i++) { def('wet' + i, drawn['pack' + i], wet([[29, 44 + i * 3], [53, 41 + (i * 5 + 7) % 18], [25, 52 + (i * 4 + 3) % 12], [47, 56 + i % 3 * 3]])); flip('wet' + i, 'wetL' + i); }
+for (let i = 0; i < 2; i++) def('slide' + i, c => body(c, { hip: [GX - 4, H0 + 9], lean: -4, pack: true, legs: [[[9, -3], [16, 4]], [[8, -2], [14, 6]]], arms: [[[6, -4], [10 + i, -12 + i * 2]], [[-5, -4], [-7 - i, -12 + i]]], armsOver: true }), wet([[20, 34 + i * 4], [16, 46 - i * 3], [56, 30 + i * 3], [58, 46 + i * 2]]));
 /* the snowboard: heading left down the slope */
 function board(c, o) {
   const [hx, hy] = o.hip; const q = o.tilt; const yb = x => Math.round((x - 40) * q);

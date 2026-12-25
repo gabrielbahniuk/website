@@ -1,4 +1,4 @@
-// The traveller and the seven sets. Writes ../art/avatar.png, ../art/set-*.png and ../art/route.css.
+// The traveller and the eight sets. Writes ../art/avatar.png, ../art/set-*.png and ../art/route.css.
 // Run: node tools/build-cast.mjs. The page ships the output, not this script.
 // A traveller for every stretch, one shown at a time: in a stop they are part of the picture and only their frames change; between
 // two stops a .leg carries them along the trail. Moving and showing run on the compositor; frames and poses are picked in a box of one frame.
@@ -17,20 +17,24 @@ const shift = p => { const i = NAMES.indexOf(p); if (i < 0) throw new Error('no 
 export function pose(s, u) {
   const P = s.play; let k = 0; while (k + 1 < P.length && P[k + 1][0] <= u + 1e-6) k++;
   const [u0, x0, p] = P[k], n = P[k + 1], d = Math.max(0, u - u0) + 1e-6, x = n ? x0 + (n[1] - x0) * d / (n[0] - u0) : x0;
-  if (/^(walk|pack|spack|swalk)L?$/.test(p)) return [x, p + Math.floor(Math.abs(x - x0) / 5.4) % 6];
+  if (p === 'swim') return [x, p + Math.floor(d * 2) % 2];
+  if (/^(walk|pack|spack|swalk|wet)L?$/.test(p)) return [x, p + Math.floor(Math.abs(x - x0) / 5.4) % 6];
   if (p === 'type' || p === 'stype') return [x, p + Math.floor(d * 4) % 4];
   if (p === 'wave' || p === 'swave') return [x, p + Math.floor(d * 3) % 3];
   return [x, p];
 }
+/** How high above the floor; only in the jump. The fourth value of a play's key. */
+const lift = k => k[3] ? `translate(calc(${num(k[1])}*var(--fig)),calc(${num(k[3])}*var(--fig)))` : `translateX(calc(${num(k[1])}*var(--fig)))`;
 /* ---------- how the traveller gets from one stop to the next; [share of the leg, dx, dy, frame] ---------- */
 const cyc = (names, n) => Array.from({ length: n }, (_, i) => [i / n, names[i % names.length]]);
 const seq = p => [0, 1, 2, 3, 4, 5].map(i => p + i);
 const TRAVEL = {
   brazil: { step: cyc(seq('packL'), 36) },
   crossing: {
-    move: [[0, 118, 0], [.1, 134, -16], [.3, 104, -22], [.62, 20, -14], [.8, 10, -16], [1, 8, 0]],
-    step: [[0, 'plane1'], [.03, 'climb'], [.13, 'fly0'], [.16, 'fly1'], [.19, 'turn'], [.23, 'climbL'], [.29, 'fly0L'], [.34, 'fly1L'], [.39, 'fly0L'], [.44, 'fly1L'], [.49, 'diveL'], [.6, 'fly0L'], [.65, 'turn'], [.7, 'fly0'], [.74, 'fly1'], [.78, 'dive'], [.92, 'fly0'], [.96, 'plane1']],
+    move: [[0, 118, 0], [.1, 134, -16], [.3, 104, -22], [.62, 20, -30], [.8, 26, -46], [1, 48, -40]],
+    step: [[0, 'plane1'], [.03, 'climb'], [.13, 'fly0'], [.16, 'fly1'], [.19, 'turn'], [.23, 'climbL'], [.29, 'fly0L'], [.34, 'fly1L'], [.39, 'fly0L'], [.44, 'fly1L'], [.49, 'diveL'], [.6, 'fly0L'], [.65, 'turn'], [.7, 'fly0'], [.74, 'fly1'], [.78, 'dive'], [.88, 'fly0'], [.94, 'fly1']],
   },
+  lake: { step: cyc(['slide0', 'slide1'], 8) },
   tsystems: { step: [[0, 'ride0L'], [.07, 'ride1L'], [.3, 'ride0L'], [.36, 'ride2L'], [.44, 'ride0L'], [.5, 'ride1L'], [.74, 'ride0L'], [.8, 'ride2L'], [.9, 'ride0L']] },
   home: { step: cyc(['bike0', 'bike1', 'bike2', 'bike3'], 40) },
   scalable: { step: cyc(seq('spackL'), 36) },
@@ -72,9 +76,9 @@ STOPS.forEach(s => {
   if (set.wall) {
     css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? 'var(--hold)' : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h};${wallVars}}`);
     if (s.id === 'brazil') css.push('@media (min-width:64rem){#brazil{--focus:3}}');
-  } else if (s.id === 'chest') css.push(`#${s.id}{--y:${s.y};--k:${s.x}}`); // the stop's floating skills read its floor from the card
+  } else if (s.id === 'chest' || s.id === 'lake') css.push(`#${s.id}{--y:${s.y};--k:${s.x}}`); // the stop's floating skills and the lake's sign read their floor from the card
   // the pull along the room's floor; a held stop waits at its floor between q0 and q1
-  const actKeys = set.play.map(([u, x]) => [uAt(u), `translateX(calc(${num(x)}*var(--fig)))`]);
+  const actKeys = set.play.map(k => [uAt(k[0]), lift(k)]);
   if (heldStop) {
     const k = set.play.findLastIndex(([u]) => u <= uMid), [u0, x0] = set.play[k], n = set.play[k + 1];
     const xMid = n ? x0 + (n[1] - x0) * (uMid - u0) / (n[0] - u0) : x0, holdX = `translateX(calc(${num(xMid)}*var(--fig)))`;

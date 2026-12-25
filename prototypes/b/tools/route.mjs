@@ -1,6 +1,8 @@
 // The one source for the route's geometry, in art pixels (--px). build-scene.mjs draws the trail from it and
 // build-cast.mjs writes the avatar's keyframes from it, so the painted path and the walking figure cannot drift apart.
-export const W = 640, H = 1696, CX = W / 2;
+// GAP: how much further the Alps lie below the Atlantic than in the drawings' own coordinates; room for the lake in the clouds.
+export const GAP = 160;
+export const W = 640, H = 1696 + GAP, CX = W / 2;
 export const A = -62, B = -10; // the two trail lanes, relative to the middle; every set stands to the right of its lane
 // y: floor of the set. a, b: a stop lasts from a above to b below its floor, measured at the viewport's middle line.
 // Between two stops the traveller is on the way. At home the stop is measured in svh instead, around PIN.
@@ -9,14 +11,15 @@ export const A = -62, B = -10; // the two trail lanes, relative to the middle; e
 export const STOPS = [
   { id: 'brazil', y: 120, x: B, a: 72, b: 60 },
   { id: 'crossing', y: 416, x: A, a: 88, b: 60 },
-  { id: 'tsystems', y: 736, x: B, a: 88, b: 60 },
-  { id: 'home', y: 960, x: A },
-  { id: 'scalable', y: 1184, x: B, a: 88, b: 60, hold: 330, names: 140 },
-  { id: 'chest', y: 1416, x: B, a: 120, b: 48 },
-  { id: 'contact', y: 1672, x: A, a: 60, b: H - 1672 },
+  { id: 'lake', y: 730, x: B, a: 100, b: 30 },
+  { id: 'tsystems', y: 736 + GAP, x: B, a: 88, b: 60 },
+  { id: 'home', y: 960 + GAP, x: A },
+  { id: 'scalable', y: 1184 + GAP, x: B, a: 88, b: 60, hold: 330, names: 140 },
+  { id: 'chest', y: 1416 + GAP, x: B, a: 120, b: 48 },
+  { id: 'contact', y: 1672 + GAP, x: A, a: 60, b: H - 1672 - GAP },
 ];
 // The page holds while the view zooms into the computer at home: the middle line is then PIN art pixels down the track.
-export const PIN = 940;
+export const PIN = 940 + GAP;
 // The stop at home, in svh, so its shares never change: come in, zoom, rest on each project and move to the next, zoom, leave.
 export const HOME = { in: 18, zoom: 50, rest: 28, move: 44, out: 18 };
 export const HOLD = 2 * HOME.zoom + 3 * HOME.rest + 2 * HOME.move;

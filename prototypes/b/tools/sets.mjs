@@ -98,6 +98,33 @@ function crossing(i) {
   return c;
 }
 /* --- shared: things on wheels, wings and hooks --- */
+/* The deep end: a lake on a ledge of ice in the clouds. He jumps, the plane flies on, and the cap stays behind. */
+function lake(i) {
+  const c = new Px(SW, SH), L = 62, R = 146, S = FY + 2, mid = 102;
+  if (i > 0 && i < 7) { const p = prop(q => plane(q, { pilot: false, prop: i % 2, up: 1, tilt: i > 2 ? -.22 : 0 }), 80, 72); c.put(p, TX + [0, 48, 58, 74, 96, 126, 164][i] - 40, FY - 66 - [0, 40, 41, 44, 50, 58, 68][i]); }
+  // the posts of the sign; the board itself is text on the page
+  ob(c, q => { for (const x of [150, 192]) q.r(x, 58, 4, 48, '#8a5533').r(x, 58, 1, 48, '#b57e4a'); });
+  // the ledge: snow, ice below it, icicles
+  ob(c, q => { for (let x = 2; x < 212; x++) { const e = Math.min(x - 2, 211 - x), d = Math.min(15, 5 + (e >> 1)) + noise(x >> 2, 5) % 3, up = x < L || x > R ? Math.round(1.2 + Math.sin(x / 7)) : 0;
+    q.r(x, FY - (e > 6 && x > 40 ? up : 0), 1, d + up, '#8fb4d6').r(x, FY - (e > 6 && x > 40 ? up : 0), 1, Math.min(d, 5) + up, '#f6fbff').r(x, FY + Math.min(d, 5) - 1, 1, 1, '#c9dcf0'); if (x % 13 === 4 && e > 12) q.r(x, FY + d, 2, 3, '#c9e4f4'); } });
+  // the water
+  for (let x = L; x < R; x++) { const d = Math.min(12, 3 + Math.min(x - L, R - 1 - x)); c.r(x, FY - 2, 1, 4, null).r(x, S, 1, d, '#2583a8').r(x, S, 1, Math.min(d, 4), '#3fa7c4').r(x, S, 1, 1, (x + i * 3) % 11 < 7 ? '#c9f0f5' : '#7cd0dd'); }
+  c.r(L - 1, FY - 1, 1, 9, '#c9dcf0').r(R, FY - 1, 1, 9, '#c9dcf0');
+  for (const [x, w, k] of [[128, 13, 0], [66, 8, 1]]) { const y = S - 2 + (i + k) % 4 % 2; if (x > 100 || i < 11) ob(c, q => q.r(x, y, w, 3, '#ffffff').r(x, y + 2, w, 1, '#b9d6ea')); }
+  // the splash: up, wide, and down again
+  const drop = (x, y, r) => c.disc(x, y, r, '#eaf6fb').disc(x - .6, y + 1, Math.max(.7, r - 1.3), '#7cd0dd');
+  if (i > 4 && i < 9) {
+    const k = i - 5, h = [16, 40, 34, 10][k], w = [9, 17, 24, 27][k];
+    if (k < 3) for (let x = -w; x <= w; x++) { const t = Math.abs(x) / w, y = Math.round(h * (.35 + .45 * t) * (1 - t ** 6) * (k === 2 ? .5 : 1)) + noise(x, i) % 4; c.r(mid + x, S - y, 1, y, '#9fe0ea').r(mid + x, S - y, 1, 2, '#ffffff'); }
+    for (let n = 0; n < 11; n++) { const t = (n - 5) / 5; drop(mid + t * w * 1.25, S - 3 - h * (1 - .55 * t * t) + noise(n, 3) % 7, [2, 2.6, 2.1, 1.5][k] - (n % 3) * .3); }
+  }
+  // rings, then bubbles, then where he comes up
+  if (i > 6 && i < 12) { const w = 8 + (i - 7) * 7; for (const s of [-1, 1]) c.r(mid + s * w - 3, S + 1, 7, 1, '#eaf6fb'); }
+  if (i > 7 && i < 10) for (const [x, y] of [[98, 5], [103, 3], [100, 8]]) c.r(x, S + y - (i - 8) * 2, 2, 2, '#c9f0f5');
+  if (i > 6) { const y = S - 6 + (i >> 1) % 2, x = 104 + Math.min(8, (i - 7) * 2); ob(c, q => q.r(x, y + 5, 19, 2, C.B).r(x + 1, y - 1, 17, 6, C.b).r(x + 3, y - 2, 13, 1, C.b).r(x + 10, y, 5, 2, C.c)); c.r(x - 2, S + 1, 23, 2, '#3fa7c4').r(x - 1, S + 1, 21, 1, '#c9f0f5'); }
+  if (i > 13) for (let x = 40; x < 60; x += 6) c.r(x + i % 2, FY - 1, 3, 1, '#7cc4dc'); // his way out
+  return c;
+}
 const parked = c => c.put(prop(q => bike(q, 0), 80, 72), TX - 40, FY - 66);
 /** A screen facing us: g is the glass, code its lines so far. */
 function monitor(c, g, lines, cursor, frame = '#3a4468', hi = '#8f98ad') {
@@ -114,8 +141,6 @@ const keyboard = (c, x) => { ob(c, q => q.r(x, 81, 14, 2, '#c3ccdd')); for (let 
 /* --- 3. T-Systems: a bright office below the Alps ------------------------------------------------------------ */
 function tsystems(i) {
   const c = new Px(SW, SH);
-  // the plane that brought him leaves over the roof
-  if (i > 0 && i < 4) { const p = prop(q => plane(q, { pilot: false, prop: i % 2, up: i > 1, tilt: i > 1 ? -.2 : 0 }), 80, 72); c.put(p, TX + [0, 8, 44, 120][i] - 40, FY - 66 - [0, 0, 14, 50][i]); }
   // snow outside, and the office
   ob(c, q => { for (let x = 2; x < 212; x++) { const d = 7 + noise(x >> 2, 3) % 3 - (x < 8 || x > 206 ? 3 : 0); q.r(x, FY, 1, d + 4, '#8f9fc0').r(x, FY, 1, d, '#f6fbff').r(x, FY + d - 2, 1, 2, '#c9dcf0'); } });
   room(c, 44, 12, 168, '#eef4f6', '#d5e2ea', '#d9b98c', '#a9bccb');
@@ -137,6 +162,9 @@ function tsystems(i) {
   ob(c, q => q.r(170, 74, 8, 9, C.t).r(178, 76, 3, 5, C.t).r(170, 74, 2, 9, C.T));
   plant(c, 192, 83, .9); ob(c, q => q.r(189, 74, 14, 9, '#ffffff').r(189, 81, 14, 2, '#c9dcf0'));
   chair(c, 73, C.L, C.S);
+  // he drips on the good floor
+  if (i > 1) for (const [x, w] of [[48, 3], [57, 2], [66, 4]]) c.r(x, FY, w, 1, '#74c4dc');
+  if (i > 2) c.r(82, FY, 15, 1, '#74c4dc').r(84, FY + 1, 11, 1, '#9fe0ea');
   if (i >= 3 && i < 9) pack(c, 50);
   if (i < 11) snowboard(c, 33);
   return c;
@@ -315,7 +343,8 @@ function chest(i) {
 export const SETS = {
   brazil: { n: 12, night: true, draw: brazil, still: 7, wall: WALL_BR, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
-  tsystems: { n: 14, night: true, draw: tsystems, still: 6, wall: WALL, play: [[0, 8, 'plane0'], [1, 8, 'hop'], [1.4, 8, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  lake: { n: 20, draw: lake, still: 11, play: [[0, 48, 'fly0', -40], [1, 48, 'jump', -40], [1.7, 55, 'jump', -50], [2.4, 62, 'fall', -52], [3.4, 67, 'fall', -42], [4.4, 70, 'fall', -18], [5, 72, 'under', 8], [5.4, 72, 'under'], [9.6, 62, 'under'], [10, 62, 'swim'], [13.6, 44, 'haulL'], [14.6, 30, 'wetL'], [19, 0, 'slide0'], [20, 0, 'slide0']] },
+  tsystems: { n: 14, night: true, draw: tsystems, still: 6, wall: WALL, play: [[0, 0, 'slide0'], [.5, 0, 'haul'], [.9, 2, 'wet'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, night: true, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
   scalable: { n: MU, draw: scalable, still: 13, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11.9, 58, 'stype'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
   chest: { n: 20, draw: chest, still: 14, play: [[0, 0, 'spack'], [3.6, 64, 'scrouch'], [11, 64, 'shalt'], [14.6, 64, 'spackL'], [20, 0, 'spackL0']] },

@@ -4,13 +4,15 @@
 // and styles.css shows one half: the theme button needs no script or second download for it.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Px } from './pixels.mjs';
-import { W, H, CX, A, B, STOPS, trailX } from './route.mjs';
+import { W, H as TRACK, GAP, CX, A, B, STOPS, trailX } from './route.mjs';
 
 /* The Alps are painted in their own coordinates; index.html places them BRAZIL_UP / ALPS_UP pixels higher. */
 const ROW = 176, BRAZIL_UP = 36, ALPS_UP = 206;
 /* The picture comes in two parts, see index.html. The second one starts here; it reaches CAP art pixels higher, so it
    still covers the screen while the page holds at a stop after the zoom. */
 const SPLIT = 1064, CAP = 112;
+const H = TRACK - GAP; // the drawings know nothing of the gap: index.html places all from the clouds down GAP pixels lower
+const way = y => trailX(up === ALPS_UP ? y - up + GAP : y - up);
 let up = BRAZIL_UP;
 
 /* ---------- pixel canvas ---------- */
@@ -162,7 +164,7 @@ const boat = (cv, x, y) => { cv.art(x, y, ['.......t......', '......wt......', '
 
 /* ---------- the trail ---------- */
 /* Same source as the avatar's keyframes: tools/route.mjs. */
-const ROCK = STOPS.find(s => s.id === 'tsystems').y, GATE = STOPS.find(s => s.id === 'crossing').y, TREELINE = 1040;
+const ROCK = STOPS.find(s => s.id === 'tsystems').y, GATE = STOPS.find(s => s.id === 'crossing').y, LAKE = STOPS.find(s => s.id === 'lake').y, TREELINE = 1040 + GAP;
 function trailPoints(scale, cx) {
   const pts = []; let len = 0, last = null;
   for (let y = 0; y <= STOPS.at(-1).y; y += 0.25) {
@@ -173,18 +175,20 @@ function trailPoints(scale, cx) {
   return pts;
 }
 function drawTrail(id, w, scale, shift = 0) {
-  const cv = new Canvas(w, H), pts = trailPoints(scale, w / 2 + shift);
+  const cv = new Canvas(w, TRACK), pts = trailPoints(scale, w / 2 + shift);
   const disc = (x, y, r, c) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) cv.set(Math.round(x) + i, Math.round(y) + j, c); };
-  const zone = y => y > GATE && y < ROCK ? 'fly' : y >= ROCK && y < TREELINE ? 'snow' : 'earth';
+  const zone = y => y > GATE && y < LAKE ? 'fly' : y >= LAKE && y < ROCK ? 'ice' : y >= ROCK && y < TREELINE ? 'snow' : 'earth';
+  // the frozen fall he slides down from the lake
+  for (const [k, r] of [['sea3', 5], ['snowS', 4], ['sea1', 3], ['snow', 1]]) for (const [x, y] of pts) if (zone(y) === 'ice') disc(x + (r === 1 ? -1 : 0), y, r, k);
   for (const [x, y] of pts) if (zone(y) === 'earth') disc(x, y, 4, 'pathE');
   for (const [x, y] of pts) { const z = zone(y); if (z === 'earth') disc(x, y, 3, 'path'); else if (z === 'snow') disc(x, y, 3, 'snowS'); }
   for (const [x, y] of pts) if (zone(y) === 'snow') disc(x, y, 1, 'snow');
   let next = 6;
-  for (const [x, y, len] of pts) if (len >= next) { next += 9; if (zone(y) !== 'fly') cv.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2, zone(y) === 'snow' ? 'snowD' : 'pathE'); }
+  for (const [x, y, len] of pts) if (len >= next) { next += 9; if (zone(y) !== 'fly' && zone(y) !== 'ice') cv.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2, zone(y) === 'snow' ? 'snowD' : 'pathE'); }
   picture(id, cv);
-  picture(`${id}-end`, cv, 0, SPLIT - CAP, w, H - SPLIT + CAP);
+  picture(`${id}-end`, cv, 0, SPLIT + GAP - CAP, w, H - SPLIT + CAP);
 }
-const clearOfTrail = (x, y, m = 16) => Math.abs(x - CX - trailX(y - up)) > m;
+const clearOfTrail = (x, y, m = 16) => Math.abs(x - CX - way(y)) > m;
 
 /* ---------- 1. Brazil: a sea of hills, red earth, ipê trees, coast ---------- */
 const G = [
@@ -251,8 +255,8 @@ function ocean() {
   // sailing boats
   boat(cv, 352, 96); boat(cv, 150, 28);
   // whale
-  cv.art(404, 168, ['.......b..b..b......', '........b.b.b.......', '.........bbb........', '....................', '......dddddddd......', '...dddddddddddddd...', '.dddddddddddddddddd.', 'dddddddddddddddddddd'], { b: 'foam', d: 'whale' }); cv.rect(398, 176, 33, 1, 'foam'); cv.rect(404, 178, 20, 1, 'sea1');
-  cv.art(448, 167, ['dd...dd', 'dddddd.', '..ddd..', '...dd..', '...dd..'], { d: 'whale' }); cv.rect(444, 172, 14, 1, 'foam');
+  cv.art(504, 168, ['.......b..b..b......', '........b.b.b.......', '.........bbb........', '....................', '......dddddddd......', '...dddddddddddddd...', '.dddddddddddddddddd.', 'dddddddddddddddddddd'], { b: 'foam', d: 'whale' }); cv.rect(498, 176, 33, 1, 'foam'); cv.rect(504, 178, 20, 1, 'sea1');
+  cv.art(548, 167, ['dd...dd', 'dddddd.', '..ddd..', '...dd..', '...dd..'], { d: 'whale' }); cv.rect(544, 172, 14, 1, 'foam');
   picture('ocean', cv);
 }
 /* The cloud deck that hides the join between the Atlantic and the Alps. */
@@ -291,7 +295,7 @@ function alps() {
   up = ALPS_UP;
   const Y = y => y - ALP0, h = H + ALPS_UP - ALP0, cv = new Canvas(W, h);
   // summit where the plane lands
-  const sx = CX + B + 60, sy = Y(ROCK + ALPS_UP);
+  const sx = CX + B + 60, sy = Y(ROCK - GAP + ALPS_UP);
   const peak = jag(5, 13);
   snowyRidge(cv, x => { const d = Math.abs(x - sx); return (d < 12 ? sy - 1 : sy - 1 + (d - 12) * 0.52 + peak(x) * Math.min(1, d / 40)) - 38 * Math.exp(-(((x - 110) / 46) ** 2)); }, h, sy + 34, jag(16, 8));
   // snowfields
@@ -303,7 +307,7 @@ function alps() {
   // a mountain hut
   house(cv, 206, Y(1118), 24, 11, { wall: 'bark', roof: 'slate', timber: false }); cv.rect(204, Y(1118) - 13, 28, 2, 'snow');
   // slope poles
-  for (let r = 5.6; r < 7.6; r += 0.25) { const x = Math.round(CX + trailX(r * ROW - up)), y = Y(r * ROW), s = Math.round(r * 4) % 2 ? 1 : -1; cv.rect(x + s * 14, y - 9, 1, 10, s > 0 ? 'roof' : 'flagB'); cv.rect(x + s * 14 + 1, y - 9, 4, 3, s > 0 ? 'roof' : 'flagB'); }
+  for (let r = 5.6; r < 7.6; r += 0.25) { const x = Math.round(CX + way(r * ROW)), y = Y(r * ROW), s = Math.round(r * 4) % 2 ? 1 : -1; cv.rect(x + s * 14, y - 9, 1, 10, s > 0 ? 'roof' : 'flagB'); cv.rect(x + s * 14 + 1, y - 9, 4, 3, s > 0 ? 'roof' : 'flagB'); }
   scatter(26, 1050, 1160, (x, y) => (Math.abs(x - CX) > 100 || rnd() > 0.6) && pine(cv, x, Y(y), rint(13, 22), 0.85), 24);
   // the snow gives way to the forest
   const treeline = wave(2, 12, 58);
