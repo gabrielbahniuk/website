@@ -125,23 +125,23 @@ for (let i = 0; i < 4; i++) def('bike' + i, c => {
 });
 /* the promotion: a red beanie with SENIOR stitched across it. Only the S is left when it lands on his head. */
 const FONT = {
-  S: ['.####.', '######', '##..##', '##....', '#####.', '.#####', '....##', '##..##', '######', '.####.'],
-  E: ['######', '######', '##....', '##....', '#####.', '#####.', '##....', '##....', '######', '######'],
-  N: ['##...##', '##...##', '###..##', '###..##', '##.#.##', '##.#.##', '##..###', '##..###', '##...##', '##...##'],
-  I: ['####', '####', '.##.', '.##.', '.##.', '.##.', '.##.', '.##.', '####', '####'],
-  O: ['######', '######', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '######', '######'],
-  R: ['######', '######', '##..##', '##..##', '######', '######', '##.##.', '##.##.', '##..##', '##..##'],
+  S: ['.###', '#...', '###.', '.###', '...#', '###.'],
+  E: ['####', '#...', '###.', '#...', '#...', '####'],
+  N: ['#..#', '##.#', '##.#', '#.##', '#.##', '#..#'],
+  I: ['#', '#', '#', '#', '#', '#'],
+  O: ['.##.', '#..#', '#..#', '#..#', '#..#', '.##.'],
+  R: ['###.', '#..#', '#..#', '###.', '#.#.', '#..#'],
 };
-/** The word in letters of 2 x 2 pixels. */
-function lettering(c, x, y, word, k) {
-  for (const ch of word) { FONT[ch].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.r(x + i * 2, y + j * 2, 2, 2, k))); x += FONT[ch][0].length * 2 + 2; }
+/** The word in letters of n x n pixels, one n apart. */
+function lettering(c, x, y, word, k, n = 3) {
+  for (const ch of word) { FONT[ch].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.r(x + i * n, y + j * n, n, n, k))); x += (FONT[ch][0].length + 1) * n; }
 }
-/** On his head: the cuff is as wide as the head and eight pixels high. The S has the shape and size of the large one that lands there, drawn mirrored where the pose is mirrored afterwards. */
+/** On his head: the cuff is as wide as the head and eight pixels high. The S is the letter of the large one that lands there, drawn mirrored where the pose is mirrored afterwards. */
 const beanie = mirrored => (c, X, Y) => {
   c.disc(X + 10, Y - 9, 3.2, 'c').r(X + 8, Y - 7, 4, 1, '#ecd9ae');
   [[-6, 5], [-5, 3], [-4, 2], [-3, 1], [-2, 1], [-1, 1]].forEach(([y, d]) => { for (let x = d; x < 20 - d; x++) c.set(X + x, Y + y, x % 4 === 1 ? 'R' : x > 11 && x < 17 ? 'M' : 'r'); });
   c.r(X, Y, 20, 8, 'r').r(X, Y, 20, 1, 'M').r(X + 16, Y, 3, 7, 'M').r(X, Y + 1, 2, 6, 'R').r(X, Y + 7, 20, 1, 'R');
-  ['.###', '#...', '###.', '.###', '...#', '###.'].forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 8 + (mirrored ? 3 - i : i), Y + 1 + j, 'c')));
+  FONT.S.forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 8 + (mirrored ? 3 - i : i), Y + 1 + j, 'c')));
 };
 const wear = (to, from, mirror) => {
   hatOn = beanie(mirror); const c = cell(drawn[from]); hatOn = null;
@@ -168,8 +168,8 @@ export const BEANIE = {
     c.r(1, 51, 96, 38, 'r').r(1, 51, 96, 3, 'M').r(1, 54, 5, 32, 'R').r(80, 54, 12, 32, 'M').r(1, 85, 96, 4, 'R');
     for (let x = 6; x < 92; x += 4) c.r(x, 55, 1, 29, x >= 80 ? 'r' : '#c9452f');
   }, true),
-  'beanie-s': big(c => lettering(c, 10, 59, 'S', 'c')),
-  'beanie-enior': big(c => lettering(c, 24, 59, 'ENIOR', 'c')),
+  'beanie-s': big(c => lettering(c, 10, 60, 'S', 'c')),
+  'beanie-enior': big(c => lettering(c, 25, 60, 'ENIOR', 'c')),
   sparks: big(c => {
     for (const [x, y, r] of [[8, 22, 4], [90, 16, 5], [22, 6, 3], [76, 4, 2], [4, 44, 2], [94, 40, 3], [14, 34, 1], [84, 28, 1]])
       c.r(x - r, y, 2 * r + 1, 1, 'y').r(x, y - r, 1, 2 * r + 1, 'y').r(x - (r >> 1), y - (r >> 1), 2 * (r >> 1) + 1, 2 * (r >> 1) + 1, 'Q').r(x, y, 1, 1, 'w');
