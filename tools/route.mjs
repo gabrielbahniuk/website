@@ -2,7 +2,7 @@
 // build-cast.mjs writes the avatar's keyframes from it, so the painted path and the walking figure cannot drift apart.
 // GAP: how much further the Alps lie below the Atlantic than in the drawings' own coordinates; room for the lake in the clouds and the railway below it.
 // RIDE: the part of it that belongs to the train between the lake and the summit.
-export const RIDE = 136, GAP = 160 + RIDE;
+export const RIDE = 200, GAP = 160 + RIDE;
 export const W = 640, H = 1696 + GAP, CX = W / 2;
 export const A = -62, B = -10; // the two trail lanes, relative to the middle; every set stands to the right of its lane
 // y: floor of the set. a, b: a stop lasts from a above to b below its floor, measured at the viewport's middle line.
@@ -13,7 +13,7 @@ export const STOPS = [
   { id: 'brazil', y: 120, x: B, a: 72, b: 60 },
   { id: 'crossing', y: 416, x: A, a: 88, b: 60 },
   { id: 'lake', y: 730, x: B, a: 100, b: 30 },
-  { id: 'german', y: 876, x: B, a: 84, b: 40, hold: 440 },
+  { id: 'german', y: 896, x: B, a: 84, b: 40, hold: 440 },
   { id: 'tsystems', y: 736 + GAP, x: B, a: 88, b: 60 },
   { id: 'home', y: 960 + GAP, x: A },
   { id: 'scalable', y: 1184 + GAP, x: B, a: 88, b: 60, hold: 330, names: 140 },

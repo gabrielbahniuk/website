@@ -10,18 +10,18 @@
    --fig: one pixel of the traveller and of the sets: on phones a set fills the width, with room for a bike at the left edge.
    --sway: one pixel of the trail's sideways bends. Widths stop growing with the text at 320px, so large text never pushes the page sideways. */
 :root {
-  --px: .125rem;
+  --px: .1875rem;
   --fig: min(.1875rem, .46875vw);
   --sway: calc(.0512821 * min(var(--px), .9375vw));
   --trail-x: calc(32 * var(--fig));
   --gutter: calc(50 * var(--fig));
   --pad: min(1rem, 5vw);
   --hero-h: max(31.5rem, 84svh);
-  --feet-up: 26;
+  --feet-up: calc(52 / 3); /* the hero's 26, counted in its smaller pixels */
   --display: "Jersey 25", "Jersey stand-in", sans-serif;
   --text: "Atkinson Hyperlegible Next", "Atkinson stand-in", system-ui, sans-serif;
 }
-@media (min-width: 40rem) { :root { --px: .1875rem; --gutter: calc(54 * var(--fig)); --pad: 2rem; } }
+@media (min-width: 40rem) { :root { --feet-up: 26; --gutter: calc(54 * var(--fig)); --pad: 2rem; } }
 @media (min-width: 64rem) { :root { --px: .25rem; --sway: var(--px); --trail-x: 50%; --hero-h: clamp(38rem, 100svh, 72rem); --feet-up: 40; } }
 @media (min-width: 160rem) { :root { --px: .375rem; --fig: .25rem; } }
 
@@ -93,7 +93,7 @@ svg, img { display: block; }
 /* The first metres of the trail, over the crest and out through the bottom of the hero. */
 .path { position: absolute; bottom: 0; left: calc(var(--trail-x) + var(--x1) * var(--sway)); width: calc(9 * var(--px)); height: calc(55 * var(--px)); translate: -50%; background: var(--path); border-inline: var(--px) solid var(--pathE);
   clip-path: polygon(33.4% 0, 66.6% 0, 66.6% 8%, 77.8% 8%, 77.8% 18%, 88.9% 18%, 88.9% 30%, 100% 30%, 100% 100%, 0 100%, 0 30%, 11.1% 30%, 11.1% 18%, 22.2% 18%, 22.2% 8%, 33.4% 8%); }
-.path::after { content: ""; position: absolute; bottom: calc(3 * var(--px)); left: calc(50% - 1.5 * var(--px)); width: calc(2 * var(--px)); height: calc(38 * var(--px)); background: repeating-linear-gradient(0deg, var(--pathE) 0 calc(2 * var(--px)), transparent 0 calc(9 * var(--px))); }
+.path::after { content: ""; position: absolute; bottom: calc(3 * var(--px)); left: calc(50% - 1.5 * var(--px)); width: calc(2 * var(--px)); height: 69%; background: repeating-linear-gradient(0deg, var(--pathE) 0 calc(2 * var(--px)), transparent 0 calc(9 * var(--px))); }
 .hero-avatar { position: absolute; bottom: calc(var(--feet-up) * var(--px)); left: calc(var(--trail-x) + var(--x1) * var(--sway)); scale: 2; }
 .intro { position: relative; max-width: 30rem; }
 .intro h1 { font-size: min(clamp(3.75rem, 2rem + 7.5vw, 7.5rem), 20vw); line-height: .8; }
@@ -114,7 +114,9 @@ svg, img { display: block; }
 }
 @media (max-width: 22rem) { .sun { --below: 19rem; } }
 @media (max-width: 39.99rem) {
-  .hero { padding-top: 1.25rem; }
+  /* The hero is drawn smaller than the way below it, where the stops stand far enough apart to have the screen to themselves. */
+  .hero { --px: .125rem; --feet-up: 26; padding-top: 1.25rem; }
+  .path { --px: .1875rem; height: 6.875rem; }
   .role { margin-top: .9rem; }
 }
 
@@ -123,14 +125,14 @@ svg, img { display: block; }
 .world { overflow-x: clip; }
 /* Row edges in landscape pixels (tools/route.mjs has the floors): each card starts 16 under its picture's floor.
    Rows: the first picture, Brazil and the crossing with the lake, T-Systems, my projects, the project list, the Scalable picture, Scalable, the chest and the mailbox. */
-.track { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(136 * var(--px)) minmax(calc(912 * var(--px)), auto) minmax(calc(224 * var(--px)), auto) minmax(calc(88 * var(--px)), auto) auto calc(136 * var(--px)) minmax(calc(208 * var(--px)), auto) minmax(calc(288 * var(--px)), auto); }
+.track { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(136 * var(--px)) minmax(calc(976 * var(--px)), auto) minmax(calc(224 * var(--px)), auto) minmax(calc(88 * var(--px)), auto) auto calc(136 * var(--px)) minmax(calc(208 * var(--px)), auto) minmax(calc(288 * var(--px)), auto); }
 .scene, .stops, #projects { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
 .scene, .stops { grid-area: 1 / 1 / -1 / 1; }
 .scene-a-move, .scene-a-in, .scene-b-move, .scene-b-in { display: contents; }
 .scene-a, .scene-b { position: relative; background: var(--gA2); }
 .scene-a { grid-row: 1 / 5; }
 .scene-b { grid-row: 6 / 9; --y0: var(--split); background: var(--mB2); }
-.alpsky { position: absolute; inset-inline: 0; top: calc(790 * var(--px)); height: calc(286 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
+.alpsky { position: absolute; inset-inline: 0; top: calc(790 * var(--px)); height: calc(350 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
 /* Landmarks that stand outside a phone's third of the landscape, once more where a phone has room: --right art pixels from its edge. */
 .landmark { left: auto; right: calc(var(--right) * var(--px)); }
 @media (min-width: 40rem) { .landmark { display: none; } }
@@ -290,7 +292,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
       --go-x: calc(50cqw - var(--trail-x) - var(--home-k) * var(--sway) - (var(--gcx) - var(--tx)) * var(--fig));
       --go-y: calc(-1 * (var(--home-y) - var(--pin)) * var(--px) + (var(--fy) - var(--gcy)) * var(--fig));
     }
-    .track { grid-template-rows: calc(136 * var(--px)) calc(912 * var(--px) + var(--hold-t)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)) calc(288 * var(--px)) var(--hold-s); }
+    .track { grid-template-rows: calc(136 * var(--px)) calc(976 * var(--px) + var(--hold-t)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)) calc(288 * var(--px)) var(--hold-s); }
     /* The picture is in two sticky parts. The first holds on the train, its inner picture stuck
        to the middle line, and through the zoom at home; the second holds its own box while the
        first leaves, then holds again at Scalable for --keep, its inner picture stuck to the middle line. */
