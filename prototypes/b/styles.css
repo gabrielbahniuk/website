@@ -16,8 +16,8 @@
   --trail-x: calc(32 * var(--fig));
   --gutter: calc(50 * var(--fig));
   --pad: min(1rem, 5vw);
-  --hero-h: max(31.5rem, 100svh);
-  --feet-up: 10;
+  --hero-h: max(31.5rem, 84svh);
+  --feet-up: 26;
   --display: "Jersey 25", "Jersey stand-in", sans-serif;
   --text: "Atkinson Hyperlegible Next", "Atkinson stand-in", system-ui, sans-serif;
 }
@@ -106,7 +106,7 @@ svg, img { display: block; }
 .start { position: absolute; bottom: 1.5rem; left: calc(var(--trail-x) + var(--x1) * var(--sway)); translate: -50%; padding: .25rem; }
 .start img { width: min(3.5rem, 17.5vw); height: auto; image-rendering: pixelated; }
 .start:hover img { translate: 0 .25rem; }
-@media (max-width: 63.99rem) { .start { left: calc(var(--trail-x) + min(5rem, 25vw)); bottom: 1rem; } }
+@media (max-width: 63.99rem) { .start { left: calc(var(--trail-x) + min(5rem, 25vw)); bottom: calc((var(--feet-up) - 3) * var(--px)); } }
 /* Phones: the words on top, the traveller on the trail below them, the arrow beside the traveller. */
 @media (max-width: 63.99rem) {
   .intro { height: 100%; }
@@ -143,6 +143,7 @@ svg, img { display: block; }
 .window { display: block; position: relative; width: 100%; height: 100%; filter: var(--set-dim); }
 .set-scalable .window { filter: none; } /* a night scene already, and the logo keeps its colours */
 .film { object-position: var(--film); }
+.night { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--night); image-rendering: pixelated; } /* the window after dark */
 .set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(14 * var(--fig)); height: calc(14 * var(--fig)); }
 .set .cell { left: calc((var(--tx) + var(--dx) - var(--gx)) * var(--fig)); top: calc((var(--fy) - var(--gy)) * var(--fig)); }
 .set .sheet { object-position: var(--still); }
@@ -287,9 +288,10 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
        2 CSS pixels per art pixel (whole at the usual densities) and scaled from there. Not more: the further a picture is scaled down,
        the later Chrome starts to paint it. And it paints well ahead only what is moving, so each picture moves a hundredth of a pixel. */
     .layer { animation: ready linear both; animation-timeline: scroll(root); }
-    .layer, .film, .cell .sheet { will-change: transform; }
-    .film, .cell .sheet { width: calc(var(--aw) * 2px); height: calc(var(--ah) * 2px); transform-origin: 0 0; transform: scale(tan(atan2(var(--fig), 2px))); }
-    .film { --aw: var(--sw); --ah: var(--sh); }
+    .night { animation: ready linear both; animation-timeline: scroll(root); }
+    .layer, .film, .night, .cell .sheet { will-change: transform; }
+    .film, .night, .cell .sheet { width: calc(var(--aw) * 2px); height: calc(var(--ah) * 2px); transform-origin: 0 0; transform: scale(tan(atan2(var(--fig), 2px))); }
+    .film, .night { --aw: var(--sw); --ah: var(--sh); }
     .sheet { --aw: var(--cw); --ah: var(--ch); }
     .set .cell { --dx: 0; animation-name: var(--act), turn; animation-timing-function: linear, step-end; }
     .set-contact .cell { animation-name: var(--act), last; }

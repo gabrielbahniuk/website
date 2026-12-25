@@ -4,7 +4,7 @@
 // two stops a .leg carries them along the trail. Moving and showing run on the compositor; frames and poses are picked in a box of one frame.
 import { writeFileSync } from 'node:fs';
 import { H, PIN, HOME, HOLD, STOPS, trailX } from './route.mjs';
-import { SW, SH, TX, FY, GLASS, SETS } from './sets.mjs';
+import { SW, SH, TX, FY, GLASS, SETS, byNight } from './sets.mjs';
 import { CW, CH, GX, GY, NAMES, BEANIE, sheet } from './avatar.mjs';
 
 const out = (f, d) => writeFileSync(new URL('../art/' + f, import.meta.url), d);
@@ -58,6 +58,7 @@ STOPS.forEach(s => {
   // frames are evenly spread, except where the page holds: some before the zoom, the rest after it
   const at = u => !set.before ? u / set.n : u <= set.before ? HOME.in / T * u / set.before : 1 - HOME.out / T * (set.n - u) / (set.n - set.before);
   out(`set-${s.id}.png`, strip(set));
+  if (set.night) out(`night-${s.id}.png`, nightView(set));
   const still = pose(set, set.still + .01);
   const wallVars = set.wall ? (() => {
     // art pixels from when he is seated (typing) to the settled anchor, and the name that rests there
@@ -94,6 +95,15 @@ STOPS.forEach(s => {
     css.push(`.set-${s.id} .film{animation-name:film-${s.id};animation-timing-function:step-end}`);
   } else frames(`pose-${s.id}`, steps, 'object-position');
 });
+/** What night changes in a set, as one picture to lay over all its frames: only the view through the window. */
+function nightView(set) {
+  let v;
+  for (let f = 0; f < set.n; f++) {
+    const day = set.draw(f), dark = byNight(() => set.draw(f)); v ??= new day.constructor(SW, SH);
+    dark.d.forEach((c, i) => { if (c !== day.d[i]) { if (v.d[i] && v.d[i] !== c) throw new Error('the night view moves at frame ' + f); v.d[i] = c; } });
+  }
+  return v.png();
+}
 function strip(set) { let all; for (let f = 0; f < set.n; f++) { const d = set.draw(f); all ??= new d.constructor(SW, SH * set.n); all.put(d, 0, f * SH); } return all.png(); }
 
 /* ---------- the way from one stop to the next: from floor to floor along the trail, seen from the middle line ---------- */
