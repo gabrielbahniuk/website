@@ -383,7 +383,7 @@ function landmarks() {
 
 /* The railway: a viaduct across the valley, its feet behind the mountains. */
 function viaduct() {
-  const h = 176, cv = new Canvas(W, h);
+  const h = 224, cv = new Canvas(W, h);
   for (let x = 0; x < W; x++) {
     const u = (x + 38) % 64, d = Math.abs(u - 31.5), arch = d < 25 ? 38 - Math.sqrt(25 * 25 - d * d) : h; // the opening begins here
     for (let y = 5; y < Math.min(h, arch); y++) cv.set(x, y, y < 8 ? 'snow' : y === 8 ? 'snowS' : y < 12 ? 'rock' : y === 12 ? 'rockD' : arch - y < 3 ? 'rockD' : u > 55 && u < 59 ? 'rock' : d > 25 && u < 32 || (y % 6 === 0) || (x + (y / 6 | 0) * 5) % 11 === 0 ? 'rockD' : 'rock');
