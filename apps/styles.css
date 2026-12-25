@@ -1,11 +1,11 @@
 @font-face {
   font-family: Caprasimo;
-  src: url("assets/caprasimo.woff2") format("woff2");
+  src: url("assets/caprasimo.woff2?v=b1969861df") format("woff2");
 }
 
 @font-face {
   font-family: Onest;
-  src: url("assets/onest.woff2") format("woff2");
+  src: url("assets/onest.woff2?v=052df74533") format("woff2");
   font-weight: 100 900;
 }
 
@@ -236,11 +236,11 @@ h2 {
   animation: drift 90s linear infinite paused;
 
   &.far {
-    background-image: url("assets/roofs-far.svg");
+    background-image: url("assets/roofs-far.svg?v=04b18cad53");
   }
 
   &.near {
-    background-image: url("assets/roofs-near.svg");
+    background-image: url("assets/roofs-near.svg?v=dacc60a6fe");
     animation-duration: 45s;
   }
 }
@@ -251,7 +251,7 @@ h2 {
 
   width: calc(80 * var(--pixel));
   height: calc(79 * var(--pixel));
-  background: url("assets/traveler.png") calc(var(--frame) * 100% / 7) 0 / 800% auto;
+  background: url("assets/traveler.png?v=61d66e6713") calc(var(--frame) * 100% / 7) 0 / 800% auto;
   image-rendering: pixelated;
 }
 

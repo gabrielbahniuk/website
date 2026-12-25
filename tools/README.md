@@ -11,6 +11,8 @@ The pixel art is generated, except the two logos, the arrow, the project picture
 
     node tools/build-cast.mjs && node tools/build-scene.mjs && node tools/favicon.mjs
 
+Then run `node tools/version.mjs`, so browsers fetch the changed files (see the main [README](../README.md)).
+
 | Source | What it holds |
 | --- | --- |
 | `route.mjs` | The stops and the trail; everything reads its positions |

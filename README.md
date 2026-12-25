@@ -9,7 +9,8 @@ Gabriel Bahniuk's portfolio: static HTML and CSS, no build step and no dependenc
 | `theme.js` | The theme button |
 | `art/` | Pictures, most of them generated |
 | `fonts/` | Fonts and their licences |
-| `tools/` | The scripts that draw the art |
+| `tools/` | The scripts that draw the art and version the files |
+| `robots.txt`, `sitemap.xml` | For search engines; Cloudflare puts its own rules for AI bots above ours |
 | `apps/` | The app overview, with its own design, and a redirect to MarketList |
 
 ## Preview
@@ -24,7 +25,13 @@ After a change in `tools/` or to the colours in `css/tokens.css`, with Node.js:
 
     node tools/build-cast.mjs && node tools/build-scene.mjs && node tools/favicon.mjs
 
-Commit the result. [tools/README.md](tools/README.md) has the details and the third-party credits.
+Then stamp the new files (next section) and commit the result. [tools/README.md](tools/README.md) has the details and the third-party credits.
+
+## Before every release
+
+    node tools/version.mjs
+
+Browsers and Cloudflare keep pictures, fonts, CSS and `theme.js` for hours or longer. This script writes `?v=<content hash>` behind their addresses in the pages and stylesheets, so a changed file is fetched at once and an unchanged one stays cached. Nothing runs it for you: if it is forgotten, returning visitors get the new page with old files. `node tools/version.mjs --check` fails when a stamp is old.
 
 ## Publishing
 
