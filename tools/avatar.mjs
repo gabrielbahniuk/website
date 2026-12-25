@@ -143,14 +143,29 @@ const beanie = mirrored => (c, X, Y) => {
   c.r(X, Y, 20, 8, 'r').r(X, Y, 20, 1, 'M').r(X + 16, Y, 3, 7, 'M').r(X, Y + 1, 2, 6, 'R').r(X, Y + 7, 20, 1, 'R');
   FONT.S.forEach((row, j) => [...row].forEach((v, i) => v === '#' && c.set(X + 8 + (mirrored ? 3 - i : i), Y + 1 + j, 'c')));
 };
-const wear = (to, from, mirror) => {
-  hatOn = beanie(mirror); const c = cell(drawn[from]); hatOn = null;
+const wear = (to, from, mirror, hat = beanie(mirror)) => {
+  hatOn = hat; const c = cell(drawn[from]); hatOn = null;
   frames[to] = mirror ? new Px(CW, CH).put(c, 0, 0, true) : c;
 };
 for (let i = 0; i < 4; i++) wear('stype' + i, 'type' + i);
 wear('senior-down', 'sit-down'); wear('senior-haltn', 'haltn');
 for (let i = 0; i < 6; i++) { wear('spackL' + i, 'pack' + i, true); wear('spack' + i, 'pack' + i); }
 for (let i = 0; i < 3; i++) wear('swave' + i, 'wave' + i);
+/* the train: headphones on, from the platform to the seat and out again. drops: the sweat of B1. */
+// the head is seen half from the front: the cup sits on the ear behind the glasses, the band runs over the crown
+const PHONES = (c, X, Y) => c.line([[X + 1, Y + 8], [X + 2, Y + 3], [X + 5, Y - 1], [X + 9, Y - 2], [X + 13, Y - 2]], 'r', 2).line([[X + 5, Y - 2], [X + 13, Y - 2]], 'M', 1).r(X - 2, Y + 7, 6, 9, 'n').r(X - 3, Y + 8, 6, 7, 'r').r(X - 2, Y + 7, 4, 9, 'r').r(X - 1, Y + 9, 2, 4, 'M').r(X - 3, Y + 13, 5, 2, 'R');
+const PHONES_FRONT = (c, X, Y) => c.line([[X, Y + 7], [X + 1, Y + 2], [X + 5, Y - 2], [X + 13, Y - 2], [X + 17, Y + 2], [X + 18, Y + 7]], 'r', 2).r(X - 3, Y + 7, 5, 8, 'r').r(X - 3, Y + 13, 5, 2, 'R').r(X + 18, Y + 7, 5, 8, 'r').r(X + 21, Y + 8, 1, 5, 'M').r(X + 18, Y + 13, 5, 2, 'R');
+for (let i = 0; i < 2; i++) def('dons' + i, c => body(c, { view: 'front', hip: [GX, H0], legs: [[[-3, 7], [-3, 16]], [[3, 7], [3, 16]]], arms: [[[-8, 1], [-6, -7 - i]], [[8, 1], [7, -7 - i]]], armsOver: true, hat: (c, X, Y) => PHONES_FRONT(c, X, Y - (1 - i) * 5) }));
+for (let i = 0; i < 6; i++) { wear('hpack' + i, 'pack' + i, false, PHONES); flip('hpack' + i, 'hpackL' + i); }
+wear('hdown', 'sit-down', false, PHONES);
+const sweat = drops => c => { for (const [x, y] of drops) c.r(x, y - 1, 2, 1, O).r(x - 1, y, 4, 4, O).r(x, y + 4, 2, 1, O).r(x, y, 2, 4, '#7cd0dd').r(x, y + 1, 1, 2, '#eaf6fb'); };
+for (let i = 0; i < 2; i++) {
+  const o = sit({ arms: [[[3, 7], [9, 10]], [[1, 8], [8, 11]]], head: [i, i], hat: PHONES });
+  def('hsit' + i, o); def('hsweat' + i, o, sweat([[45, 21 + i], [59 + i, 25 + i * 3], [62 + i, 15 + i * 3], [26 - i, 17 + i * 3]]));
+}
+/* down the ice again, dry by now */
+for (let i = 0; i < 2; i++) def('glide' + i, drawn['slide' + i]);
+def('rise', drawn.haul);
 wear('scrouch', 'crouch'); wear('shalt', 'halt');
 /* The same beanie, large, in three pictures on one canvas: the knit, the S and the other letters. And the sparks around it. */
 export const BW = 98, BH = 90;

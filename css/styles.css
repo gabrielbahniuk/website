@@ -123,14 +123,14 @@ svg, img { display: block; }
 .world { overflow-x: clip; }
 /* Row edges in landscape pixels (tools/route.mjs has the floors): each card starts 16 under its picture's floor.
    Rows: the first picture, Brazil and the crossing with the lake, T-Systems, my projects, the project list, the Scalable picture, Scalable, the chest and the mailbox. */
-.track { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(136 * var(--px)) minmax(calc(776 * var(--px)), auto) minmax(calc(224 * var(--px)), auto) minmax(calc(88 * var(--px)), auto) auto calc(136 * var(--px)) minmax(calc(208 * var(--px)), auto) minmax(calc(288 * var(--px)), auto); }
+.track { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: calc(136 * var(--px)) minmax(calc(912 * var(--px)), auto) minmax(calc(224 * var(--px)), auto) minmax(calc(88 * var(--px)), auto) auto calc(136 * var(--px)) minmax(calc(208 * var(--px)), auto) minmax(calc(288 * var(--px)), auto); }
 .scene, .stops, #projects { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
 .scene, .stops { grid-area: 1 / 1 / -1 / 1; }
-.scene-a-in, .scene-b-move, .scene-b-in { display: contents; }
+.scene-a-move, .scene-a-in, .scene-b-move, .scene-b-in { display: contents; }
 .scene-a, .scene-b { position: relative; background: var(--gA2); }
 .scene-a { grid-row: 1 / 5; }
-.scene-b { grid-row: 6 / 9; --y0: 1224; background: var(--mB2); }
-.alpsky { position: absolute; inset-inline: 0; top: calc(790 * var(--px)); height: calc(150 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
+.scene-b { grid-row: 6 / 9; --y0: var(--split); background: var(--mB2); }
+.alpsky { position: absolute; inset-inline: 0; top: calc(790 * var(--px)); height: calc(286 * var(--px)); background: linear-gradient(var(--alpsky3) 0 34%, var(--alpsky2) 0 62%, var(--alpsky1) 0); }
 /* Landmarks that stand outside a phone's third of the landscape, once more where a phone has room: --right art pixels from its edge. */
 .landmark { left: auto; right: calc(var(--right) * var(--px)); }
 @media (min-width: 40rem) { .landmark { display: none; } }
@@ -143,6 +143,7 @@ svg, img { display: block; }
 .window { display: block; position: relative; width: 100%; height: 100%; filter: var(--set-dim); }
 .set-scalable .window { filter: none; } /* a night scene already, and the logo keeps its colours */
 .film { object-position: var(--film); }
+.dark { position: absolute; inset: 0; opacity: var(--night); }
 .night { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--night); image-rendering: pixelated; } /* the window after dark */
 .set .logo { position: absolute; left: calc(var(--lx) * var(--fig)); top: calc(var(--ly) * var(--fig)); width: calc(14 * var(--fig)); height: calc(14 * var(--fig)); }
 .set .cell { left: calc((var(--tx) + var(--dx) - var(--gx)) * var(--fig)); top: calc((var(--fy) - var(--gy)) * var(--fig)); }
@@ -154,7 +155,7 @@ svg, img { display: block; }
 #projects { grid-row: 4 / 6; }
 #scalable { grid-row: 7; }
 #chest { grid-row: 8; margin-top: calc(24 * var(--px)); }
-#brazil, #tsystems, #projects, #scalable, #chest { scroll-margin-top: max(1rem, 50svh - 1rem); }
+#brazil, #german, #tsystems, #projects, #scalable, #chest { scroll-margin-top: max(1rem, 50svh - 1rem); }
 .stop { padding: 0 var(--pad) 1rem var(--gutter); }
 .stop .board { max-width: 30rem; padding: 1rem min(1.25rem, 6.25vw) 1.1rem; }
 .stop p { margin-top: .35rem; line-height: 1.4; }
@@ -167,6 +168,17 @@ svg, img { display: block; }
 .sign .board { padding: calc(4 * var(--fig)) calc(5 * var(--fig)) calc(5 * var(--fig)); }
 .sign h3 { font-size: max(1rem, 11 * var(--fig)); }
 .sign p { line-height: 1.3; }
+/* The train. Everything hangs on its floor line: what he says above his head, the board for the next stop, the plate below. */
+#german { --in: var(--gutter); position: absolute; inset: calc(var(--y) * var(--px)) 0 auto; padding: 0; }
+@media (min-width: 64rem) { #german { --in: calc(50% + 14 * var(--px)); } }
+.ride { position: relative; height: 0; }
+#german .board { position: absolute; left: var(--in); top: calc(16 * var(--px)); padding-block: .5rem .6rem; }
+.say, .late { --left: 56; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--left) - var(--tx)) * var(--fig)); bottom: calc(56 * var(--fig)); width: max-content; max-width: calc(142 * var(--fig)); font: max(1.125rem, 10 * var(--fig))/1.1 var(--display); }
+#german .ride > p { margin: 0; }
+.say { display: none; padding: .3rem .6rem .4rem; color: var(--ink); background: var(--surface); box-shadow: 0 -3px var(--edge), 0 3px var(--edge), -3px 0 var(--edge), 3px 0 var(--edge); transform-origin: var(--tail) 100%; --tail: calc(42 * var(--fig)); }
+.say::after { content: ""; position: absolute; top: 100%; left: var(--tail); border: solid transparent; border-width: 9px 0 0 9px; border-top-color: var(--edge); }
+.late { padding: .35rem .7rem .45rem; color: #ffd45e; background: #14182c; box-shadow: 0 0 0 3px #5f6880; }
+.late strong { font-weight: 400; color: #ff8f7a; }
 /* Without the journey the monitor's wrappers step aside: the room stands on the trail and the projects are a list. */
 .zoom, .stage, .room, .glass { display: contents; }
 /* The projects: one link each, all of it clickable. */
@@ -264,7 +276,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .world {
       container-type: inline-size;
       --s0: calc(var(--hero-h) - 50svh);
-      --at: calc(var(--pin) * var(--px));
+      --at: calc(var(--pin) * var(--px) + var(--hold-t));
       --hold-from: calc(var(--s0) + var(--at));
       --hold-to: calc(var(--s0) + var(--at) + var(--hold));
       /* --cell: one pixel of the room when fully zoomed in. The glass plus one pixel of bezel each side fits the width,
@@ -278,20 +290,23 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
       --go-x: calc(50cqw - var(--trail-x) - var(--home-k) * var(--sway) - (var(--gcx) - var(--tx)) * var(--fig));
       --go-y: calc(-1 * (var(--home-y) - var(--pin)) * var(--px) + (var(--fy) - var(--gcy)) * var(--fig));
     }
-    .track { grid-template-rows: calc(136 * var(--px)) calc(776 * var(--px)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)) calc(288 * var(--px)) var(--hold-s); }
-    /* The picture is in two sticky parts. The first holds through the zoom at home; the second holds its own box while the
+    .track { grid-template-rows: calc(136 * var(--px)) calc(912 * var(--px) + var(--hold-t)) calc(224 * var(--px)) calc(88 * var(--px)) var(--hold) calc(136 * var(--px)) calc(208 * var(--px)) calc(288 * var(--px)) var(--hold-s); }
+    /* The picture is in two sticky parts. The first holds on the train, its inner picture stuck
+       to the middle line, and through the zoom at home; the second holds its own box while the
        first leaves, then holds again at Scalable for --keep, its inner picture stuck to the middle line. */
     .scene { display: contents; }
     .scene-a, .scene-b { inset: auto; grid-column: 1; background: none; overflow: visible; }
     .scene-a { grid-row: 1 / 6; }
     .scene-b { grid-row: 5 / 10; }
-    .scene-a-in { display: block; position: sticky; top: calc(50svh - var(--at)); height: calc(1224 * var(--px)); background: var(--gA2); overflow: clip; }
-    .scene-b-move { display: block; position: sticky; top: calc(50svh + (1224 - var(--pin)) * var(--px)); height: calc((var(--track-h) - 1224) * var(--px) + var(--hold-s)); overflow: visible; }
-    .scene-b-in { display: block; position: sticky; top: calc(50svh - 120 * var(--px)); height: calc((var(--track-h) - 1224) * var(--px)); background: var(--mB2); overflow: visible; }
+    .scene-a-move { display: block; position: sticky; top: calc(50svh - var(--at)); height: calc(var(--split) * var(--px) + var(--hold-t)); }
+    .scene-a-in { display: block; position: sticky; top: calc(50svh - var(--ride-y) * var(--px)); height: calc(var(--split) * var(--px)); background: var(--gA2); overflow: clip; }
+    .scene-b-move { display: block; position: sticky; top: calc(50svh + (var(--split) - var(--pin)) * var(--px)); height: calc((var(--track-h) - var(--split)) * var(--px) + var(--hold-s)); overflow: visible; }
+    .scene-b-in { display: block; position: sticky; top: calc(50svh - 120 * var(--px)); height: calc((var(--track-h) - var(--split)) * var(--px)); background: var(--mB2); overflow: visible; }
 
     /* The stops. */
     /* A link to a stop leads to its middle: the floor on the middle line, the card 16 art pixels below. */
     #brazil, #tsystems, #scalable, #chest { scroll-margin-top: calc(50svh + 16 * var(--px) - 1rem); }
+    #german { scroll-margin-top: 50svh; }
     /* The skills card waits a row further down, under the chest; the hold at Scalable shifts its row, so the
        card moves down by the same amount while its floor settles on the middle line. */
     #chest { margin-top: calc(24 * var(--px) + var(--hold-s)); }
@@ -369,8 +384,8 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .panel img { min-height: 0; margin-bottom: auto; }
     .panel strong { margin-bottom: auto; padding-bottom: .75rem; font-size: max(1.5rem, 1.75 * var(--cell)); }
     /* The card stays with its picture and steps back while the view is in the monitor. */
-    #projects { scroll-margin-top: calc(50svh - var(--at) + 1136 * var(--px) - 1rem); }
-    .stay { height: calc(88 * var(--px)); position: sticky; top: calc(50svh + 1136 * var(--px) - var(--at)); grid-row: 1 / 3; align-self: start; animation: aside linear both; animation-timeline: scroll(root); animation-range: var(--hold-from) var(--hold-to); }
+    #projects { scroll-margin-top: calc(50svh + (var(--home-y) + 16 - var(--pin)) * var(--px) - 1rem); }
+    .stay { height: calc(88 * var(--px)); position: sticky; top: calc(50svh + (var(--home-y) + 16 - var(--pin)) * var(--px)); grid-row: 1 / 3; align-self: start; animation: aside linear both; animation-timeline: scroll(root); animation-range: var(--hold-from) var(--hold-to); }
 
     /* Project names rise on the wall beside the computer, one after the other and never past its edges. They start only once
        the traveller is seated, and the turns are counted from where the stop settles (its floor on the middle line), so that
@@ -395,10 +410,18 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     @media (min-width: 40rem) { #scalable .names { left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 22 * var(--fig)); } }
     @media (min-width: 64rem) { #scalable .names { left: calc(var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig) - 14 * var(--px)); } }
 
+    /* The ride: the lines take turns while the picture holds, each from --from for --len art pixels. The plate comes with the last. */
+    #german { height: var(--hold-t); --zero: calc(var(--s0) + var(--y) * var(--px)); }
+    .ride { position: sticky; top: 50svh; }
+    .say { display: block; }
+    .say, .late, #german .board { animation: say linear both; animation-timeline: scroll(root); animation-range: calc(var(--zero) + var(--from) * var(--px)) calc(var(--zero) + (var(--from) + var(--len)) * var(--px)); }
+    .late, #german .board { --from: var(--late); --len: 12; animation-name: arrive; }
+    #german .board { --from: var(--last); transform-origin: 20% 0; }
+
     /* At the chest the skills leave the card and float over the scene: each chip springs out of the opening in turn and
        rests, all of them just above the chest and the traveller, by the time the stop settles. The list stays in the card
        for print, reduced motion and browsers without a scroll timeline. */
-    #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
+    #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold-t) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
     #chest .board { width: fit-content; padding-block: .5rem .6rem; }
     #chest .skills { position: absolute; left: 0; right: 0; bottom: calc((var(--track-h) - var(--y)) * var(--px) + 50 * var(--fig) + 8px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: fit-content; max-width: min(calc(100% - 2 * var(--pad)), 48rem); margin: 0 auto; padding: 0; pointer-events: none; }
     #chest .skills li { --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
@@ -453,6 +476,8 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 @keyframes nudge { 50% { transform: scale(1.12); } }
 @keyframes aside { 0%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(50%); } 10%, 90% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-50%); } }
+@keyframes say { 0% { opacity: 0; transform: scale(.5); } 12%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.9); } }
+@keyframes arrive { from { opacity: 0; transform: scale(.7); } 70% { opacity: 1; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 @keyframes keep { from { transform: none; } to { transform: translateY(var(--keep)); } }
 @keyframes skill-pop {
   0% { opacity: 0; transform: translateY(calc(70 * var(--fig))) scale(.3); }

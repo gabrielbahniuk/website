@@ -149,6 +149,49 @@ function monitor(c, g, lines, cursor, frame = '#3a4468', hi = '#8f98ad') {
 const keyboard = (c, x) => { ob(c, q => q.r(x, 81, 14, 2, '#c3ccdd')); for (let k = 0; k < 6; k++) c.set(x + 1 + k * 2, 81, '#5f6880'); };
 
 /* --- 3. T-Systems: a bright office below the Alps ------------------------------------------------------------ */
+/* The train: a carriage cut open like the rooms. It stands still, and the world goes by behind its window. */
+const TINY = { A: ['.#.', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'], H: ['#.#', '#.#', '###', '#.#', '#.#'], N: ['##.', '#.#', '#.#', '#.#', '#.#'], O: ['###', '#.#', '#.#', '#.#', '###'], F: ['###', '#..', '##.', '#..', '#..'], 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['##.', '..#', '.#.', '#..', '###'] };
+const tiny = (c, x, y, word, n, k) => [...word].forEach((ch, i) => TINY[ch].forEach((row, j) => [...row].forEach((v, t) => v === '#' && c.r(x + (i * 4 + t) * n, y + j * n, n, n, k))));
+const LINE = ['BAHNHOF', 'A1', 'A2', 'B1', 'B2'], APART = 130;
+/** How far the train has come at frame i: off at 11, past a station every ten frames, and in at the last one at 50. */
+function travelled(i) {
+  if (i <= 11) return 0; if (i >= 50) return 4 * APART;
+  const k = i < 20 ? 0 : Math.floor(i / 10) - 1, t = k ? i / 10 % 1 : (i - 11) / 9;
+  return Math.round(APART * (k + (k === 0 ? t * t * (2 - t) : k === 3 ? 1 - (1 - t) ** 2 * (1 + t) : t)));
+}
+function german(i) {
+  const c = new Px(SW, SH), s = travelled(i), open = i < 10 || i > 51, V = { x: 122, y: 51, w: 74, h: 34 };
+  // the platforms
+  for (let k = 0; k < 5; k++) { const x = k * APART - s - 14; if (x < 48) ob(c, q => { for (let u = Math.max(0, x); u < Math.min(47, x + 61); u++) q.r(u, FY, 1, 10, '#aeb8d0').r(u, FY, 1, 2, '#e8edf5').r(u, FY + 2, 1, 1, (u + s) % 6 < 4 ? C.y : '#aeb8d0').r(u, FY + 8, 1, 2, '#8f98ad'); }); }
+  // wheels, turning
+  for (const x of [66, 88, 164, 186]) { ob(c, q => q.disc(x, FY + 11, 6, '#5f6880').disc(x, FY + 11, 4, '#8f98ad')); const a = s / 7 + x; c.line([[x - .5 - Math.cos(a) * 3, FY + 10.5 - Math.sin(a) * 3], [x - .5 + Math.cos(a) * 3, FY + 10.5 + Math.sin(a) * 3]], '#454d62', 1); }
+  // the carriage: red shell, driver's end to the right
+  ob(c, q => { for (let y = 9; y < FY + 9; y++) { const e = y < 13 ? 206 - (13 - y) * 2 : y < 52 ? 206 + Math.floor((y - 13) / 7) : 212; q.r(y < 12 ? 50 + 12 - y : 48, y, e - (y < 12 ? 62 - y : 48), 1, y < 11 ? C.M : y > FY + 5 ? C.R : C.r); } q.r(208, FY - 6, 4, 4, '#ffe08a').r(50, FY + 3, 160, 1, C.c); });
+  c.r(52, 16, 148, FY - 16, '#f3ead2').r(52, 84, 148, FY - 87, '#dccba6').r(52, 83, 148, 1, '#c4ad80').r(52, FY - 3, 148, 3, '#5f6880').r(52, 16, 148, 2, '#fff8e4');
+  for (let x = 62; x < 196; x += 34) c.r(x, 16, 18, 2, C.y);
+  // the way in at the end of the carriage
+  if (open) c.r(47, 48, 5, FY - 48, '#f3ead2').r(47, FY - 3, 5, 3, '#5f6880').r(47, 47, 5, 1, O); else c.r(48, 54, 3, 24, '#7cc0de').r(48, 54, 1, 24, '#c9ebf5');
+  // the window
+  ob(c, q => q.r(V.x - 3, V.y - 3, V.w + 6, V.h + 6, '#aeb8d0')); c.r(V.x, V.y, V.w, V.h, '#8fd8ea');
+  const q = new Px(V.w, V.h);
+  q.disc(58 - s / 40, 8, 4, '#ffe98a');
+  for (let x = 0; x < V.w; x++) {
+    const a = x + s * .22, b = x + s * .6, h = 14 + Math.round(Math.sin(a / 9) * 5 + Math.sin(a / 4.1) * 2), g = 9 + Math.round(Math.sin(b / 13) * 3);
+    q.r(x, V.h - h, 1, h, '#7fa8c9').r(x, V.h - g, 1, g, '#6fb548').r(x, V.h - 4, 1, 4, (x + s) % 14 < 9 ? '#459646' : '#4f9f4c');
+  }
+  for (let k = -1; k < 13; k++) { const x = k * 45 + 20 - s; if (x > -12 && x < V.w + 12 && (k * 45 + 20 + 37) % APART > 46) q.r(x - 1, V.h - 10, 2, 8, '#6b4530').disc(x, V.h - 14, 5.5, '#2f7d4a').disc(x + 1, V.h - 15, 3.5, '#459646'); }
+  LINE.forEach((name, k) => { // the signs, blue as on the real line
+    const n = k ? 3 : 2, w = name.length * 4 * n - n + 8, x = k * APART - s + (V.w - w >> 1), y = k ? 5 : 8, h = 5 * n + 6; if (x > V.w || x + w < 0) return;
+    q.r(x - 14, V.h - 5, w + 28, 5, '#c3ccdd').r(x - 14, V.h - 5, w + 28, 1, '#ffffff').r(x + 4, y + h, 2, V.h, '#5f6880').r(x + w - 6, y + h, 2, V.h, '#5f6880').r(x - 1, y - 1, w + 2, h + 2, '#ffffff').r(x, y, w, h, '#23408f'); tiny(q, x + 4, y + 3, name, n, '#fefefe');
+  });
+  c.put(q, V.x, V.y);
+  dusk(c, V.x, V.y, V.w, V.h, { '#8fd8ea': '#1d2560', '#ffe98a': '#f3efe0', '#7fa8c9': '#2c3a78', '#6fb548': '#1f4a4c', '#459646': '#183b40', '#4f9f4c': '#1b4146', '#2f7d4a': '#12302f', '#6b4530': '#1d2430', '#c3ccdd': '#5a648c', '#ffffff': '#aab4d8' }, '#1d2560', [[4, 3], [13, 8], [22, 2], [35, 5], [47, 3], [68, 6]]);
+  // seat, and one more under the window
+  const seat = x => ob(c, q => q.r(x, 60, 7, 30, '#3a5fae').r(x, 60, 2, 30, '#23408f').r(x + 1, 58, 6, 4, C.c).r(x + 3, 89, 26, 5, '#3a5fae').r(x + 3, 92, 26, 2, '#23408f').r(x + 8, 94, 4, 7, '#8f98ad').r(x + 22, 94, 4, 7, '#8f98ad'));
+  seat(78);
+  if (i >= 10 && i < 53) pack(c, 112);
+  return c;
+}
 function tsystems(i) {
   const c = new Px(SW, SH);
   // snow outside, and the office
@@ -356,7 +399,10 @@ export const SETS = {
   brazil: { n: 12, night: true, draw: brazil, still: 7, wall: WALL_BR, play: [[0, 0, 'walk'], [2, 56, 'sit-down'], [2.5, 58, 'type'], [8, 58, 'sit-down'], [8.6, 56, 'walkL'], [10, 22, 'crouch'], [10.6, 22, 'packL'], [12, 0, 'packL0']] },
   crossing: { n: 10, draw: crossing, still: 4, play: [[0, 0, 'pack'], [7, 96, 'hop'], [8, 118, 'plane0'], [9, 118, 'plane1']] },
   lake: { n: 20, draw: lake, still: 11, play: [[0, 48, 'fly0', -40], [1, 48, 'jump', -40], [1.7, 55, 'jump', -50], [2.4, 62, 'fall', -52], [3.4, 67, 'fall', -42], [4.4, 70, 'fall', -18], [5, 72, 'under', 8], [5.4, 72, 'under'], [9.6, 62, 'under'], [10, 62, 'swim'], [13.6, 44, 'haulL'], [14.6, 30, 'wetL'], [19, 0, 'slide0'], [20, 0, 'slide0']] },
-  tsystems: { n: 14, night: true, draw: tsystems, still: 6, logo: { x: 164, y: 56 }, wall: WALL, play: [[0, 0, 'slide0'], [.5, 0, 'haul'], [.9, 2, 'wet'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
+  // ride: the frames between which the page holds; says: when each line is said; late: when the board for C1 comes up.
+  german: { n: 72, draw: german, still: 52, ride: [4, 67], says: [[9, 15.5], [16, 24], [25, 34], [35, 44], [45, 58]], late: 60,
+    play: [[0, 0, 'slide0'], [.8, 0, 'haul'], [1.4, 0, 'wet'], [2, 2, 'dons'], [6, 2, 'hpack'], [9.4, 64, 'hdown'], [10, 66, 'hsit'], [35, 66, 'hsweat'], [45, 66, 'hsit'], [54, 66, 'hdown'], [54.8, 64, 'hpackL'], [60, 2, 'dons'], [63, 2, 'packL'], [66.5, 0, 'glide0'], [72, 0, 'glide0']] },
+  tsystems: { n: 14, night: true, draw: tsystems, still: 6, logo: { x: 164, y: 56 }, wall: WALL, play: [[0, 0, 'glide0'], [.5, 0, 'rise'], [.9, 2, 'pack'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, night: true, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
   scalable: { n: MU, draw: scalable, still: 13, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11.9, 58, 'stype'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
   chest: { n: 20, draw: chest, still: 14, play: [[0, 0, 'spack'], [3.6, 64, 'scrouch'], [11, 64, 'shalt'], [14.6, 64, 'spackL'], [20, 0, 'spackL0']] },
