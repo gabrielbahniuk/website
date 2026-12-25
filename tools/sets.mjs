@@ -36,12 +36,12 @@ function notebook(c, x, y, lines, cursor, w = 40, h = 27) {
   });
   ob(c, q => { q.r(x - 6, y - 3, w + 14, 2, '#c3ccdd').r(x - 6, y - 1, w + 16, 2, '#8f98ad'); for (let i = 0; i < 8; i++) q.r(x - 3 + i * 3, y - 3, 2, 1, '#5f6880'); });
 }
-/** A phone upright on a small stand. The screen wakes in two steps and shows a rising chart. */
-export const PHONE = { w: 20, h: 32 };
+/** A phone upright on a small stand. The screen wakes in two steps; the genuine logo is a separate image on top. */
+export const PHONE = { w: 20, h: 32, icon: 14 };
 function phone(c, x, floor, on) {
   const y = floor - PHONE.h - 1;
   ob(c, q => q.r(x + 4, floor - 5, 16, 3, '#5f6880').r(x + 2, floor - 3, 17, 3, '#8f98ad'));
-  ob(c, q => { q.r(x + 1, y, 18, 32, '#3a4468').r(x, y + 1, 20, 30, '#3a4468').r(x + 19, y + 2, 1, 28, '#8f98ad').r(x + 2, y + 2, 16, 28, on ? (on > 1 ? '#f4f7fb' : '#7c89ac') : '#141a33'); if (!on) q.line([[x + 12, y + 4], [x + 5, y + 14]], '#26305a', 1).line([[x + 15, y + 5], [x + 5, y + 19]], '#26305a', 1); if (on > 1) q.r(x + 7, y + 3, 6, 1, '#141a33').r(x + 6, y + 27, 8, 1, '#8f98ad').r(x + 4, y + 19, 2, 4, '#8fce5c').r(x + 7, y + 17, 2, 6, '#8fce5c').r(x + 10, y + 14, 2, 9, '#6fb548').r(x + 13, y + 11, 2, 12, '#4d9a4a').r(x + 4, y + 24, 12, 1, '#8f98ad').line([[x + 4, y + 14], [x + 7, y + 12], [x + 9, y + 12], [x + 14, y + 7]], '#3a4468'); });
+  ob(c, q => { q.r(x + 1, y, 18, 32, '#3a4468').r(x, y + 1, 20, 30, '#3a4468').r(x + 19, y + 2, 1, 28, '#8f98ad').r(x + 2, y + 2, 16, 28, on ? (on > 1 ? '#f4f7fb' : '#7c89ac') : '#141a33'); if (!on) q.line([[x + 12, y + 4], [x + 5, y + 14]], '#26305a', 1).line([[x + 15, y + 5], [x + 5, y + 19]], '#26305a', 1); if (on > 1) q.r(x + 7, y + 3, 6, 1, '#141a33').r(x + 6, y + 27, 8, 1, '#8f98ad'); });
 }
 function pack(c, x) { ob(c, q => q.r(x + 1, 87, 13, 17, C.r).r(x, 90, 15, 14, C.r).r(x + 1, 86, 12, 3, C.y).r(x + 12, 90, 3, 14, '#f07a63').r(x + 3, 95, 9, 8, C.R).r(x + 6, 97, 3, 1, C.y).r(x, 102, 15, 2, C.R)); }
 function snowboard(c, x) { ob(c, q => { for (let j = 0; j < 46; j++) { const n = j < 2 || j > 43 ? 1 : 0; q.r(x + n - Math.floor(j / 15), 58 + j, 7 - 2 * n, 1, j % 14 < 4 ? C.r : C.y); if (!n) q.r(x - Math.floor(j / 15), 58 + j, 1, 1, C.Y); } }); }
@@ -346,7 +346,7 @@ export const SETS = {
   lake: { n: 20, draw: lake, still: 11, play: [[0, 48, 'fly0', -40], [1, 48, 'jump', -40], [1.7, 55, 'jump', -50], [2.4, 62, 'fall', -52], [3.4, 67, 'fall', -42], [4.4, 70, 'fall', -18], [5, 72, 'under', 8], [5.4, 72, 'under'], [9.6, 62, 'under'], [10, 62, 'swim'], [13.6, 44, 'haulL'], [14.6, 30, 'wetL'], [19, 0, 'slide0'], [20, 0, 'slide0']] },
   tsystems: { n: 14, night: true, draw: tsystems, still: 6, wall: WALL, play: [[0, 0, 'slide0'], [.5, 0, 'haul'], [.9, 2, 'wet'], [2.8, 56, 'sit-down'], [3.2, 58, 'type'], [9, 58, 'sit-down'], [9.4, 56, 'packL'], [12, 12, 'crouch'], [12.6, 6, 'ride0L'], [14, 0, 'ride0L']] },
   home: { n: 14, night: true, before: HOME_IN, draw: home, still: 5, play: [[0, 0, 'ride0L'], [1, 0, 'pack'], [4, 56, 'sit-down'], [4.5, 58, 'type'], [7, 58, 'sit-down'], [7.6, 56, 'haltn'], [8, 56, 'packL'], [12, 4, 'halt'], [13, 0, 'bike0'], [14, 0, 'bike0']] },
-  scalable: { n: MU, draw: scalable, still: 13, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11.9, 58, 'stype'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
+  scalable: { n: MU, draw: scalable, still: 13, logo: { x: 164, y: 57, at: 6 }, wall: WALL, play: [[0, 0, 'bike0'], [.4, 0, 'pack'], [3, 56, 'sit-down'], [3.4, 58, 'type'], [11.9, 58, 'stype'], [15.4, 58, 'senior-down'], [15.8, 56, 'senior-haltn'], [16.2, 56, 'spackL'], [20, 0, 'spackL0']] },
   chest: { n: 20, draw: chest, still: 14, play: [[0, 0, 'spack'], [3.6, 64, 'scrouch'], [11, 64, 'shalt'], [14.6, 64, 'spackL'], [20, 0, 'spackL0']] },
   contact: { n: 8, draw: contact, still: 6, play: [[0, 0, 'spack'], [3, 18, 'swave'], [8, 18, 'swave']] },
 };
