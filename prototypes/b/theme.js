@@ -8,7 +8,7 @@
   const apply = () => {
     if (mode === 'auto') delete root.dataset.theme; else root.dataset.theme = mode;
     const isDark = mode === 'dark' || (mode === 'auto' && dark.matches);
-    document.querySelector('meta[name="theme-color"]').content = isDark ? '#171b3d' : '#fffdf5';
+    document.querySelector('meta[name="theme-color"]').content = isDark ? '#10143a' : '#3fa7b5';
   };
   apply();
   dark.addEventListener('change', apply);

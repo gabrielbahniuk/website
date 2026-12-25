@@ -108,7 +108,7 @@ STOPS.slice(0, -1).forEach((s, i) => {
 // and down from the hero, where they stand twice as large
 const first = STOPS[0], lane = `calc(${first.x}*var(--sway))`;
 css.push(`.leg-hero{--begin:calc(-1*var(--s0));--end:${mark(first, 0)};--go:go-hero;--pose:step-hero}`);
-frames('go-hero', [[0, `translate(${lane},calc(var(--head) + var(--hero-h) - var(--feet-up)*var(--px) - 50svh)) scale(2)`], [1, `translate(${lane},calc(${first.a}*var(--px))) scale(1)`]]);
+frames('go-hero', [[0, `translate(${lane},calc(var(--hero-h) - var(--feet-up)*var(--px) - 50svh)) scale(2)`], [1, `translate(${lane},calc(${first.a}*var(--px))) scale(1)`]]);
 frames('step-hero', [[0, shift('stand')], ...Array.from({ length: 24 }, (_, i) => [.012 + i / 24.5, shift('front' + i % 4)])], 'object-position');
 // the monitor: the view goes in and out, the projects pass. The easing makes the size change by about the same share at every step.
 // It is written out because Chrome ignores var() in a keyframe's timing function.
