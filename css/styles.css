@@ -166,6 +166,7 @@ svg, img { display: block; }
 .sign { position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + 84 * var(--fig)); top: calc(var(--y) * var(--px) - 42 * var(--fig)); width: calc(90 * var(--fig)); transform: translateY(-100%); }
 .sign .board { padding: calc(4 * var(--fig)) calc(5 * var(--fig)) calc(5 * var(--fig)); }
 .sign h3 { font-size: max(1rem, 11 * var(--fig)); }
+.sign p { line-height: 1.3; }
 /* Without the journey the monitor's wrappers step aside: the room stands on the trail and the projects are a list. */
 .zoom, .stage, .room, .glass { display: contents; }
 /* The projects: one link each, all of it clickable. */

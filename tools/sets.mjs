@@ -12,9 +12,9 @@ export const WALL = { x: 146, y: 17, w: 64, h: 36 }, WALL_BR = { x: 100, y: 20, 
 const ob = (c, f, dx = 0, dy = 0) => { const q = new Px(SW, SH); f(q); q.outline(O); return c.put(q, dx, dy); };
 const noise = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
 
-/** A flag on a pole standing on the floor: s 1 flies right, -1 left. paint(u, v) colours the cloth, u from the pole. The wave moves one pixel a frame. */
-function flag(c, x, y, w, h, s, i, paint) {
-  ob(c, q => q.r(x, y - 2, 2, FY - y + 2, '#c3ccdd').r(x, y - 2, 1, FY - y + 2, '#8f98ad').r(x, y - 4, 2, 2, C.y));
+/** A flag on a pole standing at foot: s 1 flies right, -1 left. paint(u, v) colours the cloth, u from the pole. The wave moves one pixel a frame. */
+function flag(c, x, y, w, h, s, i, paint, foot = FY) {
+  ob(c, q => q.r(x, y - 2, 2, foot - y + 2, '#c3ccdd').r(x, y - 2, 1, foot - y + 2, '#8f98ad').r(x, y - 4, 2, 2, C.y));
   ob(c, q => { for (let u = 0; u < w; u++) for (let v = 0; v < h; v++) q.set(s > 0 ? x + 2 + u : x - 1 - u, y + v + Math.round(Math.sin((u - i) / 3.2) * Math.min(1, u / 6)), paint(u, v)); });
 }
 const GERMANY = h => (u, v) => v < h / 3 ? '#23232b' : v < h * 2 / 3 ? '#d8262c' : '#ffce2e';
@@ -72,7 +72,6 @@ function palm(c, x, y, sway = 0) {
 }
 function brazil(i) {
   const c = new Px(SW, SH);
-  flag(c, 188, 10, 20, 15, 1, i, BRAZIL(20, 15));
   palm(c, 181, 56, i % 4 < 2 ? 0 : 1);
   room(c, 44, 14, 132, '#f3cf92', '#e0a868', '#b9643f', '#a8683c');
   ob(c, q => { for (let x = 38; x < 182; x += 8) q.r(x, 9, 7, 7, '#d0603c').r(x + 5, 9, 2, 7, '#ea8a5e').r(x + 1, 16, 5, 2, '#a5432a'); q.r(36, 7, 148, 3, '#a5432a'); });
@@ -88,6 +87,7 @@ function brazil(i) {
   c.r(114, 51, 27, 20, '#8d8468').r(115, 51, 25, 20, '#12331f').r(114, 52, 27, 18, '#12331f');
   if (i >= 2) { [[0, 8], [3, 12], [3, 7], [6, 11], [3, 9], [0, 4]].slice(0, Math.max(0, Math.floor((i - 2) * 1.2))).forEach(([a, l], k) => c.r(117 + a, 54 + k * 3, l, 1, '#8ff0a0')); if (i % 2) c.r(117, 54 + Math.min(5, Math.floor((i - 2) * 1.2)) * 3, 2, 2, '#d8ffd8'); }
   ob(c, q => q.r(99, 80, 14, 3, '#e8dfc6')); for (let k = 0; k < 6; k++) c.set(100 + k * 2, 81, '#8d8468');
+  flag(c, 169, 50, 17, 11, -1, i, BRAZIL(17, 11), 83);
   chair(c, 73, '#c1573a', '#8d3826');
   if (i < 10) pack(c, 46);
   return c;
