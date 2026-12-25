@@ -53,7 +53,6 @@ svg, img { display: block; }
 .theme svg { fill: currentColor; shape-rendering: crispEdges; }
 .theme path { display: none; }
 .theme[data-mode="auto"] .i-auto, .theme[data-mode="light"] .i-light, .theme[data-mode="dark"] .i-dark { display: block; }
-.theme span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 
 /* ---------- painted layers ---------- */
 .layer { position: absolute; left: 50%; top: calc((var(--y, 0) - var(--y0, 0)) * var(--px)); width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); margin-left: calc(var(--w) * var(--px) / -2);
@@ -210,6 +209,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 /* Its little window: opened, closed and put on top by the browser. */
 .mail { border: 0; padding: .5rem; color: var(--ink); overflow: visible; }
 .mail:popover-open { position-anchor: --mailbox; position-area: bottom span-all; justify-self: anchor-center; margin: .75rem 1rem; }
+@supports not (position-area: bottom) { .contact .mail { position: fixed; inset: auto 0 1rem; margin: 0 auto; } }
 .mail ul { display: flex; gap: .25rem; }
 .mail a { display: grid; place-content: center; width: 3.5rem; height: 3.5rem; color: var(--ink); }
 .mail a:hover { background: var(--ink); color: var(--surface); }
@@ -233,7 +233,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 
 /* ---------- the journey ----------
    Everything above is the finished page. This part adds motion, driven only by the page's own scrolling. It steps aside for
-   reduced motion, print, browsers without scroll timelines, very large text and very low windows (the zoom needs room to read).
+   reduced motion, print, browsers without scroll timelines or sibling-index(), very large text and very low windows (the zoom needs room to read).
 
    What touches must not come apart, and a phone scrolls before it animates. So nothing here cancels scrolling out:
    - In a stop the traveller is a child of the picture. Scrolling moves both as one; only frames and steps inside the picture change.
@@ -243,7 +243,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
    shows is object-position in a box of one frame: at worst it changes a moment late, but a picture is never missing. */
 .legs { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) and (min-width: 15.01rem) and (min-height: 26rem) {
-  @supports (animation-timeline: scroll()) and (animation-range: 0px 100%) {
+  @supports (animation-timeline: scroll()) and (animation-range: 0px 100%) and (order: sibling-index()) {
     /* Only the hero's arrow glides. Anything wider would also slow down the jump of a page opened at an anchor. */
     html:has(.start:hover) { scroll-behavior: smooth; }
     .hero-avatar { display: none; }
@@ -328,6 +328,8 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     .contact { --sent: calc(100% - 12rem); min-height: 34svh; animation: sent linear both; animation-timeline: scroll(root); animation-range: var(--sent) 100%; }
     .contact .board:not(.mail) { --mt: clamp(-14 * var(--px), 40svh - 19rem, 8rem); transform-origin: 50% 0; will-change: transform; animation: post linear both; animation-timeline: scroll(root); animation-range: var(--sent) 100%;
       --to-x: calc(var(--box-x) - 50cqw); --to-y: calc(var(--floor) - 42 * var(--fig) - var(--mt)); }
+    /* Someone who comes for the card itself, by link or by keyboard, finds it in place. */
+    .contact:target .board:not(.mail), .contact .board:not(.mail):focus-within { animation: none; }
     .mailbox::before, .mailbox::after { animation: lit linear both; animation-timeline: scroll(root); animation-range: calc(100% - 3rem) 100%; }
     @container style(--posted: 1) { .mailbox { animation: nudge 1.2s ease-in-out 4; } }
 
@@ -363,32 +365,15 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
        one name always stands there in full and the last has risen before the wall leaves. A stop with a hold adds its length
        to the time the wall is in view; its names stay on the wall while the picture holds still. */
     .names { margin: 0; position: absolute; left: calc(var(--trail-x) + var(--k) * var(--sway) + (var(--wall-x) - var(--tx)) * var(--fig)); top: calc(var(--y) * var(--px) + var(--held) + (var(--wall-y) - var(--fy)) * var(--fig)); width: calc(var(--wall-w) * var(--fig)); height: calc(var(--wall-h) * var(--fig)); overflow: clip; pointer-events: none;
-      --count: 1; --up: calc((var(--fy) - var(--wall-y)) * var(--fig));
-      --after: calc(50svh - var(--up) + var(--keep, 0px)); --f: .2; --rest: min(var(--focus), var(--count) - 1); /* a short list rests on its last name */
-      --turn: min(calc(var(--seat) * var(--px) / (var(--rest) + var(--f))), var(--after) / (var(--count) - var(--rest) - var(--f))); }
+      --up: calc((var(--fy) - var(--wall-y)) * var(--fig));
+      --after: calc(50svh - var(--up) + var(--keep, 0px)); --f: .2; }
     .names li { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; font: max(1rem, 12 * var(--fig))/1 var(--display); color: var(--wall-ink);
-      --rise: calc(var(--s0) + var(--y) * var(--px) + var(--held) + (var(--i, 0) - var(--rest) - var(--f)) * var(--turn));
+      --rest: min(var(--focus), sibling-count() - 1); /* a short list rests on its last name */
+      --turn: min(calc(var(--seat) * var(--px) / (var(--rest) + var(--f))), var(--after) / (sibling-count() - var(--rest) - var(--f)));
+      --rise: calc(var(--s0) + var(--y) * var(--px) + var(--held) + (sibling-index() - 1 - var(--rest) - var(--f)) * var(--turn));
       animation: rise linear both; animation-timeline: scroll(root); animation-range: var(--rise) calc(var(--rise) + var(--turn)); }
     .names .code { margin: 0 0 .3em; }
-    .names li:nth-child(2) { --i: 1; }
-    .names li:nth-child(3) { --i: 2; }
-    .names li:nth-child(4) { --i: 3; }
-    .names li:nth-child(5) { --i: 4; }
-    .names li:nth-child(6) { --i: 5; }
-    .names li:nth-child(7) { --i: 6; }
-    .names li:nth-child(8) { --i: 7; }
-    .names li:nth-child(9) { --i: 8; }
-    .names li:nth-child(10) { --i: 9; }
     @media (min-width: 64rem) { .names:has(> :only-child) { --f: .7; } } /* alone on a wide screen: up as soon as he sits */
-    .names:has(> :nth-child(2):last-child) { --count: 2; }
-    .names:has(> :nth-child(3):last-child) { --count: 3; }
-    .names:has(> :nth-child(4):last-child) { --count: 4; }
-    .names:has(> :nth-child(5):last-child) { --count: 5; }
-    .names:has(> :nth-child(6):last-child) { --count: 6; }
-    .names:has(> :nth-child(7):last-child) { --count: 7; }
-    .names:has(> :nth-child(8):last-child) { --count: 8; }
-    .names:has(> :nth-child(9):last-child) { --count: 9; }
-    .names:has(> :nth-child(10):last-child) { --count: 10; }
     .stop { --wall-ink: #1c2142; }
     #scalable { --wall-ink: #fff3d6; }
     /* The card moves down as the page scrolls, until the hold is over, so it stays with the held picture. */
@@ -403,24 +388,10 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
        for print, reduced motion and browsers without a scroll timeline. */
     #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
     #chest .skills { position: absolute; left: 0; right: 0; bottom: calc((var(--track-h) - var(--y)) * var(--px) + 50 * var(--fig) + 8px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: fit-content; max-width: min(calc(100% - 2 * var(--pad)), 48rem); margin: 0 auto; padding: 0; pointer-events: none; }
-    #chest .skills li { --i: 0; --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
-      --from: calc(var(--settle) - var(--pop) - (14 - var(--i)) * var(--step));
+    #chest .skills li { --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
+      --from: calc(var(--settle) - var(--pop) - (sibling-count() - sibling-index()) * var(--step));
       padding: .08em .42em; font-size: max(.875rem, 14px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
       animation: skill-pop linear both; animation-timeline: scroll(root); animation-range: var(--from) calc(var(--from) + var(--pop)); }
-    #chest .skills li:nth-child(2) { --i: 1; }
-    #chest .skills li:nth-child(3) { --i: 2; }
-    #chest .skills li:nth-child(4) { --i: 3; }
-    #chest .skills li:nth-child(5) { --i: 4; }
-    #chest .skills li:nth-child(6) { --i: 5; }
-    #chest .skills li:nth-child(7) { --i: 6; }
-    #chest .skills li:nth-child(8) { --i: 7; }
-    #chest .skills li:nth-child(9) { --i: 8; }
-    #chest .skills li:nth-child(10) { --i: 9; }
-    #chest .skills li:nth-child(11) { --i: 10; }
-    #chest .skills li:nth-child(12) { --i: 11; }
-    #chest .skills li:nth-child(13) { --i: 12; }
-    #chest .skills li:nth-child(14) { --i: 13; }
-    #chest .skills li:nth-child(15) { --i: 14; }
 
     /* Depth, where there is width and power to spare. */
     @media (min-width: 64rem) {

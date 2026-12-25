@@ -32,8 +32,8 @@ class Canvas {
 
 /* ---------- pictures ---------- */
 const tokens = readFileSync(new URL('../tokens.css', import.meta.url), 'utf8');
-const palette = selector => Object.fromEntries([...tokens.slice(tokens.indexOf(`\n${selector} {`)).split('}')[0].matchAll(/--([\w-]+): (#\w{6})/g)].map(m => [m[1], m[2]]));
-const THEMES = [palette(':root'), palette(':root[data-theme="dark"]')];
+const colours = [...tokens.matchAll(/--([\w-]+): (?:light-dark\((.+?), (.+?)\)|(#\w{6}));/g)];
+const THEMES = [2, 3].map(n => Object.fromEntries(colours.map(m => [m[1], m[n] ?? m[4]]).filter(([, c]) => c[0] === '#')));
 /* A wide layer gets empty rows below, up to a multiple of 8. It then covers whole screen pixels on every phone, and only such a picture
    does Chrome keep at its own size and enlarge while drawing (see "the journey" in styles.css). */
 function picture(id, cv, x0 = 0, y0 = 0, w = cv.w, rows = cv.h) {
