@@ -1,9 +1,9 @@
-// The traveller and the eight sets. Writes ../art/avatar.png, ../art/set-*.png and ../css/route.css.
+// The traveller and the nine sets. Writes ../art/avatar.png, ../art/set-*.png and ../css/route.css.
 // Run: node tools/build-cast.mjs. The page ships the output, not this script.
 // A traveller for every stretch, one shown at a time: in a stop they are part of the picture and only their frames change; between
 // two stops a .leg carries them along the trail. Moving and showing run on the compositor; frames and poses are picked in a box of one frame.
 import { writeFileSync } from 'node:fs';
-import { H, PIN, HOME, HOLD, STOPS, trailX } from './route.mjs';
+import { H, GAP, PIN, HOME, HOLD, STOPS, trailX } from './route.mjs';
 import { SW, SH, TX, FY, GLASS, SETS, byNight } from './sets.mjs';
 import { CW, CH, GX, GY, NAMES, BEANIE, sheet } from './avatar.mjs';
 
@@ -18,7 +18,8 @@ export function pose(s, u) {
   const P = s.play; let k = 0; while (k + 1 < P.length && P[k + 1][0] <= u + 1e-6) k++;
   const [u0, x0, p] = P[k], n = P[k + 1], d = Math.max(0, u - u0) + 1e-6, x = n ? x0 + (n[1] - x0) * d / (n[0] - u0) : x0;
   if (p === 'swim') return [x, p + Math.floor(d * 2) % 2];
-  if (/^(walk|pack|spack|swalk|wet)L?$/.test(p)) return [x, p + Math.floor(Math.abs(x - x0) / 5.4) % 6];
+  if (/^(walk|pack|spack|swalk|wet|hpack)L?$/.test(p)) return [x, p + Math.floor(Math.abs(x - x0) / 5.4) % 6];
+  if (/^(hsit|hsweat|dons)$/.test(p)) return [x, p + Math.floor(d) % 2];
   if (p === 'type' || p === 'stype') return [x, p + Math.floor(d * 4) % 4];
   if (p === 'wave' || p === 'swave') return [x, p + Math.floor(d * 3) % 3];
   return [x, p];
@@ -35,6 +36,7 @@ const TRAVEL = {
     step: [[0, 'plane1'], [.03, 'climb'], [.13, 'fly0'], [.16, 'fly1'], [.19, 'turn'], [.23, 'climbL'], [.29, 'fly0L'], [.34, 'fly1L'], [.39, 'fly0L'], [.44, 'fly1L'], [.49, 'diveL'], [.6, 'fly0L'], [.65, 'turn'], [.7, 'fly0'], [.74, 'fly1'], [.78, 'dive'], [.88, 'fly0'], [.94, 'fly1']],
   },
   lake: { step: cyc(['slide0', 'slide1'], 8) },
+  german: { step: cyc(['glide0', 'glide1'], 8) },
   tsystems: { step: [[0, 'ride0L'], [.07, 'ride1L'], [.3, 'ride0L'], [.36, 'ride2L'], [.44, 'ride0L'], [.5, 'ride1L'], [.74, 'ride0L'], [.8, 'ride2L'], [.9, 'ride0L']] },
   home: { step: cyc(['bike0', 'bike1', 'bike2', 'bike3'], 40) },
   scalable: { step: cyc(seq('spackL'), 36) },
@@ -45,22 +47,25 @@ const LANDED = .92; // share of the beanie's turn after which the traveller hims
 
 const css = [];
 const HELD = STOPS.find(s => s.id === 'scalable'), SC = HELD.y, HOLD_S = HELD.hold;
+const RIDE = STOPS.find(s => s.id === 'german');
 /** Keyframes from [share, value] keys; of several keys on one spot the last one counts. */
 const frames = (name, keys, prop = 'transform') => { const k = keys.filter((e, i) => i === keys.length - 1 || pct(e[0]) !== pct(keys[i + 1][0])); if (k[0][0] > 0) k.unshift([0, k[0][1]]); if (k.at(-1)[0] < 1) k.push([1, k.at(-1)[1]]); css.push(`@keyframes ${name}{${k.map(([q, v]) => `${pct(q)}{${prop}:${v}}`).join('')}}`); };
 /** Where a stop begins and ends on the middle line's way down the track, and how far it lies from the floor: `px` art pixels and `svh`. */
 const edge = (s, end) => s.id === 'home' ? { px: PIN - s.y, svh: end ? HOLD + HOME.out : -HOME.in, off: end ? HOME.out : -HOME.in } : { px: end ? s.b : -s.a, svh: 0, off: 0 };
-const mark = (s, end) => { const e = edge(s, end), at = s.y + e.px; const holds = !e.svh && (at > PIN ? ' + var(--hold)' : '') + (at > SC ? ' + var(--hold-s)' : ''); return `calc(${at}*var(--px)${e.svh ? ` + ${e.svh}svh` : holds})`; };
+const mark = (s, end) => { const e = edge(s, end), at = s.y + e.px; const holds = (at > RIDE.y ? ' + var(--hold-t)' : '') + (e.svh ? ` + ${e.svh}svh` : (at > PIN ? ' + var(--hold)' : '') + (at > SC ? ' + var(--hold-s)' : '')); return `calc(${at}*var(--px)${holds})`; };
 
 /* ---------- the stops: the film and the traveller in it, from frame 0 to n ---------- */
 STOPS.forEach(s => {
-  const set = SETS[s.id], T = HOME.in + HOLD + HOME.out, held = s.y > PIN ? ' + var(--hold)' : '', y = u => s.y - s.a + (s.a + s.b) * u / set.n;
+  const set = SETS[s.id], T = HOME.in + HOLD + HOME.out, held = (s.y > RIDE.y ? ' + var(--hold-t)' : '') + (s.y > PIN ? ' + var(--hold)' : ''), y = u => s.y - s.a + (s.a + s.b) * u / set.n;
   // where the floor meets the middle line, as a share of the stop's play
-  const uMid = s.a !== undefined ? s.a / (s.a + s.b) * set.n : 0, heldStop = s.hold ?? 0, spanArt = (s.a ?? 0) + (s.b ?? 0);
+  const uMid = s.a !== undefined ? s.a / (s.a + s.b) * set.n : 0, heldStop = set.ride ? 0 : s.hold ?? 0, spanArt = (s.a ?? 0) + (s.b ?? 0);
   // with a hold, the stop's share of the way runs at the same pace, waits at its floor and goes on after
   const q0 = heldStop ? s.a / (spanArt + heldStop) : 0, q1 = heldStop ? (s.a + heldStop) / (spanArt + heldStop) : 0;
   const uAt = u => !heldStop ? at(u) : u <= uMid ? u / set.n * spanArt / (spanArt + heldStop) : (s.a + heldStop + (u - uMid) / set.n * spanArt) / (spanArt + heldStop);
   // frames are evenly spread, except where the page holds: some before the zoom, the rest after it
-  const at = u => !set.before ? u / set.n : u <= set.before ? HOME.in / T * u / set.before : 1 - HOME.out / T * (set.n - u) / (set.n - set.before);
+  // on the train the film runs on while the picture holds, from frame ride[0] to ride[1]
+  const along = u => { const [p, q] = set.ride; return (u <= p ? u / p * s.a : u <= q ? s.a + (u - p) / (q - p) * s.hold : s.a + s.hold + (u - q) / (set.n - q) * s.b) / (spanArt + s.hold); };
+  const at = u => set.ride ? along(u) : !set.before ? u / set.n : u <= set.before ? HOME.in / T * u / set.before : 1 - HOME.out / T * (set.n - u) / (set.n - set.before);
   out(`art/set-${s.id}.png`, strip(set));
   if (set.night) out(`art/night-${s.id}.png`, nightView(set));
   const still = pose(set, set.still + .01);
@@ -74,9 +79,9 @@ STOPS.forEach(s => {
   css.push(`.set-${s.id}{--y:${s.y};--k:${s.x};--n:${set.n};--film:${frame(set.still, set.n)};--still:${shift(still[1])};--dx:${num(still[0])};--begin:${mark(s, 0)};--end:${mark(s, 1)};--act:act-${s.id};--pose:pose-${s.id}}`);
   if (set.logo) css.push(`.set-${s.id} .logo{--lx:${set.logo.x};--ly:${set.logo.y}${set.logo.at === undefined ? '' : `;--wake:calc(${num(y(set.logo.at))}*var(--px)${held})`}}`);
   if (set.wall) {
-    css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? 'var(--hold)' : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h};${wallVars}}`);
+    css.push(`#${s.id}{--y:${s.y};--k:${s.x};--held:${held ? `calc(${held.slice(3)})` : '0px'};--wall-x:${set.wall.x};--wall-y:${set.wall.y};--wall-w:${set.wall.w};--wall-h:${set.wall.h};${wallVars}}`);
     if (s.id === 'brazil') css.push('@media (min-width:64rem){#brazil{--focus:3}}');
-  } else if (s.id === 'chest' || s.id === 'lake') css.push(`#${s.id}{--y:${s.y};--k:${s.x}}`); // the stop's floating skills and the lake's sign read their floor from the card
+  } else if (s.id === 'chest' || s.id === 'lake' || s.id === 'german') css.push(`#${s.id}{--y:${s.y};--k:${s.x}}`); // the stop's floating skills and the lake's sign read their floor from the card
   // the pull along the room's floor; a held stop waits at its floor between q0 and q1
   const actKeys = set.play.map(k => [uAt(k[0]), lift(k)]);
   if (heldStop) {
@@ -98,17 +103,26 @@ STOPS.forEach(s => {
     frames(`film-${s.id}`, Array.from({ length: set.n }, (_, f) => [f ? uAt(f) : 0, frame(f, set.n)]), 'object-position');
     css.push(`.set-${s.id} .film{animation-name:film-${s.id};animation-timing-function:step-end}`);
   } else frames(`pose-${s.id}`, steps, 'object-position');
+  if (set.ride) {
+    frames(`film-${s.id}`, Array.from({ length: set.n }, (_, f) => [at(f), frame(f, set.n)]), 'object-position');
+    css.push(`.set-${s.id} .film{animation-name:film-${s.id};animation-timing-function:step-end}`);
+    out(`art/night-${s.id}.png`, strip(set, f => nightView({ n: 1, draw: () => set.draw(f) }, true)));
+    // what he says, and when: from the floor on, in art pixels of the hold
+    const part = u => num((at(u) * (spanArt + s.hold)) - s.a);
+    set.says.forEach(([p, q], i) => css.push(`#${s.id} .say:nth-child(${i + 1}){--from:${part(p)};--len:${num(part(q) - part(p))}}`));
+    css.push(`#${s.id}{--last:${part(set.says.at(-1)[0])};--late:${part(set.late)}}`);
+  }
 });
 /** What night changes in a set, as one picture to lay over all its frames: only the view through the window. */
-function nightView(set) {
+function nightView(set, raw) {
   let v;
   for (let f = 0; f < set.n; f++) {
     const day = set.draw(f), dark = byNight(() => set.draw(f)); v ??= new day.constructor(SW, SH);
     dark.d.forEach((c, i) => { if (c !== day.d[i]) { if (v.d[i] && v.d[i] !== c) throw new Error('the night view moves at frame ' + f); v.d[i] = c; } });
   }
-  return v.png();
+  return raw ? v : v.png();
 }
-function strip(set) { let all; for (let f = 0; f < set.n; f++) { const d = set.draw(f); all ??= new d.constructor(SW, SH * set.n); all.put(d, 0, f * SH); } return all.png(); }
+function strip(set, draw = set.draw) { let all; for (let f = 0; f < set.n; f++) { const d = draw(f); all ??= new d.constructor(SW, SH * set.n); all.put(d, 0, f * SH); } return all.png(); }
 
 /* ---------- the way from one stop to the next: from floor to floor along the trail, seen from the middle line ---------- */
 STOPS.slice(0, -1).forEach((s, i) => {
@@ -134,16 +148,17 @@ frames('projects', [0, 1, 2].flatMap(i => [[rest(i), up(i)], [rest(i) + HOME.res
 out('art/avatar.png', sheet().png());
 for (const [n, c] of Object.entries(BEANIE)) out('art/' + n + '.png', c.png());
 // the beanie's turn: the rest of the hold. It lands where the seated head is, 58 art pixels into the set and 40 above its floor.
-css.push(`.promo{--from:calc(${SC + HELD.names}*var(--px) + var(--hold));--len:calc(${HOLD_S - HELD.names}*var(--px));--k:${HELD.x};--land-x:58;--land-y:40}`, `#scalable .names{--after:calc(${HELD.names}*var(--px))}`);
+css.push(`.promo{--from:calc(${SC + HELD.names}*var(--px) + var(--hold-t) + var(--hold));--len:calc(${HOLD_S - HELD.names}*var(--px));--k:${HELD.x};--land-x:58;--land-y:40}`, `#scalable .names{--after:calc(${HELD.names}*var(--px))}`);
 const home = STOPS.find(s => s.id === 'home');
 out('css/route.css', `/* Written by tools/build-cast.mjs from tools/route.mjs, sets.mjs and avatar.mjs. Do not edit by hand. */
-/* --track-h: length of the track; --pin, --hold: where and for how long it holds; --hold-s: the shorter hold at Scalable, in art pixels.
+/* --track-h: length of the track; --pin, --hold: where and for how long it holds; --hold-s: the shorter hold at Scalable, --hold-t: the one on the train, in art pixels.
+   --split: where the second part of the picture begins. --ride-y: the train's floor.
    --sw, --sh, --tx, --fy: a set and where its trail and floor are.
    --cw to --gy: one pose of the traveller, --x1: the lane of the first stop. --home-y, --home-k: the stop with the zoom.
    --glass-*: the computer's glass in that set. --wall-*: the wall where a stop's names rise; --seat, --focus: when he sits and
    which name rests at the settled stop; --keep, --keep-from: how long the names stay on that wall while the picture holds.
    --begin, --end: a stretch of the way, on the middle line. */
-:root{--track-h:${H};--pin:${PIN};--hold:${HOLD}svh;--hold-s:calc(${HOLD_S} * var(--px));--sw:${SW};--sh:${SH};--tx:${TX};--fy:${FY};--cw:${CW};--ch:${CH};--gx:${GX};--gy:${GY};--x1:${STOPS[0].x};--home-y:${home.y};--home-k:${home.x};--glass-x:${GLASS.x};--glass-y:${GLASS.y};--glass-w:${GLASS.w};--glass-h:${GLASS.h}}
+:root{--track-h:${H};--pin:${PIN};--hold:${HOLD}svh;--hold-s:calc(${HOLD_S} * var(--px));--hold-t:calc(${RIDE.hold} * var(--px));--ride-y:${RIDE.y};--split:${1064 + GAP};--sw:${SW};--sh:${SH};--tx:${TX};--fy:${FY};--cw:${CW};--ch:${CH};--gx:${GX};--gy:${GY};--x1:${STOPS[0].x};--home-y:${home.y};--home-k:${home.x};--glass-x:${GLASS.x};--glass-y:${GLASS.y};--glass-w:${GLASS.w};--glass-h:${GLASS.h}}
 ${css.join('\n')}
 `);
 console.log(NAMES.length, 'poses,', css.length, 'rules');
