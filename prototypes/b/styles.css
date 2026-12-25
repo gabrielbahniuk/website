@@ -400,7 +400,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     #chest { --settle: calc(var(--s0) + var(--y) * var(--px) + var(--hold) + var(--hold-s) - 2 * var(--px)); }
     #chest .skills { position: absolute; left: 0; right: 0; bottom: calc((var(--track-h) - var(--y)) * var(--px) + 50 * var(--fig) + 8px); display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: fit-content; max-width: min(calc(100% - 2 * var(--pad)), 48rem); margin: 0 auto; padding: 0; pointer-events: none; }
     #chest .skills li { --i: 0; --pop: calc(26 * var(--px)); --step: calc(3.1 * var(--px));
-      --from: calc(var(--settle) - var(--pop) - (15 - var(--i)) * var(--step));
+      --from: calc(var(--settle) - var(--pop) - (14 - var(--i)) * var(--step));
       padding: .08em .42em; font-size: max(.875rem, 14px); line-height: 1.25; white-space: nowrap; color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
       animation: skill-pop linear both; animation-timeline: scroll(root); animation-range: var(--from) calc(var(--from) + var(--pop)); }
     #chest .skills li:nth-child(2) { --i: 1; }
@@ -417,7 +417,6 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     #chest .skills li:nth-child(13) { --i: 12; }
     #chest .skills li:nth-child(14) { --i: 13; }
     #chest .skills li:nth-child(15) { --i: 14; }
-    #chest .skills li:nth-child(16) { --i: 15; }
 
     /* Depth, where there is width and power to spare. */
     @media (min-width: 64rem) {
