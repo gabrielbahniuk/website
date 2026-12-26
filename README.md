@@ -11,7 +11,7 @@ Gabriel Bahniuk's portfolio: static HTML and CSS, no build step and no dependenc
 | `fonts/` | Fonts and their licences |
 | `tools/` | The scripts that draw the art and version the files |
 | `robots.txt`, `sitemap.xml` | For search engines; Cloudflare puts its own rules for AI bots above ours |
-| `apps/` | The app overview, with its own design, and a redirect to MarketList |
+| `apps/` | The app overview, with its own design, and a redirect to Pipapo |
 
 ## Preview
 
