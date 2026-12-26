@@ -216,6 +216,8 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
 .links a { padding-block: .5rem; }
 /* The mailbox is painted in the last set. This button lies over it, measured from that set's floor, 24 art pixels above this section. */
 .contact { --k: -62; container-type: inline-size; --box-x: calc(var(--trail-x) + var(--k) * var(--sway) + 55 * var(--fig)); --floor: calc(-24 * var(--px)); }
+/* On wide screens the trail runs down the middle of the section. Measure it from the section itself: a percentage in a transform would be measured against the card instead. */
+@media (min-width: 64rem) { .contact { --trail-x: calc(50cqw + var(--pad)); } }
 .mailbox { position: absolute; z-index: 2; left: calc(var(--box-x) - 21 * var(--fig)); top: calc(var(--floor) - 58 * var(--fig)); width: calc(42 * var(--fig)); height: calc(60 * var(--fig)); padding: 0; background: none; border: 0; cursor: pointer; anchor-name: --mailbox; -webkit-tap-highlight-color: transparent; }
 /* The light around it: a warm glow and a stepped frame that says "press me". */
 .mailbox::before, .mailbox::after { content: ""; position: absolute; inset: 0 0 calc(28 * var(--fig)); pointer-events: none; }
@@ -357,7 +359,7 @@ a:focus-visible > .panel { background: var(--cta); color: var(--cta-ink); outlin
     /* On the last stretch of the page the contact card shrinks and flies into the mailbox, which then lights up. */
     .contact { --sent: calc(100% - 12rem); min-height: 34svh; animation: sent linear both; animation-timeline: scroll(root); animation-range: var(--sent) 100%; }
     .contact .board:not(.mail) { --mt: clamp(-14 * var(--px), 40svh - 19rem, 8rem); transform-origin: 50% 0; will-change: transform; animation: post linear both; animation-timeline: scroll(root); animation-range: var(--sent) 100%;
-      --to-x: calc(var(--box-x) - 50cqw); --to-y: calc(var(--floor) - 42 * var(--fig) - var(--mt)); }
+      --to-x: calc(var(--box-x) - 50cqw - var(--pad)); --to-y: calc(var(--floor) - 42 * var(--fig) - var(--mt)); }
     /* Someone who comes for the card itself, by link or by keyboard, finds it in place. */
     .contact:target .board:not(.mail), .contact .board:not(.mail):focus-within { animation: none; }
     .mailbox::before, .mailbox::after { animation: lit linear both; animation-timeline: scroll(root); animation-range: calc(100% - 3rem) 100%; }
