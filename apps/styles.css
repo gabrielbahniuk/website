@@ -72,6 +72,12 @@ a {
   --ink: #2b1712;
 }
 
+.operation-diaper {
+  --color: #4c6350;
+  --color-active: #587159;
+  --ink: #fff6df;
+}
+
 h2 {
   position: absolute;
   z-index: 1;
@@ -194,6 +200,29 @@ h2 {
   image-rendering: pixelated;
 }
 
+/* Operation Diaper: a screenshot fills the band, darker behind the name. */
+.operation-diaper {
+  h2 {
+    font-size: min(10cqi, 24cqh);
+    text-shadow: 0 2px 10px rgb(20 35 25 / 0.8);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(20 35 25 / 0.7), transparent 50%);
+  }
+}
+
 @container (min-aspect-ratio: 5/4) {
   .art {
     right: 3cqi;
@@ -208,6 +237,19 @@ h2 {
     translate: 0 -54%;
   }
 
+  /* Two lines, so the name ends before the baby. */
+  .operation-diaper {
+    h2 {
+      width: min-content;
+      font-size: min(6cqi, 36cqh);
+      white-space: normal;
+    }
+
+    &::before {
+      background: linear-gradient(to right, rgb(20 35 25 / 0.7), transparent 50%);
+    }
+  }
+
   .voice {
     width: min(40cqi, 94cqh * 380 / 360);
   }
@@ -218,7 +260,7 @@ h2 {
 }
 
 @container (min-aspect-ratio: 5/2) {
-  h2 {
+  a:not(.operation-diaper) h2 {
     font-size: min(7.6cqi, 42cqh);
   }
 
