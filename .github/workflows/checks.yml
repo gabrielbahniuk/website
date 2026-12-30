@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -35,11 +36,45 @@ jobs:
             node --check "$file"
           done
 
+      - name: Check whether generated assets may have changed
+        id: generated
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --no-tags origin "$BASE_REF"
+          changed="$(git diff --name-status "origin/$BASE_REF...HEAD")"
+          if [ -z "$changed" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          run=false
+          while IFS=$'\t' read -r status path; do
+            case "$status" in
+              D*|R*|C*) run=true; break ;;
+            esac
+            case "$path" in
+              index.html|impressum.html|datenschutz.html|theme.js|README.md|AGENTS.md|CNAME|robots.txt|sitemap.xml|css/styles.css|css/legal.css|fonts/*|apps/*)
+                ;;
+              *)
+                run=true
+                break
+                ;;
+            esac
+          done <<< "$changed"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
       - name: Build art
+        if: steps.generated.outputs.run == 'true'
         run: |
           node tools/build-cast.mjs
           node tools/build-scene.mjs
           node tools/favicon.mjs
 
       - name: Check build output is committed
+        if: steps.generated.outputs.run == 'true'
         run: git diff --exit-code
