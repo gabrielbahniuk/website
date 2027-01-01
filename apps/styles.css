@@ -60,7 +60,7 @@ a {
   }
 }
 
-.pipapo {
+.spango {
   --color: #2a1230;
   --color-active: #35193c;
   --ink: #ffc928;
@@ -94,7 +94,7 @@ h2 {
   margin-inline: auto;
 }
 
-/* Pipapo: the app's home, groceries behind the round speak button. Colors are
+/* Spango: the app's home, groceries behind the round speak button. Colors are
    inverted to stand apart from the yellow band above. */
 .voice {
   isolation: isolate;
@@ -290,7 +290,7 @@ a:is(:hover, :focus-visible) {
     animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
-  .pipapo .art {
+  .spango .art {
     animation-delay: 120ms;
   }
 
